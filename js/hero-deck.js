@@ -14,6 +14,9 @@
     const fallbackGradient = 'linear-gradient(135deg, #302b63 0%, #24243e 55%, #0f0c29 100%)';
     let centerIndex = 0;
     const shownArtistIds = new Set();
+    const imagePreloads = new Map();
+    const fallbackImagePromises = new Map();
+    let nextDeezerRequestAt = 0;
     let autoplayTimeout;
     let isHovered = false;
 
@@ -31,30 +34,188 @@
         return (index + artists.length) % artists.length;
     }
 
+    function preloadImage(source) {
+        if (!source) return Promise.resolve(false);
+        if (imagePreloads.has(source)) return imagePreloads.get(source);
+
+        const preload = new Promise(resolve => {
+            const image = new Image();
+            image.onload = () => resolve(true);
+            image.onerror = () => resolve(false);
+            image.src = source;
+        });
+        imagePreloads.set(source, preload);
+        return preload;
+    }
+
+    function getCachedArtistImage(artist) {
+        try {
+            return localStorage.getItem(`artist_real_photo_v4_${artist.id}`);
+        } catch (error) {
+            console.error('Unable to read cached artist image:', error);
+            return null;
+        }
+    }
+
+    function removeCachedArtistImage(artist) {
+        try {
+            localStorage.removeItem(`artist_real_photo_v4_${artist.id}`);
+        } catch (error) {
+            console.error('Unable to remove invalid cached artist image:', error);
+        }
+    }
+
+    function cacheArtistImage(artist, source) {
+        try {
+            localStorage.setItem(`artist_real_photo_v4_${artist.id}`, source);
+        } catch (error) {
+            console.error('Unable to cache artist image:', error);
+        }
+    }
+
+    async function fetchDeezerArtist(artistName) {
+        const requestAt = Math.max(Date.now(), nextDeezerRequestAt);
+        nextDeezerRequestAt = requestAt + 150;
+        await new Promise(resolve => window.setTimeout(resolve, requestAt - Date.now()));
+
+        return new Promise((resolve, reject) => {
+            const callbackName = `gtsHeroDeezer${Date.now()}${Math.random().toString(36).slice(2)}`;
+            const script = document.createElement('script');
+            let timeoutId;
+            const cleanup = () => {
+                window.clearTimeout(timeoutId);
+                script.remove();
+                delete window[callbackName];
+            };
+            const finish = (error, result) => {
+                cleanup();
+                if (error) {
+                    reject(error);
+                } else if (result && result.error) {
+                    reject(new Error(`Deezer API returned an error: ${result.error.message || 'unknown error'}`));
+                } else {
+                    resolve(result);
+                }
+            };
+
+            window[callbackName] = result => finish(null, result);
+            script.onerror = () => finish(new Error('Deezer JSONP request failed'));
+            timeoutId = window.setTimeout(
+                () => finish(new Error('Deezer JSONP request timed out')),
+                10000
+            );
+            script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&output=jsonp&callback=${encodeURIComponent(callbackName)}`;
+            document.head.appendChild(script);
+        });
+    }
+
+    function resolveFallbackArtistImage(artist) {
+        if (artist.image) return Promise.resolve(null);
+        if (fallbackImagePromises.has(artist.id)) return fallbackImagePromises.get(artist.id);
+
+        const lookup = (async () => {
+            const cachedImage = getCachedArtistImage(artist);
+            if (cachedImage) {
+                if (await preloadImage(cachedImage)) return cachedImage;
+                removeCachedArtistImage(artist);
+            }
+
+            try {
+                const result = await fetchDeezerArtist(artist.name);
+                const deezerImage = result && result.data && result.data[0] && result.data[0].picture_big;
+                if (deezerImage && await preloadImage(deezerImage)) {
+                    cacheArtistImage(artist, deezerImage);
+                    return deezerImage;
+                }
+                console.warn(`No usable Deezer image found for ${artist.name}`);
+            } catch (error) {
+                console.error(`Unable to fetch Deezer image for ${artist.name}:`, error);
+            }
+
+            try {
+                const search = `${artist.name} musician OR band`;
+                const response = await fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(search)}&gsrlimit=1&prop=pageimages&format=json&pithumbsize=500&origin=*`);
+                if (!response.ok) {
+                    throw new Error(`Wikipedia API returned ${response.status}`);
+                }
+
+                const result = await response.json();
+                const pages = result.query && result.query.pages;
+                const page = pages && Object.values(pages).find(item => item.thumbnail && item.thumbnail.source);
+                const wikipediaImage = page && page.thumbnail.source;
+                if (wikipediaImage && await preloadImage(wikipediaImage)) {
+                    cacheArtistImage(artist, wikipediaImage);
+                    return wikipediaImage;
+                }
+                console.warn(`No usable Wikipedia image found for ${artist.name}`);
+            } catch (error) {
+                console.error(`Unable to fetch Wikipedia image for ${artist.name}:`, error);
+            }
+
+            return null;
+        })();
+        fallbackImagePromises.set(artist.id, lookup);
+        return lookup;
+    }
+
+    function preloadArtistImage(artist) {
+        if (!artist.image) {
+            return resolveFallbackArtistImage(artist).then(Boolean);
+        }
+
+        const cachedImage = getCachedArtistImage(artist);
+        if (cachedImage) {
+            return preloadImage(cachedImage).then(loaded => {
+                if (loaded) return true;
+                removeCachedArtistImage(artist);
+                return preloadImage(artist.image);
+            });
+        }
+        return preloadImage(artist.image);
+    }
+
     function loadArtistImage(image, artist) {
         const sources = [];
 
-        try {
-            const cachedImage = localStorage.getItem(`artist_real_photo_v4_${artist.id}`);
-            if (cachedImage) sources.push(cachedImage);
-        } catch (error) {
-            console.error('Unable to read cached artist image:', error);
-        }
+        const cachedImage = getCachedArtistImage(artist);
+        if (cachedImage) sources.push(cachedImage);
 
         if (artist.image && !sources.includes(artist.image)) sources.push(artist.image);
+
+        let fallbackAttempted = false;
+        const loadFallback = () => {
+            if (fallbackAttempted || artist.image) {
+                image.hidden = true;
+                return;
+            }
+
+            fallbackAttempted = true;
+            resolveFallbackArtistImage(artist).then(source => {
+                if (source) {
+                    image.hidden = false;
+                    image.src = source;
+                } else {
+                    image.hidden = true;
+                }
+            });
+        };
 
         image.onerror = function () {
             const nextSource = sources.shift();
             if (nextSource) {
                 image.src = nextSource;
             } else {
-                image.hidden = true;
+                loadFallback();
             }
         };
 
         const firstSource = sources.shift();
-        image.hidden = !firstSource;
-        if (firstSource) image.src = firstSource;
+        image.hidden = !firstSource && Boolean(artist.image);
+        if (firstSource) {
+            image.src = firstSource;
+        } else {
+            loadFallback();
+        }
     }
 
     function createCard(artist) {
@@ -172,15 +333,19 @@
                 if (artists.length > 1 && artists[0].id === previousArtist.id) {
                     [artists[0], artists[1]] = [artists[1], artists[0]];
                 }
-                centerIndex = 0;
+                nextIndex = 0;
                 shownArtistIds.clear();
-            } else {
-                centerIndex = nextIndex;
             }
 
-            shownArtistIds.add(artists[centerIndex].id);
-            renderDeck();
-            scheduleAutoplay();
+            const startingCenterIndex = centerIndex;
+            preloadArtistImage(artists[nextIndex]).then(() => {
+                if (isHovered || centerIndex !== startingCenterIndex) return;
+
+                centerIndex = nextIndex;
+                shownArtistIds.add(artists[centerIndex].id);
+                renderDeck();
+                scheduleAutoplay();
+            });
         }, 3500);
     }
 
@@ -194,6 +359,7 @@
         scheduleAutoplay();
     });
 
+    artists.filter(artist => !artist.image).forEach(preloadArtistImage);
     renderDeck();
     scheduleAutoplay();
 })();
