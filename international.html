@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
     <title>International Artists - Guess The Song</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,6 +17,20 @@
             <h1 class="page-title">International Artists</h1>
             <p class="page-subtitle">Choose your favorite artist to start the music guessing game</p>
         </header>
+
+        <div class="artist-controls">
+            <label class="artist-search-label" for="artistSearch">Search genres or artists</label>
+            <input
+                id="artistSearch"
+                class="artist-search"
+                type="search"
+                placeholder="Search genres or artists..."
+                autocomplete="off"
+            >
+            <button id="backToGenres" class="back-to-genres" type="button" hidden>
+                ← กลับไปเลือกแนวเพลง
+            </button>
+        </div>
 
         <!-- Loading State -->
         <div id="loadingState" class="loading-container">
@@ -31,14 +46,28 @@
             <button class="retry-btn" onclick="loadArtists()">Retry</button>
         </div>
 
+        <!-- Genre Grid -->
+        <h2 id="genreResultsTitle" class="selection-section-title" style="display: none;">Choose a sub-genre</h2>
+        <div
+            id="genreGrid"
+            class="genre-grid"
+            aria-labelledby="genreResultsTitle"
+            style="display: none;"
+        ></div>
+
         <!-- Artists Grid -->
+        <h2 id="artistResultsTitle" class="selection-section-title" style="display: none;"></h2>
         <div id="artistsGrid" class="artists-grid" style="display: none;">
             <!-- Artists will be dynamically loaded here -->
         </div>
+        <p id="emptySearchState" class="empty-search-state" style="display: none;">
+            No matching genres or artists found.
+        </p>
     </div>
 
     <script src="js/artists-data.js"></script>
     <script src="js/songs-data.js"></script>
     <script src="js/artists-page.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
 </body>
 </html>

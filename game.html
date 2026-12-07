@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
     <title>Guess The Song - XXXTENTACION</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -308,6 +309,127 @@
             color: #f44336;
         }
 
+        .correct-answer-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .lyric-overlay {
+            padding: 20px;
+        }
+
+        .lyric-content {
+            width: min(680px, 100%);
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .lyric-content h2 {
+            color: #58cc02;
+            margin-bottom: 12px;
+        }
+
+        .lyric-prompt {
+            font-size: 20px;
+            margin: 0 0 14px;
+            color: rgba(255,255,255,0.9);
+        }
+
+        .lyric-words {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            min-height: 58px;
+            margin: 18px 0;
+            padding: 12px;
+            border: 2px dashed rgba(255,255,255,0.25);
+            border-radius: 12px;
+        }
+
+        .lyric-word-btn {
+            padding: 10px 16px;
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 12px;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font: inherit;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .lyric-word-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.22);
+            transform: translateY(-2px);
+        }
+
+        .lyric-word-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .lyric-word-btn.selected {
+            background: rgba(88,204,2,0.2);
+            border-color: #58cc02;
+        }
+
+        .lyric-word-btn.selected:disabled {
+            opacity: 1;
+            cursor: pointer;
+        }
+
+        .lyric-word-bank {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 18px 0 24px;
+        }
+
+        .lyric-result {
+            min-height: 28px;
+            margin: 14px 0;
+            font-weight: 600;
+        }
+
+        .lyric-result.correct { color: #58cc02; }
+        .lyric-result.incorrect { color: #ff6b6b; }
+
+        .lyric-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .duolingo-btn {
+            background: #58cc02;
+            border: none;
+            border-bottom: 4px solid #46a302;
+            box-shadow: none;
+        }
+
+        .duolingo-btn:hover:not(:disabled) {
+            background: #61df00;
+            box-shadow: none;
+        }
+
+        .lyric-skip-btn {
+            background: rgba(255,255,255,0.16);
+            box-shadow: none;
+        }
+
+        .lyric-skip-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.26);
+            box-shadow: none;
+        }
+
         .stat-card {
             position: relative;
         }
@@ -364,6 +486,14 @@
             color: rgba(255,255,255,0.8);
         }
 
+        .overlay.lyric-overlay h2 {
+            color: #58cc02;
+        }
+
+        .overlay.lyric-overlay p {
+            margin-bottom: 14px;
+        }
+
         .reset-btn {
             background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
             color: white;
@@ -378,6 +508,38 @@
 
         .reset-btn:hover {
             transform: scale(1.05);
+        }
+
+        .end-game-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .end-game-actions .reset-btn {
+            margin-top: 0;
+        }
+
+        .end-game-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 20px;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.3s ease, transform 0.3s ease;
+        }
+
+        .end-game-link:hover {
+            background: rgba(255,255,255,0.22);
+            transform: translateY(-2px);
         }
 
         .score-update {
@@ -494,12 +656,31 @@
 
             <!-- Feedback -->
             <div id="feedback" class="feedback"></div>
+            <div id="correct-answer-actions" class="correct-answer-actions" style="display: none;">
+                <button id="open-lyric-btn" class="submit-btn duolingo-btn" type="button">🎓 แปลท่อนฮุก (+5 คะแนน)</button>
+                <button id="next-after-correct-btn" class="submit-btn lyric-skip-btn" type="button">ข้ามไปข้อถัดไป →</button>
+            </div>
             <div id="playback-error" class="feedback incorrect" style="display: none;" role="alert">
                 เล่นตัวอย่างเพลงไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
                 <button id="retry-audio-btn" class="submit-btn">ลองเล่นอีกครั้ง</button>
             </div>
         </section>
     </main>
+
+    <div id="lyric-overlay" class="overlay lyric-overlay" role="dialog" aria-modal="true" aria-labelledby="lyric-title">
+        <section class="overlay-content lyric-content">
+            <h2 id="lyric-title">🎓 แปลท่อนฮุก</h2>
+            <p id="lyric-prompt" class="lyric-prompt"></p>
+            <div id="lyric-selected-words" class="lyric-words" aria-label="คำแปลที่เลือก"></div>
+            <div id="lyric-word-bank" class="lyric-word-bank" aria-label="คลังคำศัพท์"></div>
+            <p id="lyric-result" class="lyric-result" role="status" aria-live="polite"></p>
+            <div class="lyric-actions">
+                <button id="check-lyric-btn" class="submit-btn duolingo-btn" type="button">ตรวจคำตอบ</button>
+                <button id="skip-lyric-btn" class="submit-btn lyric-skip-btn" type="button">ข้าม</button>
+                <button id="next-lyric-btn" class="submit-btn lyric-skip-btn" type="button" style="display: none;">ไปข้อถัดไป</button>
+            </div>
+        </section>
+    </div>
 
     <!-- Overlays -->
     <div id="level-complete" class="overlay">
@@ -512,9 +693,16 @@
     <div id="game-over" class="overlay">
         <div class="overlay-content">
             <h2>เกมจบ!</h2>
-            <p>คะแนนสุดท้าย: <span id="final-score">0</span></p>
+            <div class="final-stats">
+                <p>ผู้เล่น: <span class="final-player-name"></span></p>
+                <p>คะแนนสุดท้าย: <span class="final-score">0</span></p>
+            </div>
             <p id="new-high-score-badge" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
-            <button id="reset-btn" class="reset-btn">เล่นใหม่</button>
+            <div class="end-game-actions">
+                <button id="reset-btn" class="reset-btn">เล่นใหม่</button>
+                <a class="end-game-link" href="leaderboard.html">🏆 ดู Leaderboard</a>
+                <a class="end-game-link" href="index.html">🏠 กลับหน้าหลัก</a>
+            </div>
         </div>
     </div>
 
@@ -522,14 +710,24 @@
         <div class="overlay-content">
             <h2>เล่นครบทุกเพลงแล้ว!</h2>
             <p>คุณได้ทายเพลงทุกเพลงของ <span id="all-songs-played-artist">XXXTENTACION</span> แล้ว</p>
+            <div class="final-stats">
+                <p>ผู้เล่น: <span class="final-player-name"></span></p>
+                <p>คะแนนสุดท้าย: <span class="final-score">0</span></p>
+            </div>
             <p id="new-high-score-badge-2" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
-            <button id="reset-btn-2" class="reset-btn">เล่นใหม่</button>
+            <div class="end-game-actions">
+                <button id="reset-btn-2" class="reset-btn">เล่นใหม่</button>
+                <a class="end-game-link" href="leaderboard.html">🏆 ดู Leaderboard</a>
+                <a class="end-game-link" href="index.html">🏠 กลับหน้าหลัก</a>
+            </div>
         </div>
     </div>
 
     <!-- Modified Script -->
     <script src="js/artists-data.js"></script>
+    <script src="js/lyrics-data.js"></script>
     <script src="js/songs-data.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
     <script>
         // Fade in on load
         requestAnimationFrame(() => document.body.classList.add('page-enter'));
@@ -588,6 +786,11 @@
                 this.timer = null;
                 this.timeLeft = 15;
                 this.isPlaying = false;
+                this.feedbackTimeout = null;
+                this.correctAnswerTimeout = null;
+                this.lyricAdvanceTimeout = null;
+                this.lyricChallenge = null;
+                this.selectedLyricWords = [];
                 
                 // DOM elements
                 this.elements = {
@@ -610,10 +813,22 @@
                     choiceButtons: Array.from(document.querySelectorAll('.choice-btn')),
                     stopAudioBtn: document.getElementById('stop-audio-btn'),
                     feedback: document.getElementById('feedback'),
+                    correctAnswerActions: document.getElementById('correct-answer-actions'),
+                    openLyricBtn: document.getElementById('open-lyric-btn'),
+                    nextAfterCorrectBtn: document.getElementById('next-after-correct-btn'),
+                    lyricOverlay: document.getElementById('lyric-overlay'),
+                    lyricPrompt: document.getElementById('lyric-prompt'),
+                    lyricSelectedWords: document.getElementById('lyric-selected-words'),
+                    lyricWordBank: document.getElementById('lyric-word-bank'),
+                    lyricResult: document.getElementById('lyric-result'),
+                    checkLyricBtn: document.getElementById('check-lyric-btn'),
+                    skipLyricBtn: document.getElementById('skip-lyric-btn'),
+                    nextLyricBtn: document.getElementById('next-lyric-btn'),
                     levelComplete: document.getElementById('level-complete'),
                     nextLevelDisplay: document.getElementById('next-level'),
                     gameOver: document.getElementById('game-over'),
-                    finalScoreDisplay: document.getElementById('final-score'),
+                    finalPlayerNameDisplays: Array.from(document.querySelectorAll('.final-player-name')),
+                    finalScoreDisplays: Array.from(document.querySelectorAll('.final-score')),
                     allSongsPlayed: document.getElementById('all-songs-played'),
                     resetBtn: document.getElementById('reset-btn'),
                     resetBtn2: document.getElementById('reset-btn-2'),
@@ -644,6 +859,11 @@
                         this.checkChoice(Number(button.dataset.choiceIndex));
                     });
                 });
+                this.elements.openLyricBtn.addEventListener('click', () => this.openLyricChallenge());
+                this.elements.nextAfterCorrectBtn.addEventListener('click', () => this.advanceRound());
+                this.elements.checkLyricBtn.addEventListener('click', () => this.checkLyricAnswer());
+                this.elements.skipLyricBtn.addEventListener('click', () => this.advanceRound());
+                this.elements.nextLyricBtn.addEventListener('click', () => this.advanceRound());
                 this.elements.retryApiBtn.addEventListener('click', () => this.loadSongs());
                 this.elements.retryAudioBtn.addEventListener('click', async () => {
                     this.elements.playbackError.style.display = 'none';
@@ -701,6 +921,21 @@
             }
 
             saveHighScoreIfBeaten() {
+                if (this.score > 0) {
+                    if (!window.GTSFirebase || typeof window.GTSFirebase.submitOnlineScore !== 'function') {
+                        console.error('Online score submission is unavailable.');
+                    } else {
+                        window.GTSFirebase.submitOnlineScore({
+                            score: this.score,
+                            artistId: this.artistId,
+                            artistName: artistInfo.name,
+                            level: this.level
+                        }).catch(error => {
+                            console.error('Unable to submit online score:', error);
+                        });
+                    }
+                }
+
                 const beaten = this.score > this.highScore;
 
                 if (beaten) {
@@ -769,6 +1004,7 @@
 
                 this.setChoicesDisabled(true);
                 this.elements.playbackError.style.display = 'none';
+                this.elements.correctAnswerActions.style.display = 'none';
 
                 const started = await this.playCurrentSong();
                 if (!started) {
@@ -954,14 +1190,145 @@
                 this.updateScore(correct ? 5 : -2);
                 this.showFeedback(
                     correct,
-                    correct ? 'ถูกต้อง! 🎉' : `ไม่ถูกต้อง! คำตอบคือ: ${this.currentSong.name}`
+                    correct ? 'ถูกต้อง! 🎉' : `ไม่ถูกต้อง! คำตอบคือ: ${this.currentSong.name}`,
+                    correct
                 );
 
-                const delay = correct ? 1500 : 3000;
+                if (correct) {
+                    const supportsLyricChallenge = ['international', 'pop', 'rock'].includes(artistInfo.category);
+                    this.elements.openLyricBtn.style.display = supportsLyricChallenge ? 'inline-block' : 'none';
+                    this.elements.correctAnswerActions.style.display = 'flex';
+
+                    if (artistInfo.category === 'thai-pop') {
+                        this.correctAnswerTimeout = setTimeout(() => {
+                            this.correctAnswerTimeout = null;
+                            this.advanceRound();
+                        }, 3000);
+                    }
+                    return;
+                }
+
                 setTimeout(() => {
                     this.currentRound++;
                     this.startNewRound();
-                }, delay);
+                }, 3000);
+            }
+
+            async openLyricChallenge() {
+                if (typeof getLyricChallenge !== 'function' || !this.currentSong) {
+                    console.error('Lyric challenge data is unavailable for this round.');
+                    return;
+                }
+
+                this.lyricChallenge = null;
+                this.selectedLyricWords = [];
+                this.elements.lyricPrompt.textContent = 'กำลังโหลดข้อมูล...';
+                this.elements.lyricSelectedWords.textContent = '';
+                this.elements.lyricWordBank.textContent = '';
+                this.elements.lyricResult.textContent = '';
+                this.elements.lyricResult.className = 'lyric-result';
+                this.elements.checkLyricBtn.disabled = true;
+                this.elements.checkLyricBtn.style.display = 'inline-block';
+                this.elements.skipLyricBtn.style.display = 'inline-block';
+                this.elements.skipLyricBtn.disabled = true;
+                this.elements.nextLyricBtn.style.display = 'none';
+                this.elements.correctAnswerActions.style.display = 'none';
+                this.elements.lyricOverlay.style.display = 'flex';
+
+                try {
+                    this.lyricChallenge = await getLyricChallenge(artistInfo.name, this.currentSong.name);
+                } catch (error) {
+                    console.error('Could not load lyric challenge data:', error);
+                    this.elements.lyricPrompt.textContent = '';
+                    this.elements.lyricResult.textContent = 'โหลดข้อมูลไม่สำเร็จ กรุณาข้ามไปข้อถัดไป';
+                    this.elements.lyricResult.className = 'lyric-result incorrect';
+                    this.elements.skipLyricBtn.disabled = false;
+                    return;
+                }
+
+                this.elements.lyricPrompt.textContent = this.lyricChallenge.lyricEn;
+                this.elements.checkLyricBtn.disabled = false;
+                this.elements.skipLyricBtn.disabled = false;
+                this.renderLyricWords();
+            }
+
+            renderLyricWords() {
+                this.elements.lyricSelectedWords.textContent = '';
+                this.elements.lyricWordBank.textContent = '';
+
+                this.lyricChallenge.wordBank.forEach((word, index) => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'lyric-word-btn';
+                    button.textContent = word;
+                    button.disabled = this.selectedLyricWords.includes(index);
+                    button.addEventListener('click', () => {
+                        this.selectedLyricWords.push(index);
+                        this.renderLyricWords();
+                    });
+                    this.elements.lyricWordBank.appendChild(button);
+                });
+
+                this.selectedLyricWords.forEach(index => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'lyric-word-btn selected';
+                    button.textContent = this.lyricChallenge.wordBank[index];
+                    button.setAttribute('aria-label', `นำคำว่า ${button.textContent} ออก`);
+                    button.addEventListener('click', () => {
+                        this.selectedLyricWords = this.selectedLyricWords.filter(selectedIndex => selectedIndex !== index);
+                        this.renderLyricWords();
+                    });
+                    this.elements.lyricSelectedWords.appendChild(button);
+                });
+            }
+
+            checkLyricAnswer() {
+                if (!this.lyricChallenge) return;
+
+                const answer = this.selectedLyricWords
+                    .map(index => this.lyricChallenge.wordBank[index])
+                    .join('')
+                    .replace(/\s/g, '');
+                const expected = this.lyricChallenge.translationTh.replace(/\s/g, '');
+
+                this.elements.checkLyricBtn.disabled = true;
+                this.elements.skipLyricBtn.style.display = 'none';
+                if (answer === expected) {
+                    this.updateScore(5);
+                    this.elements.lyricResult.textContent = 'ยอดเยี่ยม! แปลถูกต้อง รับโบนัส +5 คะแนน 🎉';
+                    this.elements.lyricResult.className = 'lyric-result correct';
+                    this.elements.nextLyricBtn.style.display = 'inline-block';
+                    this.lyricAdvanceTimeout = setTimeout(() => {
+                        this.lyricAdvanceTimeout = null;
+                        this.advanceRound();
+                    }, 1800);
+                    return;
+                }
+
+                this.elements.lyricResult.textContent = `ยังไม่ถูก คำแปลที่ถูกต้อง: ${this.lyricChallenge.translationTh}`;
+                this.elements.lyricResult.className = 'lyric-result incorrect';
+                this.elements.nextLyricBtn.style.display = 'inline-block';
+            }
+
+            advanceRound() {
+                if (this.correctAnswerTimeout) {
+                    clearTimeout(this.correctAnswerTimeout);
+                    this.correctAnswerTimeout = null;
+                }
+
+                if (this.lyricAdvanceTimeout) {
+                    clearTimeout(this.lyricAdvanceTimeout);
+                    this.lyricAdvanceTimeout = null;
+                }
+
+                this.elements.lyricOverlay.style.display = 'none';
+                this.elements.correctAnswerActions.style.display = 'none';
+                this.elements.feedback.style.display = 'none';
+                this.stopCurrentSong();
+                this.isPlaying = false;
+                this.currentRound++;
+                this.startNewRound();
             }
             
             updateScore(points) {
@@ -983,14 +1350,22 @@
                 }
             }
 
-            showFeedback(isCorrect, message) {
+            showFeedback(isCorrect, message, persist = false) {
+                if (this.feedbackTimeout) {
+                    clearTimeout(this.feedbackTimeout);
+                    this.feedbackTimeout = null;
+                }
+
                 this.elements.feedback.textContent = message;
                 this.elements.feedback.className = `feedback ${isCorrect ? 'correct' : 'incorrect'}`;
                 this.elements.feedback.style.display = 'block';
 
-                setTimeout(() => {
-                    this.elements.feedback.style.display = 'none';
-                }, 2500);
+                if (!persist) {
+                    this.feedbackTimeout = setTimeout(() => {
+                        this.elements.feedback.style.display = 'none';
+                        this.feedbackTimeout = null;
+                    }, 2500);
+                }
             }
             
             updateDisplay() {
@@ -1020,7 +1395,7 @@
                 const beaten = this.saveHighScoreIfBeaten();
                 this.elements.gameOver.style.display = 'flex';
                 this.elements.gameArea.style.display = 'none';
-                this.elements.finalScoreDisplay.textContent = this.score;
+                this.updateFinalStats();
                 this.elements.newHighScoreBadge.style.display = beaten ? 'block' : 'none';
             }
 
@@ -1028,12 +1403,35 @@
                 const beaten = this.saveHighScoreIfBeaten();
                 this.elements.allSongsPlayed.style.display = 'flex';
                 this.elements.gameArea.style.display = 'none';
+                this.updateFinalStats();
                 this.elements.newHighScoreBadge2.style.display = beaten ? 'block' : 'none';
+            }
+
+            updateFinalStats() {
+                const playerName = localStorage.getItem('gts_player_name') || 'ผู้เล่นทั่วไป';
+                this.elements.finalPlayerNameDisplays.forEach(display => {
+                    display.textContent = playerName;
+                });
+                this.elements.finalScoreDisplays.forEach(display => {
+                    display.textContent = this.score;
+                });
             }
             
             resetGame() {
                 this.stopTimer();
                 this.stopCurrentSong();
+                if (this.lyricAdvanceTimeout) {
+                    clearTimeout(this.lyricAdvanceTimeout);
+                    this.lyricAdvanceTimeout = null;
+                }
+                if (this.correctAnswerTimeout) {
+                    clearTimeout(this.correctAnswerTimeout);
+                    this.correctAnswerTimeout = null;
+                }
+                if (this.feedbackTimeout) {
+                    clearTimeout(this.feedbackTimeout);
+                    this.feedbackTimeout = null;
+                }
 
                 this.availableSongs = [...this.allSongs];
                 this.currentSong = null;
@@ -1053,6 +1451,8 @@
                 this.elements.allSongsPlayed.style.display = 'none';
                 this.elements.levelComplete.style.display = 'none';
                 this.elements.feedback.style.display = 'none';
+                this.elements.correctAnswerActions.style.display = 'none';
+                this.elements.lyricOverlay.style.display = 'none';
                 this.elements.newHighScoreBadge.style.display = 'none';
                 this.elements.newHighScoreBadge2.style.display = 'none';
                 
@@ -1073,4 +1473,3 @@
     </script>
 </body>
 </html>
-ห

@@ -3,9 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        var savedTheme = localStorage.getItem('gts_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
     <title>Guess The Song - เกมทายเพลง</title>
     <meta property="og:title" content="Guess The Song - เกมทายเพลง">
-    <meta property="og:description" content="ทายเพลงจากหลากหลายแนว ทดสอบความรู้เพลงของคุณ!">
+    <meta property="og:description" content="ทายเพลงฮิตหลากหลายแนว พร้อมโหมดแปลท่อนฮุกสุดท้าทาย">
+    <meta property="og:image" content="images/cover-banner.png">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://paypongxi.github.io/GTS/">
     <link rel="stylesheet" href="style.css">
@@ -16,10 +22,6 @@
     <header class="header">
         <div class="container">
             <div class="header-top">
-                <div class="contact-info">
-                    <span> 02 105 4757</span>
-                    <span> info@guessthesong.com</span>
-                </div>
                 <div class="slogan">
                     Guess The Song - ถ้าคุณชอบเพลง เราคือเพื่อนกัน
                 </div>
@@ -31,13 +33,14 @@
                 </div>
                 
                 <div class="search-bar">
-                    <input type="text" placeholder="ค้นหาเพลง...">
+                    <input id="homeSearchInput" type="text" placeholder="ค้นหาศิลปิน หรือ แนวเพลง..." autocomplete="off" aria-controls="homeSearchResults" aria-autocomplete="list">
+                    <div id="homeSearchResults" class="search-dropdown" role="listbox" hidden></div>
                     <button type="submit">🔍</button>
                 </div>
                 
                 <div class="user-actions">
-                    <button class="btn-login">เข้าสู่ระบบ</button>
-                    <button class="btn-register">สมัครสมาชิก</button>
+                    <button type="button" id="authModalBtn" class="btn-login">👤 เข้าสู่ระบบ</button>
+                    <button class="theme-toggle-btn" id="themeToggleBtn" type="button" aria-label="สลับธีมสี">🌙</button>
                 </div>
             </div>
         </div>
@@ -48,9 +51,8 @@
         <div class="container">
             <ul>
                 <li><a href="#" class="active">หน้าแรก</a></li>
-                <li><a href="#">วิธีการเล่น</a></li>
-                <li><a href="#">คะแนนสูงสุด</a></li>
-                <li><a href="#">เกี่ยวกับเรา</a></li>
+                <li><a href="#howToPlayModal" data-modal-target="howToPlayModal">วิธีการเล่น</a></li>
+                <li><a href="#aboutModal" data-modal-target="aboutModal">เกี่ยวกับเรา</a></li>
             </ul>
         </div>
     </nav>
@@ -67,35 +69,31 @@
                         <div class="hero-features">
                             <span>เล่นได้ทุกที่</span>
                             <span>แข่งขันกับเพื่อน</span>
-                            <span>ตัวอย่างเพลงจาก iTunes 30 วินาที</span>
+                            <span>ฟังปุ๊บ ทายปั๊บ</span>
                         </div>
                     </div>
-                    <div class="hero-image">
-                        <div class="game-preview">
-                            <span class="music-note">🎵</span>
-                        </div>
-                    </div>
+                    <div id="heroCardDeck" class="hero-card-deck" aria-label="ศิลปินแนะนำ"></div>
                 </div>
             </section>
 
             <!-- Feature Banners -->
             <section class="feature-banners">
-                <div class="banner-item">
+                <div class="banner-item" id="dailyChallengeCard" role="button" tabindex="0">
                     <div class="banner-icon">📅</div>
                     <h3>Daily Challenge</h3>
-                    <p>ทายเพลงประจำวัน</p>
+                    <p>ท้าทายประจำวัน</p>
                 </div>
 
-                <div class="banner-item">
-                    <div class="banner-icon">🔓</div>
-                    <h3>Unlock Genres</h3>
-                    <p>ปลดล็อคแนวเพลงใหม่ๆ</p>
+                <div class="banner-item" id="randomArtistCard" role="button" tabindex="0">
+                    <div class="banner-icon">🎲</div>
+                    <h3>Random Artist</h3>
+                    <p>สุ่มศิลปินทายเพลงทันที</p>
                 </div>
 
-                <div class="banner-item">
-                    <div class="banner-icon">👥</div>
-                    <h3>Invite Friends</h3>
-                    <p>เชิญเพื่อนมาเล่นด้วยกัน</p>
+                <div class="banner-item" id="hallOfFameCard" role="button" tabindex="0">
+                    <div class="banner-icon">🏆</div>
+                    <h3>Hall of Fame</h3>
+                    <p>ดูอันดับคะแนนสูงสุด</p>
                 </div>
             </section>
 
@@ -118,22 +116,6 @@
                             <p>เพลงสากลฮิตติดกระแส</p>
                         </div>
                     </a>
-
-                    <a href="rock.html" class="category-card-link">
-                        <div class="category-card">
-                            <div class="category-icon">🎸</div>
-                            <h3>ร็อค</h3>
-                            <p>เพลงร็อคมันส์ๆ</p>
-                        </div>
-                    </a>
-
-                    <a href="pop.html" class="category-card-link">
-                        <div class="category-card">
-                            <div class="category-icon">🎹</div>
-                            <h3>ป๊อป</h3>
-                            <p>เพลงป๊อปสนุกๆ</p>
-                        </div>
-                    </a>
                 </div>
             </section>
         </div>
@@ -145,36 +127,90 @@
             <div class="footer-content">
                 <div class="footer-section">
                     <h3>Guess The Song</h3>
-                    <p>เกมทายเพลงออนไลน์ที่สนุกที่สุด</p>
-                    <div class="social-links">
-                        <a href="#"> Facebook</a>
-                        <a href="#"> Instagram</a>
-                        <a href="#"> Twitter</a>
-                    </div>
+                    <p>เล่นฟรี ทายเพลงฮิตพร้อมระบบแปลเนื้อเพลง</p>
                 </div>
                 
                 <div class="footer-section">
                     <h4>เมนู</h4>
                     <ul>
                         <li><a href="#">หน้าแรก</a></li>
-                        <li><a href="#">วิธีการเล่น</a></li>
-                        <li><a href="#">คะแนนสูงสุด</a></li>
-                        <li><a href="#">ติดต่อเรา</a></li>
+                        <li><a href="#howToPlayModal" data-modal-target="howToPlayModal">วิธีการเล่น</a></li>
+                        <li><a href="leaderboard.html">คะแนนสูงสุด</a></li>
                     </ul>
                 </div>
                 
                 <div class="footer-section">
-                    <h4>ติดต่อเรา</h4>
-                    <p> 02 105 4757</p>
-                    <p> info@guessthesong.com</p>
-                    <p> เชียงราย</p>
+                    <h4>แหล่งข้อมูล</h4>
+                    <p>ตัวอย่างเพลงจาก iTunes &amp; Deezer</p>
+                    <p>เนื้อเพลงจาก LRCLIB</p>
                 </div>
             </div>
             
             <div class="footer-bottom">
-                <p>&copy; 2024 Guess The Song. All rights reserved.</p>
+                <p>&copy; 2026 Guess The Song. All rights reserved.</p>
             </div>
         </div>
     </footer>
+    <dialog class="auth-modal" id="authModal" aria-labelledby="authModalTitle">
+        <div class="auth-modal-card">
+            <button class="auth-modal-close" type="button" aria-label="ปิดหน้าต่าง">&times;</button>
+            <p class="auth-modal-brand">Guess The Song</p>
+            <h2 id="authModalTitle">พร้อมเล่นหรือยัง?</h2>
+            <p class="auth-modal-subtitle">เลือกวิธีเข้าเล่นเพื่อบันทึกคะแนนของคุณ</p>
+            <button type="button" id="googleSignInBtn" class="auth-option auth-option-google">
+                <span class="google-icon" aria-hidden="true">G</span>
+                <span>Continue with Google</span>
+            </button>
+            <button type="button" id="guestPlayBtn" class="auth-option auth-option-guest">
+                <span aria-hidden="true">👤</span>
+                <span>Play as Guest</span>
+            </button>
+        </div>
+    </dialog>
+    <dialog class="info-modal" id="howToPlayModal" aria-labelledby="howToPlayTitle">
+        <div class="info-modal-card">
+            <button class="info-modal-close" type="button" aria-label="ปิดหน้าต่าง" data-modal-close>&times;</button>
+            <h2 id="howToPlayTitle">วิธีการเล่น</h2>
+            <ol>
+                <li>เลือกหมวดหมู่เพลง (ไทยสากล หรือ สากล) และศิลปินที่ต้องการทาย</li>
+                <li>ฟังเสียงตัวอย่างเพลง 30 วินาที และเลือกชื่อเพลงที่ถูกต้องภายใน 15 วินาที</li>
+                <li>ยิ่งตอบเร็ว ยิ่งได้คะแนนโบนัสสูง (เลือกเล่นได้ 3, 5 หรือ 7 ข้อ)</li>
+                <li>โหมดแปลท่อนฮุก (เฉพาะหมวดสากล): ฝึกเรียงคำแปลความหมายของท่อนฮุกหลังจากทายชื่อเพลงถูก เพื่อทดสอบความเข้าใจภาษาและรับความสนุกยิ่งขึ้น</li>
+            </ol>
+        </div>
+    </dialog>
+
+    <dialog class="info-modal" id="aboutModal" aria-labelledby="aboutTitle">
+        <div class="info-modal-card">
+            <button class="info-modal-close" type="button" aria-label="ปิดหน้าต่าง" data-modal-close>&times;</button>
+            <h2 id="aboutTitle">เกี่ยวกับเรา</h2>
+            <p>Guess The Song คือเกมทายเพลงออนไลน์ฟรีที่สร้างขึ้นเพื่อคนรักเสียงดนตรี รวบรวมเพลงฮิตหลากหลายแนวทั้งไทยสากลและสากล พร้อมระบบจับเวลาสุดท้าทายและโหมดแปลความหมายเพลงให้คุณได้ทดสอบความรู้ทางดนตรีได้ทุกที่ทุกเวลา</p>
+        </div>
+    </dialog>
+    <script src="js/artists-data.js"></script>
+    <script src="js/hero-deck.js"></script>
+    <script src="js/home-search.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/home-features.js"></script>
+    <script>
+        document.querySelectorAll('[data-modal-target]').forEach(function (link) {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                var modal = document.getElementById(link.dataset.modalTarget);
+                if (modal) modal.showModal();
+            });
+        });
+
+        document.querySelectorAll('.info-modal').forEach(function (modal) {
+            modal.querySelector('[data-modal-close]').addEventListener('click', function () {
+                modal.close();
+            });
+            modal.addEventListener('click', function (event) {
+                if (event.target === modal) modal.close();
+            });
+        });
+    </script>
+    <script src="js/auth-modal.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
 </body>
 </html>

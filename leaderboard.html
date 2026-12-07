@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') || 'dark');
+    </script>
+    <title>Leaderboard - Guess The Song</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page-bg: #101113;
+            --surface: #191b1f;
+            --surface-raised: #202329;
+            --surface-hover: #282b32;
+            --text: #f5f6f7;
+            --muted: #a1a5ad;
+            --line: rgba(255,255,255,.09);
+            --green: #1ed760;
+            --gold: #f7c84b;
+            --silver: #c7d0dc;
+            --bronze: #d79369;
+            --shadow: 0 24px 70px rgba(0,0,0,.24);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page-bg: #f4f5f7;
+            --surface: #fff;
+            --surface-raised: #f8f9fb;
+            --surface-hover: #eef0f3;
+            --text: #191b1f;
+            --muted: #707681;
+            --line: rgba(22,27,34,.1);
+            --green: #118b42;
+            --shadow: 0 24px 70px rgba(30,40,55,.09);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            isolation: isolate;
+            background-color: var(--page-bg);
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 50% -18%, rgba(30,215,96,.11), transparent 46%);
+            content: "";
+            pointer-events: none;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+
+        .topbar {
+            width: min(1120px, calc(100% - 40px));
+            min-height: 78px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            border-bottom: 1px solid var(--line);
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 11px;
+            background: linear-gradient(145deg, #1ed760, #13a94a);
+            color: #07180d;
+        }
+
+        .topbar-actions, .switcher {
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar-actions { gap: 12px; }
+
+        .switcher {
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface);
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .switcher a {
+            padding: 8px 15px;
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .switcher a:hover { color: var(--text); }
+        .switcher a.active { background: var(--surface-hover); color: var(--text); }
+
+        .theme-toggle {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 17px;
+            cursor: pointer;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform .18s ease;
+        }
+
+        .theme-toggle:hover { transform: rotate(12deg); background: var(--surface-hover); }
+
+        main {
+            width: min(920px, calc(100% - 40px));
+            margin: 0 auto;
+            padding: 54px 0 80px;
+        }
+
+        .page-heading {
+            position: relative;
+            margin-bottom: 38px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(32px, 5vw, 46px);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .heading-copy {
+            margin: 9px 0 0;
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .online-badge {
+            display: inline-flex;
+            align-items: center;
+            margin-top: 12px;
+            padding: 5px 11px;
+            border: 1px solid rgba(30,215,96,.25);
+            border-radius: 999px;
+            background: rgba(30,215,96,.08);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .clear-button {
+            position: absolute;
+            top: 8px;
+            right: 0;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 12px;
+            cursor: pointer;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .clear-button:hover { color: var(--text); border-color: var(--muted); background: var(--surface); }
+
+        .podium {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: end;
+            gap: 16px;
+            margin: 0 auto 46px;
+        }
+
+        .podium-card {
+            position: relative;
+            display: flex;
+            min-width: 0;
+            min-height: 266px;
+            flex-direction: column;
+            align-items: center;
+            padding: 22px 14px 20px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background-color: var(--surface);
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform .2s ease;
+        }
+
+        .podium-card:hover, .rank-row:hover { transform: translateY(-4px); background: var(--surface-hover); }
+        .podium-card.rank-1 {
+            grid-column: 2;
+            min-height: 306px;
+            border: 1px solid rgba(247,200,75,.7);
+            box-shadow: 0 0 36px rgba(247,200,75,.11), var(--shadow);
+        }
+        .podium-card.rank-2 { border-color: rgba(199,208,220,.35); }
+        .podium-card.rank-3 { border-color: rgba(215,147,105,.35); }
+
+        .rank-badge {
+            display: inline-flex;
+            min-width: 48px;
+            height: 29px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(199,208,220,.13);
+            color: var(--silver);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .rank-1 .rank-badge { background: rgba(247,200,75,.16); color: var(--gold); }
+        .rank-3 .rank-badge { background: rgba(215,147,105,.15); color: var(--bronze); }
+
+        .avatar {
+            display: grid;
+            width: 84px;
+            height: 84px;
+            flex: 0 0 auto;
+            place-items: center;
+            margin: 15px 0 11px;
+            overflow: hidden;
+            border: 3px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface-hover);
+            color: var(--text);
+            font-size: 30px;
+            font-weight: 600;
+            object-fit: cover;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .rank-1 .avatar { width: 98px; height: 98px; border-color: var(--gold); box-shadow: 0 0 20px rgba(247,200,75,.19); }
+        .rank-2 .avatar { border-color: var(--silver); }
+        .rank-3 .avatar { border-color: var(--bronze); }
+
+        .artist-name {
+            width: 100%;
+            overflow: hidden;
+            font-size: 17px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .player-identity {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 5px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .player-photo {
+            width: 19px;
+            height: 19px;
+            flex: 0 0 auto;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .player-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .level-badge {
+            margin-top: 5px;
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: var(--surface-hover);
+            color: var(--muted);
+            font-size: 11px;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .podium-score {
+            margin-top: 11px;
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .podium-score small {
+            margin-left: 3px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 400;
+        }
+
+        .list-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 0 2px 14px;
+        }
+
+        .list-heading h2 { margin: 0; font-size: 19px; font-weight: 600; }
+        .list-heading span {
+            color: var(--muted);
+            font-size: 12px;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .rank-list { display: grid; gap: 9px; }
+
+        .rank-row {
+            display: grid;
+            min-height: 76px;
+            grid-template-columns: 44px minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 15px;
+            padding: 10px 19px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface);
+            cursor: pointer;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform .18s ease;
+        }
+
+        .row-rank {
+            color: var(--muted);
+            font-size: 17px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .row-artist {
+            display: flex;
+            min-width: 0;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .row-artist .avatar {
+            width: 46px;
+            height: 46px;
+            margin: 0;
+            border-width: 1px;
+            font-size: 18px;
+        }
+
+        .row-name-wrap { min-width: 0; }
+        .row-name { display: block; overflow: hidden; font-size: 15px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+        .row-player { justify-content: flex-start; margin-top: 1px; font-size: 11px; }
+        .row-player .player-photo { width: 16px; height: 16px; }
+        .row-level { display: block; margin-top: 2px; color: var(--muted); font-size: 12px; }
+        .row-score { color: var(--green); font-size: 16px; font-weight: 600; white-space: nowrap; }
+        .row-score small { color: var(--muted); font-size: 11px; font-weight: 400; }
+
+        .empty-state {
+            padding: 52px 24px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            text-align: center;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .empty-icon { margin-bottom: 10px; font-size: 42px; }
+        .empty-state h2 { margin: 0; font-size: 22px; }
+        .empty-state p { margin: 8px 0 23px; color: var(--muted); }
+        .play-button {
+            display: inline-flex;
+            min-height: 44px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 22px;
+            border-radius: 999px;
+            background: var(--green);
+            color: #06160b;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform .18s ease, filter .18s ease;
+        }
+        .play-button:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+        #confirmClearModal {
+            width: min(440px, calc(100% - 32px));
+            padding: 32px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        #confirmClearModal::backdrop {
+            background: rgba(8, 10, 14, .68);
+            backdrop-filter: blur(7px);
+        }
+
+        .confirm-icon {
+            display: grid;
+            width: 58px;
+            height: 58px;
+            place-items: center;
+            margin: 0 auto 16px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--surface-raised);
+            font-size: 27px;
+        }
+
+        .confirm-title { margin: 0; font-size: 22px; font-weight: 600; }
+        .confirm-copy { margin: 9px 0 25px; color: var(--muted); font-size: 14px; }
+        .confirm-actions { display: flex; justify-content: center; gap: 10px; }
+
+        .confirm-button {
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+        }
+
+        .confirm-button:hover { transform: translateY(-1px); }
+        .confirm-cancel { background: var(--surface-raised); color: var(--text); }
+        .confirm-cancel:hover { background: var(--surface-hover); }
+        .confirm-danger { border-color: #dc3545; background: #dc3545; color: #fff; }
+        .confirm-danger:hover { border-color: #c82333; background: #c82333; }
+
+        [hidden] { display: none !important; }
+
+        @media (max-width: 680px) {
+            .topbar { width: min(100% - 28px, 1120px); min-height: 68px; }
+            .brand { gap: 7px; font-size: 14px; }
+            .brand-mark { width: 30px; height: 30px; }
+            .topbar-actions { gap: 8px; }
+            .switcher a { padding: 7px 10px; font-size: 11px; }
+            .theme-toggle { width: 36px; height: 36px; }
+            main { width: min(100% - 28px, 920px); padding-top: 38px; }
+            .page-heading { padding-top: 25px; margin-bottom: 27px; }
+            .clear-button { top: -5px; right: 0; padding: 6px 9px; font-size: 11px; }
+            .podium { gap: 9px; margin-bottom: 32px; }
+            .podium-card { min-height: 222px; padding: 15px 7px; border-radius: 14px; }
+            .podium-card.rank-1 { min-height: 255px; }
+            .podium-card .avatar { width: 66px; height: 66px; margin: 12px 0 9px; font-size: 24px; }
+            .podium-card.rank-1 .avatar { width: 78px; height: 78px; }
+            .podium-card .artist-name { font-size: 13px; }
+            .podium-score { font-size: 17px; }
+            .rank-badge { min-width: 43px; height: 25px; font-size: 11px; }
+            .rank-row { min-height: 68px; grid-template-columns: 31px minmax(0, 1fr) auto; gap: 9px; padding: 9px 11px; }
+            .row-artist { gap: 9px; }
+            .row-artist .avatar { width: 40px; height: 40px; }
+            .row-name { font-size: 13px; }
+            .row-score { font-size: 14px; }
+            #confirmClearModal { padding: 27px 22px; }
+        }
+
+        @media (max-width: 390px) {
+            .brand-text { display: none; }
+            .switcher a { padding: 7px 8px; font-size: 10px; }
+            .podium { gap: 6px; }
+            .podium-card { padding-right: 4px; padding-left: 4px; }
+            .podium-card .artist-name { font-size: 12px; }
+            .podium-score { font-size: 15px; }
+            .row-score small { display: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html" aria-label="กลับหน้าหลัก Guess The Song">
+            <span class="brand-mark" aria-hidden="true">♫</span>
+            <span class="brand-text">Guess The Song</span>
+        </a>
+        <div class="topbar-actions">
+            <nav class="switcher" aria-label="เมนูหลัก">
+                <a href="index.html">หน้าแรก / หมวดหมู่</a>
+                <a class="active" href="leaderboard.html" aria-current="page">🏆 Leaderboard</a>
+            </nav>
+            <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="สลับธีมสี">☀️</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-heading" aria-labelledby="pageTitle">
+            <button class="clear-button" id="clearScoresBtn" type="button">ล้างสถิติคะแนน</button>
+            <p class="eyebrow">Guess The Song · Hall of Fame</p>
+            <h1 id="pageTitle">Leaderboard</h1>
+            <p class="heading-copy">สุดยอดนักทายเพลงของ Guess The Song</p>
+            <span class="online-badge">🌐 Online Global Top 10</span>
+        </section>
+
+        <section id="leaderboardContent" aria-label="อันดับคะแนน">
+            <div class="podium" id="podium"></div>
+            <section id="rankingsSection" aria-labelledby="rankingsTitle">
+                <div class="list-heading">
+                    <h2 id="rankingsTitle">อันดับ 4–10</h2>
+                    <span>Top players</span>
+                </div>
+                <div class="rank-list" id="rankList"></div>
+            </section>
+        </section>
+
+        <section class="empty-state" id="emptyState" aria-labelledby="emptyTitle" hidden>
+            <div class="empty-icon" aria-hidden="true">🎵</div>
+            <h2 id="emptyTitle">ยังไม่มีสถิติคะแนน</h2>
+            <p>เริ่มเล่นเกม แล้วมาพิชิตอันดับบน Leaderboard กันเลย!</p>
+            <a class="play-button" href="index.html">เริ่มเล่นเลย</a>
+        </section>
+    </main>
+
+    <dialog id="confirmClearModal" aria-labelledby="confirmClearTitle" aria-describedby="confirmClearDescription">
+        <div class="confirm-icon" aria-hidden="true">🗑️</div>
+        <h2 class="confirm-title" id="confirmClearTitle">ล้างสถิติคะแนนทั้งหมด?</h2>
+        <p class="confirm-copy" id="confirmClearDescription">ข้อมูลคะแนนสูงสุดทั้งหมดจะถูกลบและไม่สามารถกู้คืนได้</p>
+        <div class="confirm-actions">
+            <button class="confirm-button confirm-cancel" id="cancelClearBtn" type="button">ยกเลิก</button>
+            <button class="confirm-button confirm-danger" id="confirmClearBtn" type="button">ยืนยันการลบ</button>
+        </div>
+    </dialog>
+
+    <script src="js/artists-data.js"></script>
+    <script src="js/theme.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var leaderboardKey = 'gts_highscores_all';
+            var photoCachePrefix = 'artist_real_photo_v4_';
+            var podium = document.getElementById('podium');
+            var rankList = document.getElementById('rankList');
+            var leaderboardContent = document.getElementById('leaderboardContent');
+            var emptyState = document.getElementById('emptyState');
+            var confirmClearModal = document.getElementById('confirmClearModal');
+
+            function getArtists() {
+                return typeof mockArtists !== 'undefined' && Array.isArray(mockArtists) ? mockArtists : [];
+            }
+
+            function normalizeEntries(entries) {
+                return entries
+                    .filter(function (entry) {
+                        return entry && entry.artistId && Number.isFinite(Number(entry.score));
+                    })
+                    .map(function (entry) {
+                        return {
+                            artistId: String(entry.artistId),
+                            artistName: String(entry.artistName || ''),
+                            playerName: String(entry.playerName || 'ผู้เล่นทั่วไป'),
+                            photoURL: typeof entry.photoURL === 'string' ? entry.photoURL : '',
+                            score: Number(entry.score),
+                            level: Math.max(1, Number(entry.level) || 1)
+                        };
+                    })
+                    .sort(function (a, b) { return b.score - a.score; })
+                    .slice(0, 10);
+            }
+
+            function readStoredEntries() {
+                var saved;
+                try {
+                    saved = localStorage.getItem(leaderboardKey);
+                } catch (error) {
+                    console.error('Unable to read the saved leaderboard:', error);
+                    return [];
+                }
+
+                if (saved) {
+                    try {
+                        var parsed = JSON.parse(saved);
+                        if (!Array.isArray(parsed)) {
+                            throw new Error('Saved leaderboard data must be an array');
+                        }
+                        var entries = normalizeEntries(parsed);
+                        if (entries.length) return entries;
+                    } catch (error) {
+                        console.error('Unable to parse the saved leaderboard:', error);
+                    }
+                }
+
+                return readIndividualHighScores();
+            }
+
+            function readIndividualHighScores() {
+                var artists = getArtists();
+                var entries = [];
+                try {
+                    Object.keys(localStorage).forEach(function (key) {
+                        if (key.indexOf('gts_highscore_') !== 0) return;
+                        var artistId = key.slice('gts_highscore_'.length);
+                        if (!artistId) return;
+                        var score = Number(localStorage.getItem(key));
+                        if (!Number.isFinite(score)) return;
+                        var artist = artists.find(function (item) { return item.id === artistId; });
+                        if (!artist) return;
+                        entries.push({
+                            artistId: artistId,
+                            artistName: artist.name,
+                            score: score,
+                            level: 1
+                        });
+                    });
+                } catch (error) {
+                    console.error('Unable to scan individual high scores:', error);
+                }
+                return normalizeEntries(entries);
+            }
+
+            function makeAvatar(artist, artistId, artistName, className) {
+                var fallback = document.createElement('span');
+                fallback.className = className || 'avatar';
+                fallback.setAttribute('aria-hidden', 'true');
+                fallback.textContent = (artistName || '?').trim().charAt(0).toUpperCase() || '?';
+
+                var cachedPhoto = '';
+                try {
+                    cachedPhoto = localStorage.getItem(photoCachePrefix + artistId) || '';
+                } catch (error) {
+                    console.error('Unable to read cached artist photo:', error);
+                }
+                var imageSource = cachedPhoto || (artist && artist.image) || '';
+                if (!imageSource) return fallback;
+
+                var image = document.createElement('img');
+                image.className = className || 'avatar';
+                image.alt = '';
+                image.src = imageSource;
+                image.addEventListener('error', function () {
+                    image.replaceWith(fallback);
+                }, { once: true });
+                return image;
+            }
+
+            function makePlayerIdentity(entry, className) {
+                var identity = document.createElement('span');
+                identity.className = 'player-identity' + (className ? ' ' + className : '');
+                if (entry.photoURL) {
+                    var photo = document.createElement('img');
+                    photo.className = 'player-photo';
+                    photo.src = entry.photoURL;
+                    photo.alt = '';
+                    photo.referrerPolicy = 'no-referrer';
+                    photo.addEventListener('error', function () {
+                        photo.remove();
+                    }, { once: true });
+                    identity.appendChild(photo);
+                }
+
+                var playerName = document.createElement('span');
+                playerName.className = 'player-name';
+                playerName.textContent = entry.playerName;
+                identity.appendChild(playerName);
+                return identity;
+            }
+
+            function makePodiumCard(entry, rank) {
+                var artist = getArtists().find(function (item) { return item.id === entry.artistId; });
+                var name = entry.artistName || (artist && artist.name) || 'Unknown Artist';
+                var card = document.createElement('a');
+                card.className = 'podium-card rank-' + rank;
+                card.href = 'game.html?artist=' + encodeURIComponent(entry.artistId);
+                card.setAttribute('aria-label', 'อันดับ ' + rank + ': ' + name + ', ' + entry.score.toLocaleString() + ' คะแนน');
+
+                var badge = document.createElement('span');
+                badge.className = 'rank-badge';
+                badge.textContent = '#' + rank;
+                card.appendChild(badge);
+                card.appendChild(makeAvatar(artist, entry.artistId, name));
+
+                var artistName = document.createElement('span');
+                artistName.className = 'artist-name';
+                artistName.textContent = name;
+                card.appendChild(artistName);
+                card.appendChild(makePlayerIdentity(entry));
+
+                var level = document.createElement('span');
+                level.className = 'level-badge';
+                level.textContent = 'ระดับ ' + entry.level;
+                card.appendChild(level);
+
+                var score = document.createElement('span');
+                score.className = 'podium-score';
+                score.appendChild(document.createTextNode(entry.score.toLocaleString()));
+                var points = document.createElement('small');
+                points.textContent = 'PTS';
+                score.appendChild(points);
+                card.appendChild(score);
+                return card;
+            }
+
+            function makeRankRow(entry, rank) {
+                var artist = getArtists().find(function (item) { return item.id === entry.artistId; });
+                var name = entry.artistName || (artist && artist.name) || 'Unknown Artist';
+                var row = document.createElement('a');
+                row.className = 'rank-row';
+                row.href = 'game.html?artist=' + encodeURIComponent(entry.artistId);
+                row.setAttribute('aria-label', 'อันดับ ' + rank + ': ' + name + ', ' + entry.score.toLocaleString() + ' คะแนน');
+
+                var rankNumber = document.createElement('span');
+                rankNumber.className = 'row-rank';
+                rankNumber.textContent = '#' + rank;
+
+                var artistInfo = document.createElement('span');
+                artistInfo.className = 'row-artist';
+                artistInfo.appendChild(makeAvatar(artist, entry.artistId, name));
+                var nameWrap = document.createElement('span');
+                nameWrap.className = 'row-name-wrap';
+                var artistName = document.createElement('span');
+                artistName.className = 'row-name';
+                artistName.textContent = name;
+                var playerIdentity = makePlayerIdentity(entry, 'row-player');
+                var level = document.createElement('span');
+                level.className = 'row-level';
+                level.textContent = 'ระดับ ' + entry.level;
+                nameWrap.appendChild(artistName);
+                nameWrap.appendChild(playerIdentity);
+                nameWrap.appendChild(level);
+                artistInfo.appendChild(nameWrap);
+
+                var score = document.createElement('span');
+                score.className = 'row-score';
+                score.appendChild(document.createTextNode(entry.score.toLocaleString() + ' '));
+                var points = document.createElement('small');
+                points.textContent = 'PTS';
+                score.appendChild(points);
+                row.appendChild(rankNumber);
+                row.appendChild(artistInfo);
+                row.appendChild(score);
+                return row;
+            }
+
+            async function render() {
+                var entries = [];
+                if (window.GTSFirebase && typeof window.GTSFirebase.fetchOnlineLeaderboard === 'function') {
+                    try {
+                        entries = normalizeEntries(await window.GTSFirebase.fetchOnlineLeaderboard(10));
+                    } catch (error) {
+                        console.error('Unable to fetch the online leaderboard; showing saved scores:', error);
+                    }
+                }
+                if (!entries.length) entries = readStoredEntries();
+                podium.replaceChildren();
+                rankList.replaceChildren();
+                leaderboardContent.hidden = entries.length === 0;
+                emptyState.hidden = entries.length !== 0;
+                if (!entries.length) return;
+
+                var podiumOrder = [
+                    { entry: entries[1], rank: 2 },
+                    { entry: entries[0], rank: 1 },
+                    { entry: entries[2], rank: 3 }
+                ];
+                podiumOrder.forEach(function (item) {
+                    if (item.entry) podium.appendChild(makePodiumCard(item.entry, item.rank));
+                });
+                entries.slice(3, 10).forEach(function (entry, index) {
+                    rankList.appendChild(makeRankRow(entry, index + 4));
+                });
+                document.getElementById('rankingsSection').hidden = entries.length <= 3;
+            }
+
+            document.getElementById('clearScoresBtn').addEventListener('click', function () {
+                confirmClearModal.showModal();
+            });
+
+            document.getElementById('cancelClearBtn').addEventListener('click', function () {
+                confirmClearModal.close();
+            });
+
+            document.getElementById('confirmClearBtn').addEventListener('click', function () {
+                try {
+                    localStorage.removeItem(leaderboardKey);
+                    Object.keys(localStorage).forEach(function (key) {
+                        if (key.indexOf('gts_highscore_') === 0) localStorage.removeItem(key);
+                    });
+                } catch (error) {
+                    console.error('Unable to clear saved high scores:', error);
+                    window.alert('ไม่สามารถล้างสถิติคะแนนได้ กรุณาลองอีกครั้ง');
+                    return;
+                }
+                confirmClearModal.close();
+                render();
+            });
+
+            confirmClearModal.addEventListener('click', function (event) {
+                if (event.target === confirmClearModal) confirmClearModal.close();
+            });
+
+            window.addEventListener('load', render, { once: true });
+        }());
+    </script>
+</body>
+</html>

@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
+    </script>
+    <title>Your Profile - Guess The Song</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page-bg: #121212;
+            --surface: #181818;
+            --surface-raised: #242424;
+            --surface-hover: #282828;
+            --text: #ffffff;
+            --muted: #b3b3b3;
+            --line: rgba(255, 255, 255, 0.08);
+            --green: #1db954;
+            --green-bright: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 20px 55px rgba(0, 0, 0, 0.22);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page-bg: #f4f5f7;
+            --surface: #ffffff;
+            --surface-raised: #f1f3f5;
+            --surface-hover: #e8ebee;
+            --text: #17191c;
+            --muted: #686e76;
+            --line: rgba(23, 25, 28, 0.1);
+            --green: #118b42;
+            --green-bright: #0a9b70;
+            --danger: #dc3545;
+            --shadow: 0 20px 55px rgba(30, 40, 55, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: Inter, sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+
+        .topbar {
+            min-height: 72px;
+            padding: 14px max(24px, calc((100vw - 1180px) / 2));
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            border-bottom: 1px solid var(--line);
+            background: var(--surface);
+            transition: background-color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+        }
+
+        .brand-mark {
+            color: var(--green);
+            font-size: 25px;
+        }
+
+        .topbar-actions, .topnav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topnav a, .theme-toggle {
+            min-height: 40px;
+            padding: 10px 14px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+        }
+
+        .topnav a:hover, .topnav a:focus-visible {
+            color: var(--text);
+            background: var(--surface-raised);
+        }
+
+        .theme-toggle {
+            width: 42px;
+            padding: 0;
+            border-color: var(--line);
+            background: var(--surface-raised);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 17px;
+        }
+
+        .theme-toggle:hover { background: var(--surface-hover); }
+
+        main {
+            width: min(1180px, calc(100% - 48px));
+            margin: 48px auto 72px;
+        }
+
+        .page-heading { margin-bottom: 26px; }
+        .eyebrow {
+            margin: 0 0 9px;
+            color: var(--green-bright);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        h1, h2, h3, p { margin-top: 0; }
+        h1 {
+            margin-bottom: 8px;
+            font-size: clamp(30px, 5vw, 42px);
+            letter-spacing: -0.05em;
+        }
+
+        .heading-copy { margin-bottom: 0; color: var(--muted); font-size: 14px; }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: minmax(290px, 0.82fr) minmax(0, 1.5fr);
+            align-items: start;
+            gap: 22px;
+        }
+
+        .profile-column { display: grid; gap: 18px; }
+        .card {
+            padding: 24px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
+        }
+
+        .profile-summary { text-align: center; }
+        .avatar-wrap {
+            width: 116px;
+            height: 116px;
+            margin: 0 auto 17px;
+            overflow: hidden;
+            border: 3px solid rgba(29, 185, 84, 0.75);
+            border-radius: 50%;
+            background: var(--surface-raised);
+        }
+
+        .avatar-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .avatar-fallback {
+            width: 100%;
+            height: 100%;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(145deg, var(--green), var(--green-bright));
+            color: #fff;
+            font-size: 42px;
+            font-weight: 800;
+        }
+
+        .profile-name { margin-bottom: 5px; font-size: 23px; letter-spacing: -0.04em; }
+        .profile-email { margin-bottom: 22px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+        .stat-box {
+            min-width: 0;
+            padding: 13px 8px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--surface-raised);
+        }
+
+        .stat-value {
+            display: block;
+            overflow: hidden;
+            color: var(--green);
+            font-size: 17px;
+            font-weight: 800;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .stat-label { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; line-height: 1.35; }
+        .best-artist-heading, .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .best-artist-heading { margin: 22px 0 10px; text-align: left; }
+        .best-artist-heading h3, .section-heading h2 { margin: 0; font-size: 16px; }
+        .section-heading { margin-bottom: 18px; }
+        .section-heading p { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+
+        .best-artist-card {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 11px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface-raised);
+            text-align: left;
+        }
+
+        .best-artist-cover {
+            width: 54px;
+            height: 54px;
+            flex: 0 0 54px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--surface-hover);
+        }
+
+        .best-artist-name { margin-bottom: 4px; font-size: 14px; font-weight: 700; }
+        .best-artist-meta { margin: 0; color: var(--muted); font-size: 11px; }
+        .card-title { margin: 0 0 16px; font-size: 16px; }
+
+        .action-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-top: 1px solid var(--line);
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .action-link:hover { color: var(--green); }
+        .action-link span:last-child { color: var(--muted); font-size: 18px; }
+        .action-spacer { height: 22px; }
+        .logout-button {
+            width: 100%;
+            min-height: 44px;
+            border: 1px solid rgba(239, 68, 68, 0.32);
+            border-radius: 9px;
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            cursor: pointer;
+            font-weight: 700;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .logout-button:hover { background: var(--danger); color: #fff; }
+        .status-message { min-height: 18px; margin: 12px 0 0; color: var(--danger); font-size: 12px; }
+
+        .history-card { min-height: 360px; }
+        .history-list { display: grid; gap: 8px; }
+        .match-row {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 14px;
+            min-height: 70px;
+            padding: 10px 14px;
+            border: 1px solid transparent;
+            border-radius: 11px;
+            background: var(--surface);
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .match-row:hover, .match-row:focus-visible {
+            border-color: var(--line);
+            background: var(--surface-hover);
+            outline: none;
+        }
+
+        .match-cover {
+            width: 48px;
+            height: 48px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--surface-raised);
+        }
+
+        .match-info { min-width: 0; }
+        .match-artist {
+            display: block;
+            overflow: hidden;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .match-date { color: var(--muted); font-size: 11px; }
+        .level-badge {
+            padding: 6px 9px;
+            border-radius: 999px;
+            background: var(--surface-raised);
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .match-score { color: var(--green); font-size: 14px; font-weight: 800; white-space: nowrap; }
+        .empty-history {
+            display: grid;
+            min-height: 240px;
+            place-content: center;
+            justify-items: center;
+            padding: 24px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        .empty-history-icon { margin-bottom: 12px; font-size: 30px; }
+        .empty-history strong { margin-bottom: 6px; color: var(--text); font-size: 15px; }
+        .empty-history p { max-width: 330px; margin-bottom: 0; font-size: 13px; line-height: 1.6; }
+        .loading { color: var(--muted); font-size: 13px; text-align: center; }
+
+        .guest-card {
+            width: min(520px, 100%);
+            margin: 60px auto;
+            padding: 42px 32px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            text-align: center;
+        }
+
+        .guest-icon {
+            display: grid;
+            width: 76px;
+            height: 76px;
+            place-items: center;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--surface-raised);
+            color: var(--green);
+            font-size: 32px;
+        }
+
+        .guest-card h1 { font-size: 28px; }
+        .guest-card p { margin: 0 auto 24px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+        .primary-link {
+            display: inline-flex;
+            min-height: 46px;
+            align-items: center;
+            justify-content: center;
+            padding: 0 22px;
+            border-radius: 999px;
+            background: var(--green);
+            color: #07140b;
+            font-size: 13px;
+            font-weight: 800;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .primary-link:hover { transform: translateY(-1px); background: var(--green-bright); }
+        [hidden] { display: none !important; }
+
+        @media (max-width: 760px) {
+            .topbar { padding-right: 18px; padding-left: 18px; }
+            .brand-text { display: none; }
+            .topnav { gap: 4px; }
+            .topnav a { padding: 9px 10px; font-size: 12px; }
+            main { width: min(100% - 32px, 560px); margin-top: 32px; }
+            .profile-layout { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 420px) {
+            .topbar { gap: 8px; }
+            .topbar-actions { gap: 4px; }
+            .topnav a { padding: 8px; font-size: 11px; }
+            .card { padding: 19px; }
+            .match-row { grid-template-columns: 42px minmax(0, 1fr) auto; gap: 10px; padding: 9px; }
+            .match-cover { width: 42px; height: 42px; }
+            .level-badge { grid-column: 2; grid-row: 2; justify-self: start; margin-top: -8px; }
+            .match-score { grid-column: 3; grid-row: 1 / span 2; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="index.html">
+            <span class="brand-mark" aria-hidden="true">♫</span>
+            <span class="brand-text">Guess The Song</span>
+        </a>
+        <div class="topbar-actions">
+            <nav class="topnav" aria-label="Main navigation">
+                <a href="index.html">← Back</a>
+                <a href="leaderboard.html">🏆 Leaderboard</a>
+            </nav>
+            <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="Toggle color theme">☀️</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="guest-card" id="guestCard" hidden aria-labelledby="guestTitle">
+            <div class="guest-icon" aria-hidden="true">♫</div>
+            <p class="eyebrow">Your music profile</p>
+            <h1 id="guestTitle">Sign in to see your profile</h1>
+            <p>Your scores, favorite artist, and recent matches will be waiting here when you sign in with Google.</p>
+            <a class="primary-link" href="index.html">Go to home to sign in</a>
+        </section>
+
+        <div id="profileContent" hidden>
+            <header class="page-heading">
+                <p class="eyebrow">Your music journey</p>
+                <h1>Your Profile</h1>
+                <p class="heading-copy">Your best runs and recent matches, all in one place.</p>
+            </header>
+
+            <div class="profile-layout">
+                <div class="profile-column">
+                    <section class="card profile-summary" aria-labelledby="profileName">
+                        <div class="avatar-wrap" id="avatarWrap"></div>
+                        <h2 class="profile-name" id="profileName">Listener</h2>
+                        <p class="profile-email" id="profileEmail"></p>
+                        <div class="stats-grid" aria-label="Player statistics">
+                            <div class="stat-box">
+                                <span class="stat-value" id="highestScore">0</span>
+                                <span class="stat-label">Highest Score</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="gamesPlayed">0</span>
+                                <span class="stat-label">Games Played</span>
+                            </div>
+                            <div class="stat-box">
+                                <span class="stat-value" id="bestArtistStat">—</span>
+                                <span class="stat-label">Best Artist</span>
+                            </div>
+                        </div>
+                        <div class="best-artist-heading"><h3>Best Artist</h3></div>
+                        <div class="best-artist-card" id="bestArtistCard"></div>
+                    </section>
+
+                    <section class="card" aria-labelledby="accountActionsTitle">
+                        <h2 class="card-title" id="accountActionsTitle">Account actions</h2>
+                        <a class="action-link" href="leaderboard.html">
+                            <span>View global leaderboard</span><span aria-hidden="true">›</span>
+                        </a>
+                        <div class="action-spacer"></div>
+                        <button class="logout-button" id="logoutBtn" type="button">Logout</button>
+                        <p class="status-message" id="logoutStatus" role="status" aria-live="polite"></p>
+                    </section>
+                </div>
+
+                <section class="card history-card" aria-labelledby="historyTitle">
+                    <div class="section-heading">
+                        <div>
+                            <h2 id="historyTitle">Match History</h2>
+                            <p>Your latest scores across artists</p>
+                        </div>
+                    </div>
+                    <div class="history-list" id="historyList" aria-live="polite">
+                        <p class="loading">Loading your matches…</p>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/artists-data.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var profileStorageKey = 'gts_user_profile';
+            var authModeStorageKey = 'gts_auth_mode';
+            var historyList = document.getElementById('historyList');
+            var profileContent = document.getElementById('profileContent');
+            var guestCard = document.getElementById('guestCard');
+            var artists = typeof mockArtists !== 'undefined' && Array.isArray(mockArtists) ? mockArtists : [];
+
+            function getThemeToggle() {
+                var button = document.getElementById('themeToggleBtn');
+                function updateIcon() {
+                    var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+                    button.textContent = isDark ? '☀️' : '🌙';
+                    button.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+                }
+                updateIcon();
+                button.addEventListener('click', function () {
+                    var nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', nextTheme);
+                    localStorage.setItem('gts_theme', nextTheme);
+                    updateIcon();
+                });
+            }
+
+            function getArtist(artistId) {
+                return artists.find(function (artist) { return artist.id === artistId; }) || null;
+            }
+
+            function getArtistImage(artist) {
+                if (!artist) return '';
+                try {
+                    var cachedPhoto = localStorage.getItem('artist_real_photo_v4_' + artist.id);
+                    if (cachedPhoto) return cachedPhoto;
+                } catch (error) {
+                    console.error('Unable to read the cached artist photo:', error);
+                }
+                return artist.image || '';
+            }
+
+            function makeArtistImage(artist, className) {
+                if (!artist) {
+                    var fallback = document.createElement('span');
+                    fallback.className = className + ' avatar-fallback';
+                    fallback.setAttribute('aria-hidden', 'true');
+                    fallback.textContent = '?';
+                    return fallback;
+                }
+                var image = document.createElement('img');
+                image.className = className;
+                image.alt = '';
+                image.loading = 'lazy';
+                image.src = getArtistImage(artist);
+                image.addEventListener('error', function () {
+                    var fallback = document.createElement('span');
+                    fallback.className = className + ' avatar-fallback';
+                    fallback.setAttribute('aria-hidden', 'true');
+                    fallback.textContent = ((artist && artist.name) || '?').charAt(0).toUpperCase();
+                    image.replaceWith(fallback);
+                }, { once: true });
+                return image;
+            }
+
+            function createAvatar(user) {
+                var wrap = document.getElementById('avatarWrap');
+                wrap.replaceChildren();
+                if (user.photoURL) {
+                    var image = document.createElement('img');
+                    image.src = user.photoURL;
+                    image.alt = user.displayName ? user.displayName + ' avatar' : 'Profile avatar';
+                    image.referrerPolicy = 'no-referrer';
+                    image.setAttribute('referrerpolicy', 'no-referrer');
+                    image.addEventListener('error', function () {
+                        image.replaceWith(makeInitial(user.displayName || user.email));
+                    }, { once: true });
+                    wrap.appendChild(image);
+                } else {
+                    wrap.appendChild(makeInitial(user.displayName || user.email));
+                }
+            }
+
+            function makeInitial(name) {
+                var initial = document.createElement('span');
+                initial.className = 'avatar-fallback';
+                initial.setAttribute('aria-hidden', 'true');
+                initial.textContent = (name || 'G').trim().charAt(0).toUpperCase() || 'G';
+                return initial;
+            }
+
+            function readLocalScores(user) {
+                try {
+                    var saved = localStorage.getItem('gts_highscores_all');
+                    var scores = saved ? JSON.parse(saved) : [];
+                    if (!Array.isArray(scores)) throw new Error('Saved scores must be an array');
+                    return scores.filter(function (entry) {
+                        if (!entry || !Number.isFinite(Number(entry.score))) return false;
+                        if (entry.uid) return entry.uid === user.uid;
+                        if (entry.playerName) return entry.playerName === user.displayName;
+                        return true;
+                    });
+                } catch (error) {
+                    console.error('Unable to read saved match history:', error);
+                    return [];
+                }
+            }
+
+            function toDate(entry) {
+                var value = entry.createdAt || entry.timestamp || entry.date;
+                if (value && typeof value.toDate === 'function') return value.toDate();
+                if (value && typeof value.seconds === 'number') return new Date(value.seconds * 1000);
+                var date = value ? new Date(value) : null;
+                return date && !Number.isNaN(date.getTime()) ? date : null;
+            }
+
+            function sortMatches(entries) {
+                return entries.slice().sort(function (a, b) {
+                    var dateA = toDate(a);
+                    var dateB = toDate(b);
+                    if (dateA && dateB && dateA.getTime() !== dateB.getTime()) return dateB - dateA;
+                    return Number(b.score) - Number(a.score);
+                });
+            }
+
+            function queryScores(field, value) {
+                var db = firebase.firestore();
+                return db.collection('leaderboard')
+                    .where(field, '==', value)
+                    .limit(50)
+                    .get()
+                    .then(function (snapshot) {
+                        return snapshot.docs.map(function (document) {
+                            return Object.assign({ id: document.id }, document.data());
+                        });
+                    });
+            }
+
+            async function fetchOnlineScores(user) {
+                if (user.uid) {
+                    try {
+                        var results = await queryScores('uid', user.uid);
+                        if (results.length) return sortMatches(results);
+                    } catch (error) {
+                        console.error('Unable to fetch matches by user ID:', error);
+                    }
+                }
+                if (user.displayName) {
+                    try {
+                        return sortMatches(await queryScores('playerName', user.displayName));
+                    } catch (error) {
+                        console.error('Unable to fetch matches by player name:', error);
+                    }
+                }
+                return [];
+            }
+
+            function renderEmptyHistory() {
+                historyList.replaceChildren();
+                var empty = document.createElement('div');
+                empty.className = 'empty-history';
+                var icon = document.createElement('span');
+                icon.className = 'empty-history-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.textContent = '🎧';
+                var title = document.createElement('strong');
+                title.textContent = 'No matches yet';
+                var copy = document.createElement('p');
+                copy.textContent = 'Play a round and your scores will show up here.';
+                empty.appendChild(icon);
+                empty.appendChild(title);
+                empty.appendChild(copy);
+                historyList.appendChild(empty);
+            }
+
+            function renderHistory(entries) {
+                var matches = sortMatches(entries).slice(0, 20);
+                historyList.replaceChildren();
+                if (!matches.length) {
+                    renderEmptyHistory();
+                    return;
+                }
+                matches.forEach(function (entry) {
+                    var artist = getArtist(entry.artistId);
+                    var row = document.createElement('a');
+                    row.className = 'match-row';
+                    row.href = 'game.html?artist=' + encodeURIComponent(entry.artistId || '');
+                    row.setAttribute('aria-label', 'Play ' + (entry.artistName || (artist && artist.name) || 'artist'));
+                    row.appendChild(makeArtistImage(artist, 'match-cover'));
+
+                    var info = document.createElement('span');
+                    info.className = 'match-info';
+                    var name = document.createElement('span');
+                    name.className = 'match-artist';
+                    name.textContent = entry.artistName || (artist && artist.name) || 'Unknown Artist';
+                    var date = document.createElement('span');
+                    date.className = 'match-date';
+                    var playedAt = toDate(entry);
+                    date.textContent = playedAt ? playedAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent match';
+                    info.appendChild(name);
+                    info.appendChild(date);
+
+                    var level = document.createElement('span');
+                    level.className = 'level-badge';
+                    level.textContent = 'Level ' + Math.max(1, Number(entry.level) || 1);
+                    var score = document.createElement('span');
+                    score.className = 'match-score';
+                    score.textContent = Number(entry.score).toLocaleString() + ' pts';
+                    row.appendChild(info);
+                    row.appendChild(level);
+                    row.appendChild(score);
+                    historyList.appendChild(row);
+                });
+            }
+
+            function getBestScore(entries) {
+                var best = entries.reduce(function (current, entry) {
+                    return Math.max(current, Number(entry.score) || 0);
+                }, 0);
+                artists.forEach(function (artist) {
+                    try {
+                        best = Math.max(best, Number(localStorage.getItem('gts_highscore_' + artist.id)) || 0);
+                    } catch (error) {
+                        console.error('Unable to read a saved artist high score:', error);
+                    }
+                });
+                return best;
+            }
+
+            function renderProfile(user, entries) {
+                createAvatar(user);
+                document.getElementById('profileName').textContent = user.displayName || 'Google user';
+                document.getElementById('profileEmail').textContent = user.email || '';
+                document.getElementById('highestScore').textContent = getBestScore(entries).toLocaleString();
+                document.getElementById('gamesPlayed').textContent = entries.length.toLocaleString();
+
+                var bestByArtist = entries.reduce(function (best, entry) {
+                    return Number(entry.score) > Number(best.score || 0) ? entry : best;
+                }, {});
+                artists.forEach(function (artist) {
+                    try {
+                        var score = Number(localStorage.getItem('gts_highscore_' + artist.id)) || 0;
+                        if (score > Number(bestByArtist.score || 0)) {
+                            bestByArtist = { artistId: artist.id, score: score, level: 1 };
+                        }
+                    } catch (error) {
+                        console.error('Unable to read a saved artist high score:', error);
+                    }
+                });
+                var bestArtist = getArtist(bestByArtist.artistId);
+                document.getElementById('bestArtistStat').textContent = bestArtist ? bestArtist.name : '—';
+
+                var bestCard = document.getElementById('bestArtistCard');
+                bestCard.replaceChildren();
+                if (bestArtist) {
+                    bestCard.appendChild(makeArtistImage(bestArtist, 'best-artist-cover'));
+                    var details = document.createElement('div');
+                    var name = document.createElement('p');
+                    name.className = 'best-artist-name';
+                    name.textContent = bestArtist.name;
+                    var score = document.createElement('p');
+                    score.className = 'best-artist-meta';
+                    score.textContent = Number(bestByArtist.score).toLocaleString() + ' points · Level ' + (Number(bestByArtist.level) || 1);
+                    details.appendChild(name);
+                    details.appendChild(score);
+                    bestCard.appendChild(details);
+                } else {
+                    var empty = document.createElement('p');
+                    empty.className = 'best-artist-meta';
+                    empty.textContent = 'Play a game to find your best artist.';
+                    bestCard.appendChild(empty);
+                }
+            }
+
+            async function loadProfile(user) {
+                guestCard.hidden = Boolean(user);
+                profileContent.hidden = !user;
+                if (!user) return;
+
+                var entries = await fetchOnlineScores(user);
+                if (!entries.length) entries = readLocalScores(user);
+                renderProfile(user, entries);
+                renderHistory(entries);
+            }
+
+            document.getElementById('logoutBtn').addEventListener('click', async function () {
+                var button = this;
+                var status = document.getElementById('logoutStatus');
+                button.disabled = true;
+                status.textContent = '';
+                try {
+                    await firebase.auth().signOut();
+                    localStorage.removeItem(profileStorageKey);
+                    localStorage.removeItem(authModeStorageKey);
+                    window.location.href = 'index.html';
+                } catch (error) {
+                    console.error('Unable to sign out:', error);
+                    status.textContent = 'Could not sign out. Please try again.';
+                    button.disabled = false;
+                }
+            });
+
+            getThemeToggle();
+            if (!window.firebase) {
+                console.error('Firebase compat SDK could not be initialized.');
+                guestCard.hidden = false;
+                profileContent.hidden = true;
+            } else {
+                var firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp({
+                    apiKey: 'AIzaSyDm0y4OW4k5qEW0SqPeDyVVmCasPFPGPcc',
+                    authDomain: 'guess-the-song-a4993.firebaseapp.com',
+                    projectId: 'guess-the-song-a4993',
+                    storageBucket: 'guess-the-song-a4993.firebasestorage.app',
+                    messagingSenderId: '374208203341',
+                    appId: '1:374208203341:web:645ee83d7ba7d8924caa04'
+                });
+                firebase.auth(firebaseApp).onAuthStateChanged(function (user) {
+                    if (!user) {
+                        guestCard.hidden = false;
+                        profileContent.hidden = true;
+                        return;
+                    }
+                    loadProfile(user).catch(function (error) {
+                        console.error('Unable to load the profile:', error);
+                        historyList.replaceChildren();
+                        var failure = document.createElement('p');
+                        failure.className = 'loading';
+                        failure.textContent = 'Could not load your matches. Please refresh to try again.';
+                        historyList.appendChild(failure);
+                    });
+                });
+            }
+        }());
+    </script>
+</body>
+</html>
