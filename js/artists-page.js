@@ -171,8 +171,8 @@ function renderGenres(genres) {
                 <div class="genre-card-avatars" aria-label="Artists in ${genre}">
                     ${genreArtists.map(artist => `
                         <span class="genre-avatar">
-                            <img src="${artist.image}" alt="${artist.name}" data-artist-id="${artist.id}" loading="lazy">
-                            <span class="genre-avatar-fallback" aria-hidden="true" style="display: none;">
+                            <img ${artist.image ? `src="${artist.image}"` : ''} alt="${artist.name}" data-artist-id="${artist.id}" loading="lazy">
+                            <span class="genre-avatar-fallback" aria-hidden="true" style="display: ${artist.image ? 'none' : 'flex'};">
                                 ${artist.name.charAt(0)}
                             </span>
                         </span>
@@ -190,15 +190,16 @@ function renderGenres(genres) {
         });
 
         card.querySelectorAll('.genre-avatar img').forEach(image => {
-            image.addEventListener('error', () => {
+            const artist = internationalArtists.find(item => item.id === image.dataset.artistId);
+            const showFallback = () => {
                 const fallback = image.nextElementSibling;
                 image.style.display = 'none';
                 fallback.style.display = 'flex';
-                loadArtistFallbackImage(image, fallback, {
-                    id: image.dataset.artistId,
-                    name: image.alt
-                });
-            }, { once: true });
+                loadArtistFallbackImage(image, fallback, artist);
+            };
+
+            image.addEventListener('error', showFallback, { once: true });
+            if (!artist.image) showFallback();
         });
 
         card.querySelector('.genre-favorite').addEventListener('click', event => {
@@ -246,12 +247,12 @@ function renderArtists(artists) {
         <a href="game.html?artist=${encodeURIComponent(artist.id)}" class="artist-card">
             <div class="artist-image-container">
                 <img
-                    src="${artist.image}"
+                    ${artist.image ? `src="${artist.image}"` : ''}
                     alt="${artist.name}"
                     class="artist-image"
                     loading="lazy"
                 >
-                <div class="artist-fallback" style="display: none;">
+                <div class="artist-fallback" style="display: ${artist.image ? 'none' : 'flex'};">
                     ${artist.name.charAt(0)}
                 </div>
             </div>
@@ -263,11 +264,14 @@ function renderArtists(artists) {
         const image = card.querySelector('.artist-image');
         const fallback = card.querySelector('.artist-fallback');
 
-        image.addEventListener('error', () => {
+        const showFallback = () => {
             image.style.display = 'none';
             fallback.style.display = 'flex';
             loadArtistFallbackImage(image, fallback, artists[index]);
-        }, { once: true });
+        };
+
+        image.addEventListener('error', showFallback, { once: true });
+        if (!artists[index].image) showFallback();
 
         card.addEventListener('click', event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
