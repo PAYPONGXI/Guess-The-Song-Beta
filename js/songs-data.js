@@ -2,12 +2,27 @@ const ITUNES_SEARCH_ENDPOINT = 'https://itunes.apple.com/search';
 const DEEZER_SEARCH_ENDPOINT = 'https://api.deezer.com/search/track';
 let deezerCallbackId = 0;
 
-async function fetchItunesArtistSongs(artistName) {
+function matchesArtistName(candidateName, artistName) {
+    if (typeof candidateName !== 'string') return false;
+
+    const candidate = candidateName.trim();
+    const requested = artistName.trim();
+    if (requested.toLocaleLowerCase() === 'lisa') {
+        return candidate.toLocaleLowerCase() === 'lisa' && candidate !== 'LiSA';
+    }
+
+    return candidate.toLocaleLowerCase().includes(requested.toLocaleLowerCase());
+}
+
+async function fetchItunesArtistSongs(artistName, options = {}) {
+    const country = options.country ||
+        (options.category === 'thai-pop' || artistName.trim().toLocaleLowerCase() === 'lisa' ? 'TH' : 'US');
     const params = new URLSearchParams({
         term: artistName,
+        attribute: 'artistTerm',
         entity: 'song',
         limit: '20',
-        country: 'US'
+        country
     });
     const response = await fetch(`${ITUNES_SEARCH_ENDPOINT}?${params}`);
 
@@ -23,6 +38,7 @@ async function fetchItunesArtistSongs(artistName) {
     const seenTrackNames = new Set();
     return data.results
         .filter(result =>
+            matchesArtistName(result.artistName, artistName) &&
             typeof result.trackName === 'string' &&
             result.trackName.trim() &&
             typeof result.previewUrl === 'string' &&
@@ -94,6 +110,8 @@ async function fetchDeezerArtistSongs(artistName) {
     const seenTrackNames = new Set();
     return tracks
         .filter(track =>
+            track.artist &&
+            matchesArtistName(track.artist.name, artistName) &&
             typeof track.title === 'string' &&
             track.title.trim() &&
             typeof track.preview === 'string' &&
@@ -115,11 +133,11 @@ async function fetchDeezerArtistSongs(artistName) {
         }));
 }
 
-async function fetchArtistSongs(artistName) {
+async function fetchArtistSongs(artistName, options = {}) {
     let itunesError;
 
     try {
-        const itunesSongs = await fetchItunesArtistSongs(artistName);
+        const itunesSongs = await fetchItunesArtistSongs(artistName, options);
         if (itunesSongs.length >= 4) {
             return itunesSongs;
         }

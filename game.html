@@ -897,7 +897,7 @@
                 this.elements.apiError.style.display = 'none';
 
                 try {
-                    this.allSongs = await fetchArtistSongs(artistInfo.name);
+                    this.allSongs = await fetchArtistSongs(artistInfo.name, { category: artistInfo.category });
                     this.availableSongs = [...this.allSongs];
 
                     this.elements.gameStatus.textContent = `พบเพลงตัวอย่าง ${this.allSongs.length} เพลง พร้อมเล่น`;
