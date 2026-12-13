@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://js.sentry-cdn.com/ca2c8340e7f444d99e7603eb859b90e4.min.js" crossorigin="anonymous"></script>
     <link rel="icon" type="image/png" href="images/favicon.png">
     <title>Guess The Song - XXXTENTACION</title>
     <link rel="stylesheet" href="style.css">
@@ -900,7 +901,7 @@
                     this.allSongs = await fetchArtistSongs(artistInfo.name, { category: artistInfo.category });
                     this.availableSongs = [...this.allSongs];
 
-                    this.elements.gameStatus.textContent = `พบเพลงตัวอย่าง ${this.allSongs.length} เพลง พร้อมเล่น`;
+                    this.elements.gameStatus.textContent = '';
                     this.elements.startBtn.disabled = false;
                 } catch (error) {
                     console.error(`Unable to load iTunes songs for ${artistInfo.name}:`, error);

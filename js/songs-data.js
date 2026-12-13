@@ -2,6 +2,10 @@ const ITUNES_SEARCH_ENDPOINT = 'https://itunes.apple.com/search';
 const DEEZER_SEARCH_ENDPOINT = 'https://api.deezer.com/search/track';
 let deezerCallbackId = 0;
 
+function normalizeSongTitle(title) {
+    return title.normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+}
+
 function matchesArtistName(candidateName, artistName) {
     if (typeof candidateName !== 'string') return false;
 
@@ -21,7 +25,7 @@ async function fetchItunesArtistSongs(artistName, options = {}) {
         term: artistName,
         attribute: 'artistTerm',
         entity: 'song',
-        limit: '20',
+        limit: '50',
         country
     });
     const response = await fetch(`${ITUNES_SEARCH_ENDPOINT}?${params}`);
@@ -45,7 +49,7 @@ async function fetchItunesArtistSongs(artistName, options = {}) {
             result.previewUrl.trim()
         )
         .filter(result => {
-            const key = result.trackName.trim().toLocaleLowerCase();
+            const key = normalizeSongTitle(result.trackName);
             if (seenTrackNames.has(key)) return false;
             seenTrackNames.add(key);
             return true;
@@ -118,7 +122,7 @@ async function fetchDeezerArtistSongs(artistName) {
             track.preview.trim()
         )
         .filter(track => {
-            const key = track.title.trim().toLocaleLowerCase();
+            const key = normalizeSongTitle(track.title);
             if (seenTrackNames.has(key)) return false;
             seenTrackNames.add(key);
             return true;
@@ -134,28 +138,47 @@ async function fetchDeezerArtistSongs(artistName) {
 }
 
 async function fetchArtistSongs(artistName, options = {}) {
+    let itunesSongs = [];
     let itunesError;
 
     try {
-        const itunesSongs = await fetchItunesArtistSongs(artistName, options);
-        if (itunesSongs.length >= 4) {
-            return itunesSongs;
-        }
-        itunesError = new Error(`Not enough playable iTunes previews for ${artistName}`);
+        itunesSongs = await fetchItunesArtistSongs(artistName, options);
     } catch (error) {
         itunesError = error;
     }
 
+    let deezerSongs = [];
+    let deezerError;
     try {
-        const deezerSongs = await fetchDeezerArtistSongs(artistName);
-        if (deezerSongs.length < 4) {
-            throw new Error(`Not enough playable Deezer previews for ${artistName}`);
+        if (itunesSongs.length < 20) {
+            deezerSongs = await fetchDeezerArtistSongs(artistName);
         }
-        return deezerSongs;
     } catch (error) {
-        throw new Error(
-            `Unable to load enough playable songs for ${artistName}. ` +
-            `iTunes: ${itunesError.message}. Deezer: ${error.message}`
-        );
+        deezerError = error;
     }
+
+    const songs = [];
+    const seenTrackNames = new Set();
+    for (const song of [...itunesSongs, ...deezerSongs]) {
+        const key = normalizeSongTitle(song.name);
+        if (seenTrackNames.has(key)) continue;
+        seenTrackNames.add(key);
+        songs.push(song);
+        if (songs.length === 25) break;
+    }
+
+    if (songs.length >= 4) {
+        return songs;
+    }
+
+    const itunesMessage = itunesError
+        ? itunesError.message
+        : `Not enough playable iTunes previews for ${artistName} (${itunesSongs.length})`;
+    const deezerMessage = deezerError
+        ? deezerError.message
+        : `Not enough playable Deezer previews for ${artistName} (${deezerSongs.length})`;
+    throw new Error(
+        `Unable to load enough playable songs for ${artistName}. ` +
+        `iTunes: ${itunesMessage}. Deezer: ${deezerMessage}`
+    );
 }
