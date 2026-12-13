@@ -1,5 +1,9 @@
 const homeSearchInput = document.getElementById('homeSearchInput');
 const homeSearchResults = document.getElementById('homeSearchResults');
+let homeSearchTimer = null;
+let homeSearchRequestId = 0;
+let homeSearchRemoteQuery = '';
+let homeSearchRemoteArtists = [];
 
 function createHomeSearchResult(name, label, href, icon) {
     const result = document.createElement('a');
@@ -55,9 +59,9 @@ function loadHomeSearchImageSource(image, source) {
     });
 }
 
-function fetchHomeSearchDeezerArtist(artistName) {
+function fetchHomeSearchJsonp(url) {
     return new Promise((resolve, reject) => {
-        const callbackName = `gtsHomeSearchDeezer${Date.now()}${Math.random().toString(36).slice(2)}`;
+        const callbackName = `gtsHomeSearch${Date.now()}${Math.random().toString(36).slice(2)}`;
         const script = document.createElement('script');
         let timeoutId;
 
@@ -77,19 +81,106 @@ function fetchHomeSearchDeezerArtist(artistName) {
 
         window[callbackName] = result => {
             if (result && result.error) {
-                finish(new Error(`Deezer API returned an error: ${result.error.message || 'unknown error'}`));
+                finish(new Error(`Artist search API returned an error: ${result.error.message || 'unknown error'}`));
                 return;
             }
             finish(null, result);
         };
-        script.onerror = () => finish(new Error('Deezer JSONP request failed'));
+        script.onerror = () => finish(new Error('Artist search JSONP request failed'));
         timeoutId = window.setTimeout(
-            () => finish(new Error('Deezer JSONP request timed out')),
+            () => finish(new Error('Artist search JSONP request timed out')),
             10000
         );
-        script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&output=jsonp&callback=${encodeURIComponent(callbackName)}`;
+        const separator = url.includes('?') ? '&' : '?';
+        script.src = `${url}${separator}callback=${encodeURIComponent(callbackName)}`;
         document.head.appendChild(script);
     });
+}
+
+function fetchHomeSearchDeezerArtist(artistName, limit) {
+    const resultLimit = limit || 1;
+    const url = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&limit=${resultLimit}&output=jsonp`;
+    return fetchHomeSearchJsonp(url);
+}
+
+function fetchHomeSearchItunesArtists(query) {
+    const params = new URLSearchParams({
+        term: query,
+        entity: 'musicArtist',
+        limit: '8',
+        country: 'US'
+    });
+    return fetchHomeSearchJsonp(`https://itunes.apple.com/search?${params.toString()}`);
+}
+
+function fetchHomeSearchItunesArtwork(artistName, category) {
+    const params = new URLSearchParams({
+        term: artistName,
+        entity: 'song',
+        limit: '10',
+        country: category === 'thai-pop' ? 'TH' : 'US'
+    });
+    return fetchHomeSearchJsonp(`https://itunes.apple.com/search?${params.toString()}`);
+}
+
+function normalizeHomeSearchArtistName(name) {
+    return String(name)
+        .replace(/\([^)]*\)/g, ' ')
+        .normalize('NFKC')
+        .toLocaleLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+async function searchHomeExternalArtists(query) {
+    const normalizedQuery = normalizeHomeSearchArtistName(query);
+    try {
+        const result = await fetchHomeSearchDeezerArtist(query, 8);
+        if (!result || !Array.isArray(result.data)) {
+            throw new Error('Invalid Deezer artist response');
+        }
+        const artists = result.data
+            .filter(artist =>
+                artist &&
+                artist.id &&
+                artist.name &&
+                normalizeHomeSearchArtistName(artist.name).includes(normalizedQuery)
+            )
+            .map(artist => ({
+                id: `deezer-${artist.id}`,
+                name: artist.name,
+                image: artist.picture_medium || artist.picture_big || '',
+                category: 'international',
+                label: 'สากล',
+                isExternal: true
+            }));
+        if (artists.length) return artists;
+        throw new Error('No Deezer artists found');
+    } catch (deezerError) {
+        console.warn('Unable to search Deezer artists; trying iTunes:', deezerError);
+    }
+
+    const result = await fetchHomeSearchItunesArtists(query);
+    if (!result || !Array.isArray(result.results)) {
+        throw new Error('Invalid iTunes artist response');
+    }
+
+    return result.results
+        .filter(artist =>
+            artist &&
+            artist.artistId &&
+            artist.artistName &&
+            normalizeHomeSearchArtistName(artist.artistName).includes(normalizedQuery)
+        )
+        .map(artist => ({
+            id: `itunes-${artist.artistId}`,
+            name: artist.artistName,
+            image: artist.artworkUrl100 || '',
+            category: 'international',
+            label: artist.primaryGenreName
+                ? `สากล • ${artist.primaryGenreName}`
+                : 'สากล',
+            isExternal: true
+        }));
 }
 
 async function loadHomeSearchArtistImage(image, fallback, artist) {
@@ -119,7 +210,15 @@ async function loadHomeSearchArtistImage(image, fallback, artist) {
 
     try {
         const result = await fetchHomeSearchDeezerArtist(artist.name);
-        const deezerImage = result && result.data && result.data[0] && result.data[0].picture_big;
+        const deezerArtist = result && result.data && (
+            result.data.find(item =>
+                item.name &&
+                normalizeHomeSearchArtistName(item.name) ===
+                    normalizeHomeSearchArtistName(artist.name)
+            ) || result.data[0]
+        );
+        const deezerImage = deezerArtist &&
+            (deezerArtist.picture_medium || deezerArtist.picture_big);
 
         if (deezerImage && await loadHomeSearchImageSource(image, deezerImage)) {
             fallback.replaceWith(image);
@@ -138,6 +237,35 @@ async function loadHomeSearchArtistImage(image, fallback, artist) {
         );
     } catch (error) {
         console.error(`Unable to fetch Deezer image for ${artist.name}:`, error);
+    }
+
+    try {
+        const result = await fetchHomeSearchItunesArtwork(artist.name, artist.category);
+        if (!result || !Array.isArray(result.results)) {
+            throw new Error('Invalid iTunes artwork response');
+        }
+
+        const normalizedName = normalizeHomeSearchArtistName(artist.name);
+        const matchingArtist = result.results.find(item =>
+            typeof item.artistName === 'string' &&
+            normalizeHomeSearchArtistName(item.artistName).includes(normalizedName) &&
+            typeof item.artworkUrl100 === 'string'
+        );
+        const itunesImage = matchingArtist
+            ? matchingArtist.artworkUrl100.replace(/\d+x\d+bb/gi, '300x300bb')
+            : '';
+
+        if (itunesImage && await loadHomeSearchImageSource(image, itunesImage)) {
+            fallback.replaceWith(image);
+            try {
+                localStorage.setItem(cacheKey, itunesImage);
+            } catch (error) {
+                console.error('Unable to cache artist image:', error);
+            }
+            return;
+        }
+    } catch (error) {
+        console.warn(`Unable to fetch iTunes artwork for ${artist.name}:`, error);
     }
 
     try {
@@ -176,6 +304,7 @@ async function loadHomeSearchArtistImage(image, fallback, artist) {
 function attachHomeSearchArtistImage(artistResult, artist) {
     const avatar = document.createElement('img');
     const fallback = artistResult.querySelector('.search-result-avatar-fallback');
+
     avatar.className = 'search-result-avatar';
     avatar.alt = '';
     avatar.loading = 'lazy';
@@ -183,19 +312,17 @@ function attachHomeSearchArtistImage(artistResult, artist) {
         avatar.replaceWith(fallback);
         loadHomeSearchArtistImage(avatar, fallback, artist);
     }, { once: true });
+
+    if (!artist.image) {
+        loadHomeSearchArtistImage(avatar, fallback, artist);
+        return;
+    }
+
     fallback.replaceWith(avatar);
     avatar.src = artist.image;
 }
 
-function renderHomeSearchResults() {
-    const query = homeSearchInput.value.trim().toLocaleLowerCase();
-    homeSearchResults.replaceChildren();
-
-    if (!query) {
-        homeSearchResults.hidden = true;
-        return;
-    }
-
+function getHomeSearchLocalMatches(query) {
     const subGenres = Array.from(new Set(
         mockArtists.flatMap(artist => artist.subGenres || [])
     ));
@@ -220,7 +347,39 @@ function renderHomeSearchResults() {
                 ? 'ไทยสากล'
                 : `สากล • ${(artist.subGenres || []).join(' • ')}`
         }));
-    const matches = matchingSubGenres.concat(matchingArtists).slice(0, 8);
+    return matchingSubGenres.concat(matchingArtists).slice(0, 8);
+}
+
+function renderHomeSearchResults() {
+    const rawQuery = homeSearchInput.value.trim();
+    const query = rawQuery.toLocaleLowerCase();
+    homeSearchResults.replaceChildren();
+
+    if (!query) {
+        homeSearchResults.hidden = true;
+        return;
+    }
+
+    const localMatches = getHomeSearchLocalMatches(query);
+    const remoteArtists = homeSearchRemoteQuery === rawQuery
+        ? homeSearchRemoteArtists
+        : [];
+    const localArtistNames = new Set(mockArtists.map(artist =>
+        normalizeHomeSearchArtistName(artist.name)
+    ));
+    const seenNames = new Set(localArtistNames);
+    const uniqueRemoteArtists = remoteArtists.filter(artist => {
+        const normalizedName = normalizeHomeSearchArtistName(artist.name);
+        if (!normalizedName || seenNames.has(normalizedName)) return false;
+        seenNames.add(normalizedName);
+        return true;
+    });
+    const matches = localMatches.concat(uniqueRemoteArtists.map(artist => ({
+        type: 'artist',
+        artist,
+        name: artist.name,
+        label: artist.label
+    })));
 
     homeSearchResults.hidden = false;
 
@@ -248,12 +407,48 @@ function renderHomeSearchResults() {
         const artistResult = createHomeSearchResult(
             match.name,
             match.label,
-            `game.html?artist=${encodeURIComponent(match.artist.id)}`,
+            match.artist.isExternal
+                ? `game.html?${new URLSearchParams({
+                    artist: match.artist.id,
+                    artistName: match.artist.name,
+                    artistCategory: match.artist.category,
+                    artistImage: match.artist.image
+                }).toString()}`
+                : `game.html?artist=${encodeURIComponent(match.artist.id)}`,
             match.artist.name.charAt(0)
         );
         attachHomeSearchArtistImage(artistResult, match.artist);
         homeSearchResults.append(artistResult);
     });
+}
+
+function scheduleHomeExternalArtistSearch(query) {
+    window.clearTimeout(homeSearchTimer);
+    const requestId = ++homeSearchRequestId;
+    homeSearchRemoteQuery = '';
+    homeSearchRemoteArtists = [];
+
+    if (normalizeHomeSearchArtistName(query).length < 2) {
+        renderHomeSearchResults();
+        return;
+    }
+
+    homeSearchTimer = window.setTimeout(async () => {
+        try {
+            const artists = await searchHomeExternalArtists(query);
+            if (
+                requestId !== homeSearchRequestId ||
+                homeSearchInput.value.trim() !== query
+            ) return;
+            homeSearchRemoteQuery = query;
+            homeSearchRemoteArtists = artists;
+            renderHomeSearchResults();
+        } catch (error) {
+            if (requestId !== homeSearchRequestId) return;
+            console.error('Unable to search external artists:', error);
+            renderHomeSearchResults();
+        }
+    }, 250);
 }
 
 function submitHomeSearch() {
@@ -269,7 +464,10 @@ function submitHomeSearch() {
     }
 }
 
-homeSearchInput.addEventListener('input', renderHomeSearchResults);
+homeSearchInput.addEventListener('input', () => {
+    renderHomeSearchResults();
+    scheduleHomeExternalArtistSearch(homeSearchInput.value.trim());
+});
 homeSearchInput.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         homeSearchResults.hidden = true;

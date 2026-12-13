@@ -737,7 +737,24 @@
         const artistId = urlParams.get('artist') || 'xxxtentacion';
         document.body.classList.add(`artist-${artistId}`);
 
-        const artistInfo = mockArtists.find(artist => artist.id === artistId);
+        const isExternalArtist = /^(?:deezer|itunes)-\d+$/.test(artistId);
+        const externalArtistName = urlParams.get('artistName');
+        const requestedCategory = urlParams.get('artistCategory');
+        const externalArtistCategory = ['international', 'thai-pop'].includes(requestedCategory)
+            ? requestedCategory
+            : 'international';
+        const artistInfo = mockArtists.find(artist => artist.id === artistId) ||
+            (isExternalArtist && externalArtistName
+                ? {
+                    id: artistId,
+                    name: externalArtistName,
+                    image: urlParams.get('artistImage') || '',
+                    category: externalArtistCategory,
+                    country: externalArtistCategory === 'thai-pop'
+                        ? 'TH'
+                        : urlParams.get('artistCountry') || undefined
+                }
+                : null);
         const categoryPages = {
             international: 'international.html',
             pop: 'pop.html',
@@ -765,6 +782,15 @@
             // Populate header with the selected artist's info
             document.title = `Guess The Song - ${artistInfo.name}`;
             document.getElementById('header-artist-image').alt = artistInfo.name;
+            if (artistInfo.image) {
+                const imageUrl = new URL(artistInfo.image, window.location.href);
+                if (
+                    imageUrl.protocol === 'https:' &&
+                    (imageUrl.hostname.endsWith('.dzcdn.net') || imageUrl.hostname.endsWith('.deezer.com'))
+                ) {
+                    document.getElementById('header-artist-image').src = imageUrl.href;
+                }
+            }
             document.getElementById('header-artist-name').textContent = artistInfo.name;
             document.getElementById('header-game-subtitle').textContent = `ทายเพลงของ ${artistInfo.name} และทดสอบความรู้เพลงของคุณ!`;
             document.getElementById('all-songs-played-artist').textContent = artistInfo.name;
@@ -897,7 +923,10 @@
                 this.elements.apiError.style.display = 'none';
 
                 try {
-                    this.allSongs = await fetchArtistSongs(artistInfo.name, { category: artistInfo.category });
+                    this.allSongs = await fetchArtistSongs(artistInfo.name, {
+                        category: artistInfo.category,
+                        country: artistInfo.country
+                    });
                     this.availableSongs = [...this.allSongs];
 
                     this.elements.gameStatus.textContent = '';

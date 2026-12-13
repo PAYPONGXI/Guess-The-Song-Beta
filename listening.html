@@ -300,6 +300,24 @@
             box-shadow: 0 5px 0 #c2cad2;
         }
 
+        :root[data-theme="light"] .option-card[aria-pressed="true"] {
+            border-color: var(--green);
+            background: #eefbf3;
+            box-shadow: 0 5px 0 #117a37;
+        }
+
+        :root[data-theme="light"] .option-card.is-correct {
+            border-color: var(--green);
+            background: #dcfce7;
+            box-shadow: 0 5px 0 #117a37;
+        }
+
+        :root[data-theme="light"] .option-card.is-incorrect {
+            border-color: var(--danger);
+            background: #fee2e2;
+            box-shadow: 0 5px 0 #b91c1c;
+        }
+
         :root[data-theme="light"] .option-card:active:not(:disabled) {
             box-shadow: 0 1px 0 #c2cad2;
         }
@@ -469,6 +487,7 @@
             var revealRunId = 0;
             var speakerButton = document.getElementById('speakerButton');
             var availableVoices = [];
+            var cachedEnglishVoice = null;
 
             var questionScreen = document.getElementById('questionScreen');
             var optionsElement = document.getElementById('options');
@@ -488,38 +507,38 @@
 
             function playSoundEffect(type, frequency, volume, duration) {
                 var soundEffects = {
-                    select: [{ frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.045 }],
+                    select: [{ frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.22 }],
                     scorePop: [
-                        { frequency: 783.99, duration: 0.12, volume: 0.055 },
-                        { frequency: 1046.5, offset: 0.08, duration: 0.2, volume: 0.06 }
+                        { frequency: 783.99, duration: 0.12, volume: 0.26 },
+                        { frequency: 1046.5, offset: 0.08, duration: 0.2, volume: 0.26 }
                     ],
                     timePop: [
-                        { frequency: 659.25, duration: 0.09, volume: 0.035 },
-                        { frequency: 880, offset: 0.06, duration: 0.12, volume: 0.04 }
+                        { frequency: 659.25, duration: 0.09, volume: 0.20 },
+                        { frequency: 880, offset: 0.06, duration: 0.12, volume: 0.20 }
                     ],
                     encourage: [
-                        { frequency: 392, duration: 0.22, volume: 0.05 },
-                        { frequency: 493.88, offset: 0.08, duration: 0.25, volume: 0.05 },
-                        { frequency: 587.33, offset: 0.16, duration: 0.3, volume: 0.05 }
+                        { frequency: 392, duration: 0.22, volume: 0.22 },
+                        { frequency: 493.88, offset: 0.08, duration: 0.25, volume: 0.22 },
+                        { frequency: 587.33, offset: 0.16, duration: 0.3, volume: 0.22 }
                     ],
                     correct: [
-                        { frequency: 523.25, duration: 0.16, volume: 0.065 },
-                        { frequency: 783.99, offset: 0.12, duration: 0.2, volume: 0.065 }
+                        { frequency: 523.25, duration: 0.16, volume: 0.26 },
+                        { frequency: 783.99, offset: 0.12, duration: 0.2, volume: 0.26 }
                     ],
                     incorrect: [
-                        { frequency: 329.63, duration: 0.18, volume: 0.05 },
-                        { frequency: 261.63, offset: 0.13, duration: 0.22, volume: 0.05 }
+                        { frequency: 329.63, duration: 0.18, volume: 0.24 },
+                        { frequency: 261.63, offset: 0.13, duration: 0.22, volume: 0.24 }
                     ],
                     complete: [
-                        { frequency: 523.25, duration: 0.17, volume: 0.055 },
-                        { frequency: 659.25, offset: 0.12, duration: 0.17, volume: 0.055 },
-                        { frequency: 783.99, offset: 0.24, duration: 0.17, volume: 0.055 },
-                        { frequency: 1046.5, offset: 0.36, duration: 0.25, volume: 0.055 }
+                        { frequency: 523.25, duration: 0.17, volume: 0.26 },
+                        { frequency: 659.25, offset: 0.12, duration: 0.17, volume: 0.26 },
+                        { frequency: 783.99, offset: 0.24, duration: 0.17, volume: 0.26 },
+                        { frequency: 1046.5, offset: 0.36, duration: 0.25, volume: 0.26 }
                     ],
                     revealTick: [{
                         frequency: frequency || 520,
                         duration: duration === undefined ? 0.15 : duration,
-                        volume: volume === undefined ? 0.075 : volume
+                        volume: volume === undefined ? 0.18 : volume
                     }]
                 };
                 var notes = soundEffects[type];
@@ -536,7 +555,7 @@
                         var endTime = startTime + note.duration;
                         var oscillator = audioContext.createOscillator();
                         var gain = audioContext.createGain();
-                        oscillator.type = 'sine';
+                        oscillator.type = 'triangle';
                         oscillator.frequency.setValueAtTime(note.frequency, startTime);
                         if (note.endFrequency) {
                             oscillator.frequency.linearRampToValueAtTime(note.endFrequency, endTime);
@@ -623,16 +642,12 @@
 
             function updateAvailableVoices() {
                 availableVoices = window.speechSynthesis.getVoices();
-            }
-
-            function getPreferredEnglishVoice() {
-                var voices = window.speechSynthesis.getVoices();
-                if (voices.length) availableVoices = voices;
-
-                return availableVoices.find(function (voice) {
-                    return /^en-(US|GB)$/i.test(voice.lang) && /(natural|online|neural)/i.test(voice.name);
-                }) || availableVoices.find(function (voice) {
+                cachedEnglishVoice = availableVoices.find(function (voice) {
                     return /^Google (US|UK) English/i.test(voice.name);
+                }) || availableVoices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) && voice.localService === true;
+                }) || availableVoices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) && /(natural|online|neural)/i.test(voice.name);
                 }) || availableVoices.find(function (voice) {
                     return /^en-US$/i.test(voice.lang);
                 }) || availableVoices.find(function (voice) {
@@ -644,7 +659,7 @@
                 if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
 
                 var utterance = new SpeechSynthesisUtterance(roundQuestions[questionIndex].correctLyric);
-                var englishVoice = getPreferredEnglishVoice();
+                var englishVoice = cachedEnglishVoice;
                 utterance.lang = englishVoice ? englishVoice.lang : 'en-US';
                 if (englishVoice) utterance.voice = englishVoice;
                 utterance.rate = 0.92;
@@ -658,7 +673,12 @@
                 utterance.onerror = function () {
                     speakerButton.classList.remove('speaking');
                 };
-                window.speechSynthesis.cancel();
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                if (window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
                 speakerButton.classList.remove('speaking');
                 window.speechSynthesis.speak(utterance);
             }
@@ -762,7 +782,7 @@
                             playSoundEffect(
                                 'revealTick',
                                 revealScaleFrequencies[tick - 1],
-                                0.075 + (tick - 1) * 0.002,
+                                0.18 + (tick - 1) * 0.002,
                                 0.15
                             );
                         }
@@ -803,7 +823,7 @@
                         playSoundEffect(
                             'revealTick',
                             revealScaleFrequencies[nextTick / 10 - 1],
-                            0.065,
+                            0.18,
                             0.12
                         );
                         nextTick += 10;

@@ -1,18 +1,49 @@
 // Shared loading/rendering logic for the artist selection pages
 const ARTIST_IMAGE_CACHE_PREFIX = 'artist_real_photo_v4_';
-const INTERNATIONAL_GENRES = ['Hip-Hop', 'Emo Rap', 'Pop', 'R&B', 'Rock', 'Metal', 'Grunge'];
-const GENRE_DETAILS = {
-    'Hip-Hop': { emoji: '🎤', description: 'Beats, bars, and bold stories.' },
-    'Emo Rap': { emoji: '🖤', description: 'Raw feelings over melodic beats.' },
-    'Pop': { emoji: '✨', description: 'Big hooks and unforgettable hits.' },
-    'R&B': { emoji: '🌙', description: 'Smooth vocals and soulful grooves.' },
-    'Rock': { emoji: '🎸', description: 'Anthems powered by electric guitars.' },
-    'Metal': { emoji: '🤘', description: 'Heavy riffs and thunderous energy.' },
-    'Grunge': { emoji: '🌧️', description: 'Raw sounds with a rebellious edge.' }
+const CATEGORY_GENRES = {
+    international: {
+        genres: [
+            { id: 'hip-hop', name: 'Hip-Hop' },
+            { id: 'emo-rap', name: 'Emo Rap' },
+            { id: 'pop', name: 'Pop' },
+            { id: 'r-b', name: 'R&B' },
+            { id: 'rock', name: 'Rock' },
+            { id: 'metal', name: 'Metal' },
+            { id: 'grunge', name: 'Grunge' }
+        ],
+        details: {
+            'hip-hop': { emoji: '🎤', description: 'Beats, bars, and bold stories.' },
+            'emo-rap': { emoji: '🖤', description: 'Raw feelings over melodic beats.' },
+            'pop': { emoji: '✨', description: 'Big hooks and unforgettable hits.' },
+            'r-b': { emoji: '🌙', description: 'Smooth vocals and soulful grooves.' },
+            'rock': { emoji: '🎸', description: 'Anthems powered by electric guitars.' },
+            'metal': { emoji: '🤘', description: 'Heavy riffs and thunderous energy.' },
+            'grunge': { emoji: '🌧️', description: 'Raw sounds with a rebellious edge.' }
+        }
+    },
+    'thai-pop': {
+        genres: [
+            { id: 'thai-pop', name: 'Thai Pop' },
+            { id: 'thai-rock', name: 'Thai Rock' },
+            { id: 'thai-hip-hop', name: 'Thai Hip-Hop' },
+            { id: 'thai-r-b', name: 'Thai R&B' },
+            { id: 'thai-indie', name: 'Thai Indie' }
+        ],
+        details: {
+            'thai-pop': { emoji: '✨', description: 'Thai hits, fresh hooks, and bright melodies.' },
+            'thai-rock': { emoji: '🎸', description: 'Thai anthems powered by electric guitars.' },
+            'thai-hip-hop': { emoji: '🎤', description: 'Thai beats, bars, and bold stories.' },
+            'thai-r-b': { emoji: '🌙', description: 'Thai vocals and smooth, soulful grooves.' },
+            'thai-indie': { emoji: '🌺', description: 'Distinct sounds from Thailand’s indie scene.' }
+        }
+    }
 };
 const FAVORITE_GENRES_STORAGE_KEY = 'gts_favorite_genres';
-let internationalArtists = [];
-let selectedInternationalGenre = null;
+let selectionArtists = [];
+let selectionGenres;
+let selectedGenre = null;
+let deezerSearchTimer = null;
+let deezerSearchRequestId = 0;
 
 function clearLegacyArtistImageCache() {
     try {
@@ -40,9 +71,14 @@ async function fetchArtists() {
 }
 
 function getArtistsByCategory(artists, category) {
+    if (category === 'pop' || category === 'rock') {
+        return artists.filter(artist =>
+            artist.subGenreIds && artist.subGenreIds.includes(category)
+        );
+    }
+
     return artists.filter(artist =>
-        artist.category === category ||
-        (artist.subGenres && artist.subGenres.some(subGenre => subGenre.toLowerCase() === category.toLowerCase()))
+        artist.category === category
     );
 }
 
@@ -66,9 +102,11 @@ async function loadArtists() {
 
         loadingState.style.display = 'none';
 
-        if (category === 'international' && genreGrid && document.getElementById('artistSearch')) {
-            internationalArtists = artists;
-            renderInternationalSelection();
+        if (CATEGORY_GENRES[category] && genreGrid && document.getElementById('artistSearch')) {
+            selectionArtists = artists;
+            selectionGenres = CATEGORY_GENRES[category];
+            selectedGenre = null;
+            renderCategorySelection();
         } else {
             artistsGrid.style.display = 'grid';
             renderArtists(artists);
@@ -82,7 +120,9 @@ async function loadArtists() {
     }
 }
 
-function renderInternationalSelection() {
+function renderCategorySelection() {
+    if (!selectionGenres) return;
+
     const searchInput = document.getElementById('artistSearch');
     const backButton = document.getElementById('backToGenres');
     const genreGrid = document.getElementById('genreGrid');
@@ -90,56 +130,89 @@ function renderInternationalSelection() {
     const genreResultsTitle = document.getElementById('genreResultsTitle');
     const artistResultsTitle = document.getElementById('artistResultsTitle');
     const emptySearchState = document.getElementById('emptySearchState');
-    const query = searchInput.value.trim().toLocaleLowerCase();
+    const query = searchInput.value.trim();
 
     genreGrid.style.display = 'none';
     artistsGrid.style.display = 'none';
     genreResultsTitle.style.display = 'none';
     artistResultsTitle.style.display = 'none';
     emptySearchState.style.display = 'none';
-    backButton.hidden = !selectedInternationalGenre;
+    backButton.hidden = !selectedGenre;
 
-    if (selectedInternationalGenre) {
-        const genreArtists = internationalArtists.filter(artist =>
-            artist.subGenres && artist.subGenres.includes(selectedInternationalGenre)
+    if (query) {
+        const normalizedQuery = query.toLocaleLowerCase();
+        const matchingGenres = selectedGenre ? [] : selectionGenres.genres.filter(genre =>
+            genre.name.toLocaleLowerCase().includes(normalizedQuery)
         );
-        const filteredArtists = filterArtistsByName(genreArtists, query);
+        const matchingArtists = deduplicateArtists(filterArtistsByName(selectionArtists, query));
 
-        artistsGrid.style.display = 'grid';
-        artistResultsTitle.textContent = `Artists in ${selectedInternationalGenre}`;
-        artistResultsTitle.style.display = 'block';
-        renderArtists(filteredArtists);
-        emptySearchState.textContent = 'No matching artists found.';
-        emptySearchState.style.display = filteredArtists.length ? 'none' : 'block';
+        if (matchingGenres.length) {
+            genreResultsTitle.textContent = 'Matching sub-genres';
+            genreResultsTitle.style.display = 'block';
+            genreGrid.style.display = 'grid';
+            renderGenres(matchingGenres);
+        }
+
+        if (matchingArtists.length) {
+            artistResultsTitle.textContent = 'Matching artists';
+            artistResultsTitle.style.display = 'block';
+            artistsGrid.style.display = 'grid';
+            renderArtists(matchingArtists);
+        }
+
+        emptySearchState.textContent = document.body.dataset.artistCategory === 'thai-pop'
+            ? 'No matching Thai genres or artists found.'
+            : 'No matching genres or artists found.';
+        emptySearchState.style.display = matchingGenres.length || matchingArtists.length ? 'none' : 'block';
         return;
     }
 
-    const matchingGenres = INTERNATIONAL_GENRES.filter(genre =>
-        genre.toLocaleLowerCase().includes(query)
-    );
-    const matchingArtists = query ? filterArtistsByName(internationalArtists, query) : [];
+    if (selectedGenre) {
+        const genre = selectionGenres.genres.find(item => item.id === selectedGenre);
+        const genreArtists = selectionArtists.filter(artist =>
+            artist.subGenreIds && artist.subGenreIds.includes(genre.id)
+        );
 
-    if (matchingGenres.length) {
-        genreResultsTitle.textContent = query ? 'Matching sub-genres' : 'Choose a sub-genre';
-        genreResultsTitle.style.display = 'block';
-        genreGrid.style.display = 'grid';
-        renderGenres(matchingGenres);
-    }
-
-    if (matchingArtists.length) {
-        artistResultsTitle.textContent = 'Matching artists';
-        artistResultsTitle.style.display = 'block';
         artistsGrid.style.display = 'grid';
-        renderArtists(matchingArtists);
+        artistResultsTitle.textContent = `Artists in ${genre.name}`;
+        artistResultsTitle.style.display = 'block';
+        renderArtists(genreArtists);
+        emptySearchState.textContent = document.body.dataset.artistCategory === 'thai-pop'
+            ? 'No matching Thai artists found.'
+            : 'No matching artists found.';
+        emptySearchState.style.display = genreArtists.length ? 'none' : 'block';
+        return;
     }
 
-    emptySearchState.textContent = 'No matching genres or artists found.';
-    emptySearchState.style.display = matchingGenres.length || matchingArtists.length ? 'none' : 'block';
+    genreResultsTitle.textContent = 'Choose a sub-genre';
+    genreResultsTitle.style.display = 'block';
+    genreGrid.style.display = 'grid';
+    renderGenres(selectionGenres.genres);
 }
 
 function filterArtistsByName(artists, query) {
     if (!query) return artists;
-    return artists.filter(artist => artist.name.toLocaleLowerCase().includes(query));
+    const normalizedQuery = normalizeArtistName(query);
+    if (!normalizedQuery) return [];
+    return artists.filter(artist => normalizeArtistName(artist.name).includes(normalizedQuery));
+}
+
+function normalizeArtistName(name) {
+    return String(name)
+        .replace(/\([^)]*\)/g, ' ')
+        .normalize('NFKC')
+        .toLocaleLowerCase()
+        .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+function deduplicateArtists(artists) {
+    const seenNames = new Set();
+    return artists.filter(artist => {
+        const normalizedName = normalizeArtistName(artist.name);
+        if (!normalizedName || seenNames.has(normalizedName)) return false;
+        seenNames.add(normalizedName);
+        return true;
+    });
 }
 
 function renderGenres(genres) {
@@ -147,28 +220,28 @@ function renderGenres(genres) {
     const favoriteGenres = getFavoriteGenres();
 
     genreGrid.innerHTML = genres.map(genre => {
-        const details = GENRE_DETAILS[genre];
-        const genreArtists = internationalArtists
-            .filter(artist => artist.subGenres && artist.subGenres.includes(genre))
+        const details = selectionGenres.details[genre.id];
+        const genreArtists = selectionArtists
+            .filter(artist => artist.subGenreIds && artist.subGenreIds.includes(genre.id))
             .slice(0, 3);
-        const isFavorite = favoriteGenres.includes(genre);
+        const isFavorite = favoriteGenres.includes(genre.id) || favoriteGenres.includes(genre.name);
 
         return `
-            <article class="genre-card genre-card--${genre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}" data-genre="${genre}">
-                <button class="genre-card-main" type="button" aria-label="Browse ${genre} artists">
+            <article class="genre-card genre-card--${genre.id}" data-genre="${genre.name}" data-genre-id="${genre.id}">
+                <button class="genre-card-main" type="button" aria-label="Browse ${genre.name} artists">
                     <span class="genre-card-emoji" aria-hidden="true">${details.emoji}</span>
                     <span class="genre-card-info">
-                        <span class="genre-card-name">${genre} ${details.emoji}</span>
+                        <span class="genre-card-name">${genre.name} ${details.emoji}</span>
                         <span class="genre-card-description">${details.description}</span>
                     </span>
                 </button>
                 <button
                     class="genre-favorite${isFavorite ? ' is-favorite' : ''}"
                     type="button"
-                    aria-label="${isFavorite ? 'Remove' : 'Add'} ${genre} ${isFavorite ? 'from' : 'to'} favorites"
+                    aria-label="${isFavorite ? 'Remove' : 'Add'} ${genre.name} ${isFavorite ? 'from' : 'to'} favorites"
                     aria-pressed="${isFavorite}"
                 >♥</button>
-                <div class="genre-card-avatars" aria-label="Artists in ${genre}">
+                <div class="genre-card-avatars" aria-label="Artists in ${genre.name}">
                     ${genreArtists.map(artist => `
                         <span class="genre-avatar">
                             <img ${artist.image ? `src="${artist.image}"` : ''} alt="${artist.name}" data-artist-id="${artist.id}" loading="lazy">
@@ -184,13 +257,14 @@ function renderGenres(genres) {
 
     genreGrid.querySelectorAll('.genre-card').forEach(card => {
         card.querySelector('.genre-card-main').addEventListener('click', () => {
-            selectedInternationalGenre = card.dataset.genre;
+            selectedGenre = card.dataset.genreId;
             document.getElementById('artistSearch').value = '';
-            renderInternationalSelection();
+            scheduleDeezerArtistSearch('');
+            renderCategorySelection();
         });
 
         card.querySelectorAll('.genre-avatar img').forEach(image => {
-            const artist = internationalArtists.find(item => item.id === image.dataset.artistId);
+            const artist = selectionArtists.find(item => item.id === image.dataset.artistId);
             const showFallback = () => {
                 const fallback = image.nextElementSibling;
                 image.style.display = 'none';
@@ -204,12 +278,13 @@ function renderGenres(genres) {
 
         card.querySelector('.genre-favorite').addEventListener('click', event => {
             const button = event.currentTarget;
-            const genre = card.dataset.genre;
+            const genre = card.dataset.genreId;
+            const genreName = card.dataset.genre;
             const favorites = getFavoriteGenres();
-            const isFavorite = favorites.includes(genre);
+            const isFavorite = favorites.includes(genre) || favorites.includes(genreName);
             const updatedFavorites = isFavorite
-                ? favorites.filter(favorite => favorite !== genre)
-                : [...favorites, genre];
+                ? favorites.filter(favorite => favorite !== genre && favorite !== genreName)
+                : [...favorites.filter(favorite => favorite !== genreName), genre];
 
             saveFavoriteGenres(updatedFavorites);
             button.classList.toggle('is-favorite', !isFavorite);
@@ -220,6 +295,198 @@ function renderGenres(genres) {
             );
         });
     });
+}
+
+function fetchDeezerJsonp(url, timeoutMs = 10000) {
+    return new Promise((resolve, reject) => {
+        const callbackName = `gtsDeezerCallback${Date.now()}${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement('script');
+        let timeoutId;
+
+        const cleanup = () => {
+            window.clearTimeout(timeoutId);
+            script.remove();
+            delete window[callbackName];
+        };
+        const finish = (error, result) => {
+            cleanup();
+            if (error) reject(error);
+            else resolve(result);
+        };
+
+        window[callbackName] = result => finish(null, result);
+        script.onerror = () => finish(new Error('Deezer JSONP request failed'));
+        timeoutId = window.setTimeout(
+            () => finish(new Error('Deezer JSONP request timed out')),
+            timeoutMs
+        );
+        const separator = url.includes('?') ? '&' : '?';
+        script.src = `${url}${separator}output=jsonp&callback=${encodeURIComponent(callbackName)}`;
+        document.head.appendChild(script);
+    });
+}
+
+function normalizeDeezerArtists(artists) {
+    const category = document.body.dataset.artistCategory || 'international';
+    return artists
+        .filter(artist => artist && artist.id && artist.name)
+        .map(artist => ({
+            id: `deezer-${artist.id}`,
+            deezerId: artist.id,
+            name: artist.name,
+            image: artist.picture_medium || '',
+            category,
+            country: category === 'thai-pop' ? 'TH' : undefined,
+            isExternal: true
+        }));
+}
+
+function fetchItunesJsonp(params) {
+    return new Promise((resolve, reject) => {
+        const callbackName = `gtsItunesCallback${Date.now()}${Math.random().toString(36).slice(2)}`;
+        const script = document.createElement('script');
+        let timeoutId;
+
+        const cleanup = () => {
+            window.clearTimeout(timeoutId);
+            script.remove();
+            delete window[callbackName];
+        };
+        const finish = (error, result) => {
+            cleanup();
+            if (error) reject(error);
+            else resolve(result);
+        };
+
+        window[callbackName] = result => finish(null, result);
+        script.onerror = () => finish(new Error('iTunes JSONP request failed'));
+        timeoutId = window.setTimeout(
+            () => finish(new Error('iTunes JSONP request timed out')),
+            10000
+        );
+        params.set('callback', callbackName);
+        script.src = `https://itunes.apple.com/search?${params.toString()}`;
+        document.head.appendChild(script);
+    });
+}
+
+async function searchItunesArtists(query) {
+    const category = document.body.dataset.artistCategory || 'international';
+    const normalizedQuery = normalizeArtistName(query);
+    if (!normalizedQuery) return [];
+
+    const params = new URLSearchParams({
+        term: query,
+        entity: 'musicArtist',
+        limit: category === 'thai-pop' ? '15' : '20',
+        country: category === 'thai-pop' ? 'TH' : 'US'
+    });
+    const result = await fetchItunesJsonp(params);
+    if (!Array.isArray(result.results)) throw new Error('Invalid iTunes artist response');
+
+    return result.results
+        .filter(artist =>
+            artist &&
+            artist.artistId &&
+            typeof artist.artistName === 'string' &&
+            artist.artistName &&
+            normalizeArtistName(artist.artistName).includes(normalizedQuery)
+        )
+        .filter(artist => category !== 'thai-pop' || (
+            /[\u0E00-\u0E7F]/u.test(artist.artistName) ||
+            (typeof artist.primaryGenreName === 'string' &&
+                artist.primaryGenreName.toLocaleLowerCase().includes('thai'))
+        ))
+        .map(artist => ({
+            id: `itunes-${artist.artistId}`,
+            name: artist.artistName,
+            image: '',
+            category,
+            country: category === 'thai-pop' ? 'TH' : undefined,
+            isExternal: true
+        }));
+}
+
+async function searchArtists(query, requestId) {
+    const normalizedQuery = normalizeArtistName(query);
+    if (!normalizedQuery) return;
+
+    const isThaiCategory = document.body.dataset.artistCategory === 'thai-pop';
+    let remoteArtists = [];
+    if (isThaiCategory) {
+        try {
+            remoteArtists = await searchItunesArtists(query);
+        } catch (error) {
+            console.warn('Unable to search Thai iTunes artists; showing local matches:', error);
+        }
+    } else {
+        try {
+            const result = await fetchDeezerJsonp(
+                `https://api.deezer.com/search/artist?q=${encodeURIComponent(query)}&limit=20`
+            );
+            if (!Array.isArray(result.data)) throw new Error('Invalid Deezer artist response');
+            remoteArtists = normalizeDeezerArtists(result.data).filter(artist =>
+                normalizeArtistName(artist.name).includes(normalizedQuery)
+            );
+            if (!remoteArtists.length) throw new Error('No matching Deezer artists');
+        } catch (error) {
+            if (requestId !== deezerSearchRequestId) return;
+            console.warn('Unable to search Deezer artists; trying iTunes:', error);
+            try {
+                remoteArtists = await searchItunesArtists(query);
+            } catch (itunesError) {
+                console.warn('Unable to search iTunes artists; showing local matches:', itunesError);
+            }
+        }
+    }
+
+    if (requestId !== deezerSearchRequestId) return;
+
+    const localArtists = filterArtistsByName(selectionArtists, query);
+    const artists = deduplicateArtists(localArtists.concat(remoteArtists));
+    const artistsGrid = document.getElementById('artistsGrid');
+    const artistResultsTitle = document.getElementById('artistResultsTitle');
+    const emptySearchState = document.getElementById('emptySearchState');
+    const genreGrid = document.getElementById('genreGrid');
+    const genreResultsTitle = document.getElementById('genreResultsTitle');
+
+    const matchingGenres = !selectedGenre && selectionGenres
+        ? selectionGenres.genres.filter(genre =>
+            genre.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+        )
+        : [];
+    if (matchingGenres.length) {
+        genreGrid.style.display = 'grid';
+        genreResultsTitle.textContent = 'Matching sub-genres';
+        genreResultsTitle.style.display = 'block';
+        renderGenres(matchingGenres);
+    } else {
+        genreGrid.style.display = 'none';
+        genreResultsTitle.style.display = 'none';
+    }
+
+    artistsGrid.style.display = artists.length ? 'grid' : 'none';
+    artistResultsTitle.textContent = 'Matching artists';
+    artistResultsTitle.style.display = artists.length ? 'block' : 'none';
+    emptySearchState.textContent = document.body.dataset.artistCategory === 'thai-pop'
+        ? 'No matching Thai genres or artists found.'
+        : 'No matching genres or artists found.';
+    emptySearchState.style.display = artists.length || matchingGenres.length ? 'none' : 'block';
+    renderArtists(artists);
+}
+
+function scheduleDeezerArtistSearch(query) {
+    window.clearTimeout(deezerSearchTimer);
+    const requestId = ++deezerSearchRequestId;
+    const normalizedQuery = normalizeArtistName(query);
+    if (
+        !normalizedQuery ||
+        (document.body.dataset.artistCategory === 'thai-pop' && normalizedQuery.length < 2)
+    ) return;
+
+    deezerSearchTimer = window.setTimeout(() => {
+        searchArtists(query, requestId);
+    }, 350);
 }
 
 function getFavoriteGenres() {
@@ -244,19 +511,19 @@ function renderArtists(artists) {
     const artistsGrid = document.getElementById('artistsGrid');
 
     artistsGrid.innerHTML = artists.map(artist => `
-        <a href="game.html?artist=${encodeURIComponent(artist.id)}" class="artist-card">
+        <a href="${getArtistGameUrl(artist)}" class="artist-card">
             <div class="artist-image-container">
                 <img
-                    ${artist.image ? `src="${artist.image}"` : ''}
-                    alt="${artist.name}"
+                    ${artist.image ? `src="${escapeHtml(artist.image)}"` : ''}
+                    alt="${escapeHtml(artist.name)}"
                     class="artist-image"
                     loading="lazy"
                 >
                 <div class="artist-fallback" style="display: ${artist.image ? 'none' : 'flex'};">
-                    ${artist.name.charAt(0)}
+                    ${escapeHtml(artist.name.charAt(0))}
                 </div>
             </div>
-            <h3 class="artist-name">${artist.name}</h3>
+            <h3 class="artist-name">${escapeHtml(artist.name)}</h3>
         </a>
     `).join('');
 
@@ -283,6 +550,27 @@ function renderArtists(artists) {
             }, 250);
         });
     });
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+    })[character]);
+}
+
+function getArtistGameUrl(artist) {
+    const params = new URLSearchParams({ artist: artist.id });
+    if (artist.isExternal) {
+        params.set('artistName', artist.name);
+        if (artist.image) params.set('artistImage', artist.image);
+        params.set('artistCategory', artist.category);
+        if (artist.country) params.set('artistCountry', artist.country);
+    }
+    return `game.html?${params.toString()}`;
 }
 
 function loadImageSource(image, source) {
@@ -314,34 +602,30 @@ async function fetchDeezerArtist(artistName) {
     nextDeezerRequestAt = requestAt + 150;
     await new Promise(resolve => window.setTimeout(resolve, requestAt - Date.now()));
 
-    return new Promise((resolve, reject) => {
-        const callbackName = `gtsDeezerCallback${Date.now()}${Math.random().toString(36).slice(2)}`;
-        const script = document.createElement('script');
-        let timeoutId;
+    return fetchDeezerJsonp(
+        `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&limit=1`,
+        5000
+    );
+}
 
-        const cleanup = () => {
-            window.clearTimeout(timeoutId);
-            script.remove();
-            delete window[callbackName];
-        };
-        const finish = (error, result) => {
-            cleanup();
-            if (error) {
-                reject(error);
-            } else {
-                resolve(result);
-            }
-        };
-
-        window[callbackName] = result => finish(null, result);
-        script.onerror = () => finish(new Error('Deezer JSONP request failed'));
-        timeoutId = window.setTimeout(
-            () => finish(new Error('Deezer JSONP request timed out')),
-            10000
-        );
-        script.src = `https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&output=jsonp&callback=${encodeURIComponent(callbackName)}`;
-        document.head.appendChild(script);
+async function fetchItunesArtwork(artistName) {
+    const params = new URLSearchParams({
+        term: artistName,
+        entity: 'song',
+        limit: '10',
+        country: document.body.dataset.artistCategory === 'thai-pop' ? 'TH' : 'US'
     });
+    const result = await fetchItunesJsonp(params);
+    if (!Array.isArray(result.results)) throw new Error('Invalid iTunes artwork response');
+
+    const matchingArtist = result.results.find(item =>
+        typeof item.artistName === 'string' &&
+        normalizeArtistName(item.artistName).includes(normalizeArtistName(artistName)) &&
+        typeof item.artworkUrl100 === 'string'
+    );
+    return matchingArtist
+        ? matchingArtist.artworkUrl100.replace(/\d+x\d+bb/gi, '300x300bb')
+        : '';
 }
 
 async function loadArtistFallbackImage(image, fallback, artist) {
@@ -372,7 +656,13 @@ async function loadArtistFallbackImage(image, fallback, artist) {
 
     try {
         const result = await fetchDeezerArtist(artist.name);
-        const deezerImage = result.data && result.data[0] && result.data[0].picture_big;
+        const deezerMatch = result.data && (
+            result.data.find(item =>
+                item.name &&
+                item.name.toLocaleLowerCase() === artist.name.toLocaleLowerCase()
+            ) || result.data[0]
+        );
+        const deezerImage = deezerMatch && (deezerMatch.picture_medium || deezerMatch.picture_big);
 
         if (deezerImage && await loadImageSource(image, deezerImage)) {
             image.style.display = '';
@@ -393,6 +683,22 @@ async function loadArtistFallbackImage(image, fallback, artist) {
         }
     } catch (error) {
         console.error(`Unable to fetch Deezer image for ${artist.name}:`, error);
+    }
+
+    try {
+        const itunesImage = await fetchItunesArtwork(artist.name);
+        if (itunesImage && await loadImageSource(image, itunesImage)) {
+            image.style.display = '';
+            fallback.style.display = 'none';
+            try {
+                localStorage.setItem(cacheKey, itunesImage);
+            } catch (error) {
+                console.error('Unable to cache artist image:', error);
+            }
+            return;
+        }
+    } catch (error) {
+        console.warn(`Unable to fetch iTunes artwork for ${artist.name}:`, error);
     }
 
     try {
@@ -435,13 +741,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const backButton = document.getElementById('backToGenres');
 
     if (searchInput) {
-        searchInput.addEventListener('input', renderInternationalSelection);
+        searchInput.addEventListener('input', () => {
+            renderCategorySelection();
+            scheduleDeezerArtistSearch(searchInput.value.trim());
+        });
     }
     if (backButton) {
         backButton.addEventListener('click', () => {
-            selectedInternationalGenre = null;
+            selectedGenre = null;
             searchInput.value = '';
-            renderInternationalSelection();
+            scheduleDeezerArtistSearch('');
+            renderCategorySelection();
         });
     }
 

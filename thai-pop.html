@@ -3,8 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        var savedTheme = localStorage.getItem('gts_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
     <link rel="icon" type="image/png" href="images/favicon.png">
-    <title>Thai Pop Artists - Guess The Song</title>
+    <title>Thai Music Artists - Guess The Song</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/artists-page.css">
@@ -14,14 +18,28 @@
         <a href="index.html" class="back-to-home">← กลับสู่หน้าแรก</a>
         <!-- Page Header -->
         <header class="page-header">
-            <h1 class="page-title">Thai Pop Artists</h1>
-            <p class="page-subtitle">Choose your favorite Thai pop artist to start the music guessing game</p>
+            <h1 class="page-title">Thai Music</h1>
+            <p class="page-subtitle">Explore Thai pop, rock, hip-hop, R&amp;B, and indie artists</p>
         </header>
+
+        <div class="artist-controls">
+            <label class="artist-search-label" for="artistSearch">Search Thai genres or artists</label>
+            <input
+                id="artistSearch"
+                class="artist-search"
+                type="search"
+                placeholder="Search Thai artists..."
+                autocomplete="off"
+            >
+            <button id="backToGenres" class="back-to-genres" type="button" hidden>
+                ← กลับไปเลือกแนวเพลง
+            </button>
+        </div>
 
         <!-- Loading State -->
         <div id="loadingState" class="loading-container">
             <div class="loading-spinner"></div>
-            <p class="loading-text">Loading artists...</p>
+            <p class="loading-text">Loading Thai artists...</p>
         </div>
 
         <!-- Error State -->
@@ -32,10 +50,23 @@
             <button class="retry-btn" onclick="loadArtists()">Retry</button>
         </div>
 
+        <!-- Genre Grid -->
+        <h2 id="genreResultsTitle" class="selection-section-title" style="display: none;">Choose a sub-genre</h2>
+        <div
+            id="genreGrid"
+            class="genre-grid"
+            aria-labelledby="genreResultsTitle"
+            style="display: none;"
+        ></div>
+
         <!-- Artists Grid -->
+        <h2 id="artistResultsTitle" class="selection-section-title" style="display: none;"></h2>
         <div id="artistsGrid" class="artists-grid" style="display: none;">
             <!-- Artists will be dynamically loaded here -->
         </div>
+        <p id="emptySearchState" class="empty-search-state" style="display: none;">
+            No matching Thai genres or artists found.
+        </p>
     </div>
 
     <script src="js/artists-data.js"></script>
