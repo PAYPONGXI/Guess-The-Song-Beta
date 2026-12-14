@@ -393,6 +393,8 @@
 
         .action-link:hover { color: var(--green); }
         .action-link span:last-child { color: var(--muted); font-size: 18px; }
+        .share-action { color: var(--green-bright); }
+        .share-action:hover { color: var(--green); }
         .action-button {
             width: 100%;
             border-right: 0;
@@ -417,9 +419,10 @@
             font-weight: 700;
             transition: background-color 0.2s ease, color 0.2s ease;
         }
-
         .logout-button:hover { background: var(--danger); color: #fff; }
         .status-message { min-height: 18px; margin: 12px 0 0; color: var(--danger); font-size: 12px; }
+        .share-status-message { margin: 8px 0 0; color: var(--green-bright); font-size: 12px; }
+        .share-status-message.is-error { color: var(--danger); }
 
         .history-card { min-height: 360px; }
         .history-list { display: grid; gap: 8px; }
@@ -626,6 +629,10 @@
 
                     <section class="card" aria-labelledby="accountActionsTitle">
                         <h2 class="card-title" id="accountActionsTitle">Account actions</h2>
+                        <button class="action-link action-button share-action" id="shareProfileBtn" type="button">
+                            <span>📤 Share rank &amp; stats</span><span aria-hidden="true">›</span>
+                        </button>
+                        <p class="share-status-message" id="shareProfileStatus" role="status" aria-live="polite" hidden></p>
                         <a class="action-link" href="leaderboard.html">
                             <span>View global leaderboard</span><span aria-hidden="true">›</span>
                         </a>
@@ -1183,12 +1190,51 @@
                 });
             }
 
+            async function shareProfileStats() {
+                var status = document.getElementById('shareProfileStatus');
+                status.hidden = true;
+                status.classList.remove('is-error');
+                status.textContent = '';
+
+                var rankTitle = document.getElementById('rankPillTitle').textContent;
+                var level = document.getElementById('playerLevelBadge').textContent.replace('Level ', '');
+                var totalXP = document.getElementById('totalXP').textContent;
+                var highestScore = document.getElementById('highestScore').textContent;
+                var url = 'https://guess-the-song-eight-lac.vercel.app/';
+                var message = '🎵 ฉันไต่ถึงยศ ' + rankTitle + ' (Lv.' + level + ') • ' +
+                    totalXP + ' XP • คะแนนสูงสุด ' + highestScore +
+                    ' ในเกม Guess The Song แล้ว! มาท้าชิงกันได้เลย:';
+
+                if (typeof navigator.share === 'function') {
+                    try {
+                        await navigator.share({ title: 'Guess The Song', text: message, url: url });
+                        return;
+                    } catch (error) {
+                        if (error && error.name === 'AbortError') return;
+                        console.error('Unable to share profile stats:', error);
+                    }
+                }
+
+                try {
+                    await navigator.clipboard.writeText(message + '\n' + url);
+                    status.textContent = '✅ คัดลอกข้อความอวดยศและลิงก์เรียบร้อยแล้ว!';
+                    status.hidden = false;
+                } catch (error) {
+                    console.error('Unable to copy profile stats:', error);
+                    status.textContent = 'ไม่สามารถแชร์หรือคัดลอกข้อความได้ กรุณาลองอีกครั้ง';
+                    status.classList.add('is-error');
+                    status.hidden = false;
+                }
+            }
+
             document.getElementById('profileName').addEventListener('change', function () {
                 if (localStorage.getItem(authModeStorageKey) !== 'guest') return;
                 var name = this.value.trim() || 'Guest Player';
                 localStorage.setItem(playerNameStorageKey, name);
                 this.value = name;
             });
+
+            document.getElementById('shareProfileBtn').addEventListener('click', shareProfileStats);
 
             document.getElementById('profileGoogleSignInBtn').addEventListener('click', function () {
                 window.dispatchEvent(new Event('gts:google-signin-request'));

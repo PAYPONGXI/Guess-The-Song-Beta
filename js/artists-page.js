@@ -39,6 +39,13 @@ const CATEGORY_GENRES = {
     }
 };
 const FAVORITE_GENRES_STORAGE_KEY = 'gts_favorite_genres';
+const NON_MUSIC_SEARCH_CATEGORIES = new Set([
+    'podcast',
+    'spoken word',
+    'audiobook',
+    "children's music",
+    'sound effects'
+]);
 let selectionArtists = [];
 let selectionGenres;
 let selectedGenre = null;
@@ -192,25 +199,76 @@ function renderCategorySelection() {
 
 function filterArtistsByName(artists, query) {
     if (!query) return artists;
-    const normalizedQuery = normalizeArtistName(query);
-    if (!normalizedQuery) return [];
-    return artists.filter(artist => normalizeArtistName(artist.name).includes(normalizedQuery));
+    return artists.filter(artist => isArtistSearchMatch(query, [
+        artist.name,
+        ...(artist.aliases || [])
+    ]));
 }
 
 function normalizeArtistName(name) {
-    return String(name)
-        .replace(/\([^)]*\)/g, ' ')
-        .normalize('NFKC')
-        .toLocaleLowerCase()
-        .replace(/[^\p{L}\p{N}]/gu, '');
+    return normalizeArtistSearchText(name);
+}
+
+function getVowelFallbackQuery(query) {
+    if (query.length < 4) return query;
+
+    const firstVowel = query.search(/[aeiou]/i);
+    if (firstVowel === -1) return query;
+
+    const vowel = query[firstVowel].toLocaleLowerCase();
+    const replacements = { a: 'e', e: 'a', i: 'e', o: 'u', u: 'o' };
+    const replacement = replacements[vowel];
+    if (!replacement) return query;
+
+    const replacementWithCase = query[firstVowel] === query[firstVowel].toLocaleUpperCase()
+        ? replacement.toLocaleUpperCase()
+        : replacement;
+    let fallbackQuery = query.slice(0, firstVowel) +
+        replacementWithCase +
+        query.slice(firstVowel + 1);
+    const redundantVowel = fallbackQuery.toLocaleLowerCase().indexOf(replacement, firstVowel + 1);
+    if (redundantVowel !== -1) {
+        fallbackQuery = fallbackQuery.slice(0, redundantVowel) +
+            fallbackQuery.slice(redundantVowel + 1);
+    }
+    return fallbackQuery;
+}
+
+function findCuratedArtistByName(name) {
+    const normalizedName = normalizeArtistName(name);
+    return mockArtists.find(artist =>
+        [artist.name, ...(artist.aliases || [])].some(alias =>
+            normalizeArtistName(alias) === normalizedName
+        )
+    );
+}
+
+function isNonMusicSearchResult(result) {
+    return ['genre', 'primaryGenreName', 'kind'].some(field => {
+        const values = Array.isArray(result[field]) ? result[field] : [result[field]];
+        return values.some(value =>
+            typeof value === 'string' &&
+            NON_MUSIC_SEARCH_CATEGORIES.has(value.trim().toLocaleLowerCase())
+        );
+    });
 }
 
 function deduplicateArtists(artists) {
-    const seenNames = new Set();
+    const artistsByName = new Map();
     return artists.filter(artist => {
         const normalizedName = normalizeArtistName(artist.name);
-        if (!normalizedName || seenNames.has(normalizedName)) return false;
-        seenNames.add(normalizedName);
+        if (!normalizedName) return false;
+        const existingArtist = artistsByName.get(normalizedName);
+        if (existingArtist) {
+            if (artist.isVerified) existingArtist.isVerified = true;
+            return false;
+        }
+        artistsByName.set(normalizedName, artist);
+        if (!artist.isExternal) {
+            (artist.aliases || []).forEach(alias => {
+                artistsByName.set(normalizeArtistName(alias), artist);
+            });
+        }
         return true;
     });
 }
@@ -329,7 +387,12 @@ function fetchDeezerJsonp(url, timeoutMs = 10000) {
 function normalizeDeezerArtists(artists) {
     const category = document.body.dataset.artistCategory || 'international';
     return artists
-        .filter(artist => artist && artist.id && artist.name)
+        .filter(artist =>
+            artist &&
+            artist.id &&
+            artist.name &&
+            !isNonMusicSearchResult(artist)
+        )
         .map(artist => ({
             id: `deezer-${artist.id}`,
             deezerId: artist.id,
@@ -337,7 +400,8 @@ function normalizeDeezerArtists(artists) {
             image: artist.picture_medium || '',
             category,
             country: category === 'thai-pop' ? 'TH' : undefined,
-            isExternal: true
+            isExternal: true,
+            isVerified: Number(artist.nb_fan) >= 5000
         }));
 }
 
@@ -390,7 +454,8 @@ async function searchItunesArtists(query) {
             artist.artistId &&
             typeof artist.artistName === 'string' &&
             artist.artistName &&
-            normalizeArtistName(artist.artistName).includes(normalizedQuery)
+            !isNonMusicSearchResult(artist) &&
+            isArtistSearchMatch(query, [artist.artistName])
         )
         .filter(artist => category !== 'thai-pop' || (
             /[\u0E00-\u0E7F]/u.test(artist.artistName) ||
@@ -407,43 +472,143 @@ async function searchItunesArtists(query) {
         }));
 }
 
+async function searchItunesSongArtists(query) {
+    const category = document.body.dataset.artistCategory || 'international';
+    const normalizedQuery = normalizeArtistName(query);
+    const params = new URLSearchParams({
+        term: query,
+        entity: 'song',
+        limit: '10',
+        country: category === 'thai-pop' ? 'TH' : 'US'
+    });
+    const result = await fetchItunesJsonp(params);
+    if (!Array.isArray(result.results)) throw new Error('Invalid iTunes song response');
+
+    const artistsById = new Map();
+    result.results.forEach((track, index) => {
+        if (
+            !track ||
+            !track.artistId ||
+            typeof track.artistName !== 'string' ||
+            !track.artistName ||
+            isNonMusicSearchResult(track) ||
+            !isArtistSearchMatch(query, query.length >= 3
+                ? [track.trackName, track.artistName]
+                : [track.artistName]) ||
+            (category === 'thai-pop' && !(
+                /[\u0E00-\u0E7F]/u.test(track.artistName) ||
+                (typeof track.primaryGenreName === 'string' &&
+                    track.primaryGenreName.toLocaleLowerCase().includes('thai'))
+            ))
+        ) return;
+
+        const curatedArtist = findCuratedArtistByName(track.artistName);
+        const key = curatedArtist && curatedArtist.category === category
+            ? curatedArtist.id
+            : String(track.artistId);
+        const existing = artistsById.get(key);
+        if (existing) {
+            existing.trackHits += 1;
+            return;
+        }
+
+        artistsById.set(key, {
+            artist: curatedArtist && curatedArtist.category === category
+                ? curatedArtist
+                : {
+                    id: `itunes-${track.artistId}`,
+                    name: track.artistName,
+                    image: '',
+                    category,
+                    country: category === 'thai-pop' ? 'TH' : undefined,
+                    isExternal: true
+                },
+            trackHits: 1,
+            firstResultIndex: index
+        });
+    });
+    return Array.from(artistsById.values())
+        .sort((a, b) =>
+            b.trackHits - a.trackHits ||
+            a.firstResultIndex - b.firstResultIndex
+        )
+        .map(entry => {
+            if (!entry.artist.isExternal) return entry.artist;
+            return {
+                ...entry.artist,
+                isVerified: entry.trackHits >= 2 ||
+                    (entry.trackHits >= 1 &&
+                        normalizeArtistName(entry.artist.name) === normalizedQuery)
+            };
+        });
+}
+
 async function searchArtists(query, requestId) {
     const normalizedQuery = normalizeArtistName(query);
     if (!normalizedQuery) return;
 
     const isThaiCategory = document.body.dataset.artistCategory === 'thai-pop';
-    let remoteArtists = [];
-    if (isThaiCategory) {
-        try {
-            remoteArtists = await searchItunesArtists(query);
-        } catch (error) {
-            console.warn('Unable to search Thai iTunes artists; showing local matches:', error);
-        }
-    } else {
-        try {
-            const result = await fetchDeezerJsonp(
+    const searches = isThaiCategory
+        ? [null, searchItunesArtists(query), searchItunesSongArtists(query)]
+        : [
+            fetchDeezerJsonp(
                 `https://api.deezer.com/search/artist?q=${encodeURIComponent(query)}&limit=20`
-            );
-            if (!Array.isArray(result.data)) throw new Error('Invalid Deezer artist response');
-            remoteArtists = normalizeDeezerArtists(result.data).filter(artist =>
-                normalizeArtistName(artist.name).includes(normalizedQuery)
-            );
-            if (!remoteArtists.length) throw new Error('No matching Deezer artists');
-        } catch (error) {
-            if (requestId !== deezerSearchRequestId) return;
-            console.warn('Unable to search Deezer artists; trying iTunes:', error);
-            try {
-                remoteArtists = await searchItunesArtists(query);
-            } catch (itunesError) {
-                console.warn('Unable to search iTunes artists; showing local matches:', itunesError);
-            }
-        }
-    }
-
+            ),
+            searchItunesArtists(query),
+            searchItunesSongArtists(query)
+        ];
+    const [deezerSearch, itunesArtistSearch, itunesSongSearch] = await Promise.all(
+        searches.map(search => search
+            ? search.then(value => ({ status: 'fulfilled', value }), reason => ({ status: 'rejected', reason }))
+            : Promise.resolve({ status: 'skipped' })
+        )
+    );
     if (requestId !== deezerSearchRequestId) return;
 
+    let deezerArtists = [];
+    let itunesArtists = [];
+    let songArtists = [];
+    if (deezerSearch.status === 'fulfilled') {
+        if (!Array.isArray(deezerSearch.value.data)) {
+            console.warn('Unable to search Deezer artists:', new Error('Invalid Deezer artist response'));
+        } else {
+            deezerArtists = normalizeDeezerArtists(deezerSearch.value.data).filter(artist =>
+                isArtistSearchMatch(query, [artist.name])
+            );
+        }
+    } else if (deezerSearch.status === 'rejected') {
+        console.warn('Unable to search Deezer artists; trying iTunes:', deezerSearch.reason);
+    }
+    if (itunesArtistSearch.status === 'fulfilled') {
+        itunesArtists = itunesArtistSearch.value;
+    } else {
+        console.warn('Unable to search iTunes artists:', itunesArtistSearch.reason);
+    }
+    if (itunesSongSearch.status === 'fulfilled') {
+        songArtists = itunesSongSearch.value;
+    } else {
+        console.warn('Unable to search iTunes song titles:', itunesSongSearch.reason);
+    }
     const localArtists = filterArtistsByName(selectionArtists, query);
-    const artists = deduplicateArtists(localArtists.concat(remoteArtists));
+    const initialArtists = songArtists.concat(localArtists, deezerArtists, itunesArtists);
+    const fallbackQuery = getVowelFallbackQuery(query);
+    let fallbackArtists = [];
+    if (!initialArtists.some(artist => artist.isVerified) && fallbackQuery !== query) {
+        try {
+            fallbackArtists = await searchItunesArtists(fallbackQuery);
+        } catch (error) {
+            console.warn('Unable to search fallback iTunes artists:', error);
+        }
+        if (requestId !== deezerSearchRequestId) return;
+    }
+    const fallbackArtistNames = new Set(fallbackArtists.map(artist =>
+        normalizeArtistName(artist.name)
+    ));
+    const artists = deduplicateArtists(initialArtists.concat(fallbackArtists)).sort((a, b) =>
+        Number(Boolean(b.isVerified)) - Number(Boolean(a.isVerified)) ||
+        Number(fallbackArtistNames.has(normalizeArtistName(b.name))) -
+            Number(fallbackArtistNames.has(normalizeArtistName(a.name)))
+    );
     const artistsGrid = document.getElementById('artistsGrid');
     const artistResultsTitle = document.getElementById('artistResultsTitle');
     const emptySearchState = document.getElementById('emptySearchState');
@@ -452,7 +617,7 @@ async function searchArtists(query, requestId) {
 
     const matchingGenres = !selectedGenre && selectionGenres
         ? selectionGenres.genres.filter(genre =>
-            genre.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+            isArtistSearchMatch(query, [genre.name])
         )
         : [];
     if (matchingGenres.length) {
@@ -523,7 +688,10 @@ function renderArtists(artists) {
                     ${escapeHtml(artist.name.charAt(0))}
                 </div>
             </div>
-            <h3 class="artist-name">${escapeHtml(artist.name)}</h3>
+            <h3 class="artist-name">
+                ${escapeHtml(artist.name)}
+                ${!artist.isExternal || artist.isVerified ? '<span class="artist-verified" aria-label="Verified artist">✓</span>' : ''}
+            </h3>
         </a>
     `).join('');
 

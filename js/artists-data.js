@@ -15,19 +15,19 @@ const mockArtists = [
     { "name": "King Von", "image": "images/King Von.jpg", "id": "king-von", "category": "international", "subGenres": ["Hip-Hop"] },
     { "name": "Bird Thongchai", "image": "images/Bird Thongchai.jpg", "id": "bird-thongchai", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"] },
     { "name": "Palmy", "image": "images/Palmy.jpg", "id": "palmy", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "Indie"] },
-    { "name": "Nont Tanont", "id": "nont-tanont", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"] },
-    { "name": "Ink Waruntorn", "id": "ink-waruntorn", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"] },
+    { "name": "Nont Tanont", "id": "nont-tanont", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"], "aliases": ["นนท์ ธนนท์", "นนท์"] },
+    { "name": "Ink Waruntorn", "id": "ink-waruntorn", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"], "aliases": ["อิ้งค์ วรันธร", "อิ้งค์"] },
     { "name": "Violette Wautier", "id": "violette-wautier", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B", "Indie"] },
-    { "name": "Jeff Satur", "id": "jeff-satur", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"] },
+    { "name": "Jeff Satur", "id": "jeff-satur", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"], "aliases": ["เจฟ ซาเตอร์"] },
     { "name": "Bowkylion", "id": "bowkylion", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"] },
     { "name": "The TOYS", "id": "the-toys", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B", "Indie"] },
     { "name": "Atom Chanakan", "id": "atom-chanakan", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"] },
     { "name": "D Gerrard", "id": "d-gerrard", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop", "R&B"] },
     { "name": "MEYOU", "id": "meyou", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"] },
-    { "name": "4EVE", "id": "4eve", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"] },
-    { "name": "PROXIE", "id": "proxie", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"] },
-    { "name": "Tilly Birds", "id": "tilly-birds", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "Rock", "Indie"] },
-    { "name": "Three Man Down", "id": "three-man-down", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "Rock"] },
+    { "name": "4EVE", "id": "4eve", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"], "aliases": ["โฟร์อีฟ"] },
+    { "name": "PROXIE", "id": "proxie", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"], "aliases": ["พร็อกซี่"] },
+    { "name": "Tilly Birds", "id": "tilly-birds", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "Rock", "Indie"], "aliases": ["TillyBirds", "ทิลลี่เบิร์ดส์"] },
+    { "name": "Three Man Down", "id": "three-man-down", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "Rock"], "aliases": ["ThreeManDown", "ทรี แมน ดาวน์"] },
     { "name": "Getsunova", "id": "getsunova", "category": "thai-pop", "country": "TH", "subGenres": ["Rock"] },
     { "name": "Big Ass", "id": "big-ass", "category": "thai-pop", "country": "TH", "subGenres": ["Rock"] },
     { "name": "Silly Fools", "id": "silly-fools", "category": "thai-pop", "country": "TH", "subGenres": ["Rock"] },
@@ -44,7 +44,12 @@ const mockArtists = [
     { "name": "Twopee Southside", "id": "twopee-southside", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop"] },
     { "name": "UrboyTJ", "id": "urboytj", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop", "R&B"] },
     { "name": "YOUNGOHM", "id": "youngohm", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop"] },
-    { "name": "MILLI", "id": "milli", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop"] },
+    { "name": "MILLI", "id": "milli", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop"], "aliases": ["มิลลิ"] },
+    { "name": "YOUNGJ", "id": "youngj", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop"], "aliases": ["ยังเจ", "young j"] },
+    { "name": "BUS", "id": "bus", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"], "aliases": ["บัส"] },
+    { "name": "PiXXiE", "id": "pixxie", "category": "thai-pop", "country": "TH", "subGenres": ["Pop"], "aliases": ["พิกซี่"] },
+    { "name": "BILLKIN", "id": "billkin", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"], "aliases": ["บิวกิ้น"] },
+    { "name": "PP KRIT", "id": "pp-krit", "category": "thai-pop", "country": "TH", "subGenres": ["Pop", "R&B"], "aliases": ["พีพี กฤษฏ์", "พีพี"] },
     { "name": "Safeplanet", "id": "safeplanet", "category": "thai-pop", "country": "TH", "subGenres": ["Indie"] },
     { "name": "Whal & Dolph", "id": "whal-and-dolph", "category": "thai-pop", "country": "TH", "subGenres": ["Indie"] },
     { "name": "Dept", "id": "dept", "category": "thai-pop", "country": "TH", "subGenres": ["Indie"] },
@@ -135,7 +140,8 @@ const mockArtists = [
     { "name": "Maiyarap", "id": "maiyarap", "category": "thai-pop", "country": "TH", "subGenres": ["Hip-Hop"] },
     { "name": "Zom Marie", "id": "zom-marie", "category": "thai-pop", "country": "TH", "subGenres": ["R&B"] },
     { "name": "Earth Patravee", "id": "earth-patravee", "category": "thai-pop", "country": "TH", "subGenres": ["R&B"] },
-    { "name": "Gavin:D", "id": "gavin-d", "category": "thai-pop", "country": "TH", "subGenres": ["R&B"] }
+    { "name": "Gavin:D", "id": "gavin-d", "category": "thai-pop", "country": "TH", "subGenres": ["R&B"] },
+    { "name": "d4vd", "id": "d4vd", "category": "international", "subGenres": ["Pop", "R&B"], "aliases": ["david", "here with me"] }
 ];
 
 const SUB_GENRE_IDS_BY_CATEGORY = {
@@ -168,3 +174,61 @@ mockArtists.forEach(artist => {
         return id;
     });
 });
+
+function normalizeArtistSearchText(value) {
+    return String(value)
+        .replace(/\([^)]*\)/g, ' ')
+        .normalize('NFKC')
+        .toLocaleLowerCase()
+        .replace(/[4310$]/g, character => ({
+            '4': 'a',
+            '3': 'e',
+            '1': 'i',
+            '0': 'o',
+            '$': 's'
+        })[character])
+        .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+function isArtistSearchMatch(query, values) {
+    const normalizedQuery = normalizeArtistSearchText(query);
+    if (!normalizedQuery) return false;
+    const maxDistance = normalizedQuery.length >= 7 ? 2 : 1;
+
+    return values.some(value => {
+        const normalizedValue = normalizeArtistSearchText(value);
+        if (!normalizedValue) return false;
+        if (normalizedValue.includes(normalizedQuery)) return true;
+        if (normalizedQuery.length < 4) return false;
+
+        const minimumWindowLength = Math.max(1, normalizedQuery.length - maxDistance);
+        const maximumWindowLength = normalizedQuery.length + maxDistance;
+        for (let start = 0; start < normalizedValue.length; start += 1) {
+            for (
+                let windowLength = minimumWindowLength;
+                windowLength <= maximumWindowLength && start + windowLength <= normalizedValue.length;
+                windowLength += 1
+            ) {
+                let previousRow = Array.from(
+                    { length: windowLength + 1 },
+                    (_, index) => index
+                );
+                const candidate = normalizedValue.slice(start, start + windowLength);
+                for (let queryIndex = 1; queryIndex <= normalizedQuery.length; queryIndex += 1) {
+                    const currentRow = [queryIndex];
+                    for (let valueIndex = 1; valueIndex <= candidate.length; valueIndex += 1) {
+                        const cost = normalizedQuery[queryIndex - 1] === candidate[valueIndex - 1] ? 0 : 1;
+                        currentRow.push(Math.min(
+                            currentRow[valueIndex - 1] + 1,
+                            previousRow[valueIndex] + 1,
+                            previousRow[valueIndex - 1] + cost
+                        ));
+                    }
+                    previousRow = currentRow;
+                }
+                if (previousRow[windowLength] <= maxDistance) return true;
+            }
+        }
+        return false;
+    });
+}

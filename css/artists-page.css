@@ -465,6 +465,21 @@
     white-space: nowrap;
 }
 
+.artist-verified {
+    display: inline-grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    margin-left: 4px;
+    border-radius: 50%;
+    background: #1d9bf0;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+}
+
 /* Fallback image */
 .artist-fallback {
     position: absolute;

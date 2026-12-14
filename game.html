@@ -60,10 +60,59 @@
             display: none;
         }
 
-        .daily-run-status {
+        .daily-mission-intro {
+            margin: 18px auto 20px;
+            padding: 14px 18px;
+            max-width: 430px;
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            border-radius: 14px;
+            background: rgba(92, 63, 0, 0.22);
+            color: rgba(255,255,255,0.9);
+            text-align: left;
+        }
+
+        .daily-mission-intro[hidden],
+        .daily-summary-box[hidden] {
             display: none;
+        }
+
+        .daily-mission-intro p,
+        .daily-summary-box p {
+            margin: 4px 0;
+        }
+
+        .daily-mission-date {
             color: #ffe580;
             font-weight: 700;
+        }
+
+        .daily-mission-reward {
+            font-size: 14px;
+        }
+
+        .daily-summary-box {
+            margin: 16px 0;
+            padding: 14px 16px;
+            border: 1px solid rgba(255, 215, 0, 0.5);
+            border-radius: 14px;
+            background: rgba(92, 63, 0, 0.24);
+        }
+
+        .daily-summary-box p {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .daily-summary-message,
+        .daily-summary-streak {
+            color: #ffe580;
+            font-weight: 700;
+        }
+
+        .daily-summary-countdown {
+            color: rgba(255,255,255,0.78);
+            font-size: 14px !important;
+            margin-bottom: 0 !important;
         }
 
         .artist-info {
@@ -175,11 +224,53 @@
             font-size: clamp(22px, 5vw, 30px);
         }
 
+        .random-artist-scope-filter {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .random-artist-scope-btn {
+            padding: 8px 14px;
+            border: 1px solid rgba(255,255,255,0.22);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.82);
+            font: inherit;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .random-artist-scope-btn[aria-pressed="true"] {
+            border-color: #facc15;
+            background: rgba(250,204,21,0.18);
+            color: #ffe580;
+            font-weight: 700;
+        }
+
         .random-artist-spin-btn {
             min-width: min(100%, 300px);
             padding: 20px 36px;
             font-size: clamp(20px, 4vw, 26px);
             border-bottom-width: 7px;
+        }
+
+        .xp-earned-summary {
+            width: fit-content;
+            max-width: 100%;
+            margin: 16px auto;
+            padding: 9px 16px;
+            border: 1px solid rgba(250,204,21,0.55);
+            border-radius: 999px;
+            background: rgba(250,204,21,0.12);
+            color: #ffe580;
+            font-weight: 700;
+        }
+
+        .random-artist-next-btn[hidden] {
+            display: none;
         }
 
         .random-artist-roulette h2 {
@@ -842,6 +933,11 @@
         <section id="game-area" class="game-area">
             <div id="random-artist-prompt" class="random-artist-prompt" hidden>
                 <h2>🎲 พร้อมสุ่มศิลปินหรือยัง?</h2>
+                <div class="random-artist-scope-filter" role="group" aria-label="ขอบเขตการสุ่มศิลปิน">
+                    <button class="random-artist-scope-btn" type="button" data-random-scope="all" aria-pressed="true">🌐 สุ่มทั้งหมด</button>
+                    <button class="random-artist-scope-btn" type="button" data-random-scope="thai" aria-pressed="false">🇹🇭 เพลงไทย</button>
+                    <button class="random-artist-scope-btn" type="button" data-random-scope="international" aria-pressed="false">🌍 เพลงสากล</button>
+                </div>
                 <button id="spinRandomBtn" class="submit-btn random-artist-spin-btn" type="button">🎲 สุ่มศิลปิน</button>
             </div>
             <div id="random-artist-roulette" class="random-artist-roulette" hidden aria-live="polite" aria-atomic="true">
@@ -853,6 +949,11 @@
                 <div id="api-error" class="feedback incorrect" style="display: none;" role="alert">
                     <p id="api-error-message"></p>
                     <button id="retry-api-btn" class="submit-btn" type="button">ลองโหลดอีกครั้ง</button>
+                </div>
+                <div id="daily-mission-intro" class="daily-mission-intro" hidden>
+                    <p id="daily-mission-date" class="daily-mission-date"></p>
+                    <p id="daily-mission-streak"></p>
+                    <p class="daily-mission-reward">⚡ โบนัส +15 XP เมื่อเล่นจบรอบแรกของวัน</p>
                 </div>
                 <div class="random-artist-actions">
                     <button id="start-btn" class="submit-btn" disabled>เริ่มเกม</button>
@@ -923,10 +1024,16 @@
                 <p>ผู้เล่น: <span class="final-player-name"></span></p>
                 <p>คะแนนสุดท้าย: <span class="final-score">0</span></p>
             </div>
-            <p id="daily-run-status" class="daily-run-status"></p>
+            <p id="xp-earned-summary" class="xp-earned-summary"></p>
+            <div id="daily-run-status" class="daily-summary-box" hidden role="status" aria-live="polite">
+                <p class="daily-summary-message"></p>
+                <p class="daily-summary-streak"></p>
+                <p class="daily-summary-countdown"></p>
+            </div>
             <p id="new-high-score-badge" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
             <div class="end-game-actions">
                 <button id="reset-btn" class="reset-btn">เล่นใหม่</button>
+                <button id="next-random-artist-btn" class="reset-btn random-artist-next-btn" type="button" hidden>🎲 สุ่มศิลปินคนต่อไป</button>
                 <a class="end-game-link" href="leaderboard.html">🏆 ดู Leaderboard</a>
                 <a class="end-game-link" href="index.html">🏠 กลับหน้าหลัก</a>
             </div>
@@ -941,10 +1048,16 @@
                 <p>ผู้เล่น: <span class="final-player-name"></span></p>
                 <p>คะแนนสุดท้าย: <span class="final-score">0</span></p>
             </div>
-            <p id="daily-run-status-2" class="daily-run-status"></p>
+            <p id="xp-earned-summary-2" class="xp-earned-summary"></p>
+            <div id="daily-run-status-2" class="daily-summary-box" hidden role="status" aria-live="polite">
+                <p class="daily-summary-message"></p>
+                <p class="daily-summary-streak"></p>
+                <p class="daily-summary-countdown"></p>
+            </div>
             <p id="new-high-score-badge-2" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
             <div class="end-game-actions">
                 <button id="reset-btn-2" class="reset-btn">เล่นใหม่</button>
+                <button id="next-random-artist-btn-2" class="reset-btn random-artist-next-btn" type="button" hidden>🎲 สุ่มศิลปินคนต่อไป</button>
                 <a class="end-game-link" href="leaderboard.html">🏆 ดู Leaderboard</a>
                 <a class="end-game-link" href="index.html">🏠 กลับหน้าหลัก</a>
             </div>
@@ -977,6 +1090,13 @@
                 String(date.getMonth() + 1).padStart(2, '0'),
                 String(date.getDate()).padStart(2, '0')
             ].join('-');
+        }
+        function getCurrentDailyStreak() {
+            const lastDate = localStorage.getItem('gts_daily_last_date');
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            if (lastDate !== getLocalDateKey() && lastDate !== getLocalDateKey(yesterday)) return 0;
+            return Number(localStorage.getItem('gts_daily_streak')) || 0;
         }
         document.getElementById('daily-challenge-badge').hidden = !isDailyChallenge;
         document.body.classList.add(`artist-${artistId}`);
@@ -1163,6 +1283,7 @@
                     gameArea: document.getElementById('game-area'),
                     randomArtistPrompt: document.getElementById('random-artist-prompt'),
                     randomArtistSpinBtn: document.getElementById('spinRandomBtn'),
+                    randomArtistScopeButtons: Array.from(document.querySelectorAll('.random-artist-scope-btn')),
                     randomArtistRerollBtn: document.getElementById('reroll-random-artist-btn'),
                     randomArtistRoulette: document.getElementById('random-artist-roulette'),
                     randomArtistRouletteTitle: document.getElementById('random-artist-roulette-title'),
@@ -1200,14 +1321,23 @@
                     allSongsPlayed: document.getElementById('all-songs-played'),
                     resetBtn: document.getElementById('reset-btn'),
                     resetBtn2: document.getElementById('reset-btn-2'),
+                    nextRandomArtistBtn: document.getElementById('next-random-artist-btn'),
+                    nextRandomArtistBtn2: document.getElementById('next-random-artist-btn-2'),
+                    xpEarnedSummary: document.getElementById('xp-earned-summary'),
+                    xpEarnedSummary2: document.getElementById('xp-earned-summary-2'),
                     highScoreDisplay: document.getElementById('high-score'),
                     newHighScoreBadge: document.getElementById('new-high-score-badge'),
                     newHighScoreBadge2: document.getElementById('new-high-score-badge-2'),
+                    dailyMissionIntro: document.getElementById('daily-mission-intro'),
+                    dailyMissionDate: document.getElementById('daily-mission-date'),
+                    dailyMissionStreak: document.getElementById('daily-mission-streak'),
                     dailyRunStatus: document.getElementById('daily-run-status'),
                     dailyRunStatus2: document.getElementById('daily-run-status-2')
                 };
+                this.dailyCountdownInterval = null;
 
                 this.artistId = artistId;
+                this.randomArtistScope = 'all';
                 this.highScoreKey = `gts_highscore_${artistId}`;
                 this.highScore = 0;
                 this.isLoadingSongs = false;
@@ -1232,11 +1362,14 @@
                 const roulette = this.elements.randomArtistRoulette;
                 const rouletteName = this.elements.randomArtistRouletteName;
                 const rouletteTitle = this.elements.randomArtistRouletteTitle;
-                const isFirstReveal = !this.hasRevealedRandomArtist;
-                const alternateArtists = mockArtists.filter(artist => artist.id !== artistInfo.id);
-                const winningArtist = isFirstReveal
-                    ? randomArtist
-                    : alternateArtists[Math.floor(Math.random() * alternateArtists.length)] || randomArtist;
+                const scopedArtists = mockArtists.filter(artist => {
+                    if (this.randomArtistScope === 'thai') return artist.category === 'thai-pop';
+                    if (this.randomArtistScope === 'international') return artist.category !== 'thai-pop';
+                    return true;
+                });
+                const alternateArtists = scopedArtists.filter(artist => artist.id !== artistInfo.id);
+                const artistPool = alternateArtists.length ? alternateArtists : scopedArtists;
+                const winningArtist = artistPool[Math.floor(Math.random() * artistPool.length)];
                 this.hasRevealedRandomArtist = true;
                 this.elements.randomArtistPrompt.hidden = true;
                 this.elements.randomArtistRerollBtn.hidden = true;
@@ -1248,7 +1381,7 @@
 
                 let tickCount = 0;
                 const spinInterval = setInterval(() => {
-                    const previewArtist = mockArtists[Math.floor(Math.random() * mockArtists.length)];
+                    const previewArtist = scopedArtists[Math.floor(Math.random() * scopedArtists.length)];
                     rouletteName.textContent = previewArtist.name;
                     playSoundEffect('tick', 440 + (tickCount % 5) * 45, 0.1);
                     tickCount++;
@@ -1284,7 +1417,27 @@
             }
             
             init() {
+                if (isDailyChallenge) {
+                    this.elements.dailyMissionDate.textContent = `📅 ${new Intl.DateTimeFormat('th-TH', {
+                        day: 'numeric',
+                        month: 'long',
+                        year: 'numeric'
+                    }).format(new Date())}`;
+                    this.elements.dailyMissionStreak.textContent = `🔥 Streak: ${getCurrentDailyStreak()} วัน`;
+                    this.elements.dailyMissionIntro.hidden = false;
+                }
                 if (isRandomArtistMode) {
+                    this.elements.randomArtistScopeButtons.forEach(button => {
+                        button.addEventListener('click', () => {
+                            this.randomArtistScope = button.dataset.randomScope;
+                            this.elements.randomArtistScopeButtons.forEach(scopeButton => {
+                                scopeButton.setAttribute(
+                                    'aria-pressed',
+                                    String(scopeButton === button)
+                                );
+                            });
+                        });
+                    });
                     this.elements.randomArtistSpinBtn.addEventListener('click', () => {
                         this.elements.randomArtistSpinBtn.disabled = true;
                         this.revealRandomArtist();
@@ -1292,6 +1445,8 @@
                     this.elements.randomArtistRerollBtn.addEventListener('click', () => {
                         this.revealRandomArtist();
                     });
+                    this.elements.nextRandomArtistBtn.hidden = false;
+                    this.elements.nextRandomArtistBtn2.hidden = false;
                 }
                 this.elements.stopAudioBtn.addEventListener('click', () => this.toggleAudioPlayback());
                 this.elements.choiceButtons.forEach(button => {
@@ -1318,6 +1473,7 @@
                 this.elements.startBtn.addEventListener('click', () => {
                     playSoundEffect('select');
                     if (!this.allSongs.length) return;
+                    this.elements.dailyMissionIntro.hidden = true;
                     this.elements.startPrompt.style.display = 'none';
                     this.elements.timerContainer.style.display = 'flex';
                     this.elements.answerSection.style.display = 'block';
@@ -1326,6 +1482,8 @@
                 });
                 this.elements.resetBtn.addEventListener('click', () => this.resetGame());
                 this.elements.resetBtn2.addEventListener('click', () => this.resetGame());
+                this.elements.nextRandomArtistBtn.addEventListener('click', () => this.resetGame(true));
+                this.elements.nextRandomArtistBtn2.addEventListener('click', () => this.resetGame(true));
 
                 this.loadHighScore();
             }
@@ -1481,7 +1639,35 @@
                 const distractors = this.shuffleSongs(
                     this.allSongs.filter(song => song !== this.currentSong)
                 ).slice(0, 3);
-                this.currentChoices = this.shuffleSongs([this.currentSong, ...distractors]);
+                const fallbackTitles = [
+                    'Midnight Echo',
+                    'Golden Hour',
+                    'Lost in the City',
+                    'Neon Lights',
+                    'Summer Breeze',
+                    'Heartbeat',
+                    'Blinding Lights',
+                    'Shape of You',
+                    'Bad Romance',
+                    'Smells Like Teen Spirit',
+                    'Lose Yourself',
+                    'Seven Nation Army',
+                    'Rolling in the Deep',
+                    'Wonderwall'
+                ];
+                const usedTitles = new Set(
+                    [this.currentSong, ...distractors].map(song => normalizeSongTitle(song.name))
+                );
+
+                fallbackTitles.forEach(title => {
+                    if (distractors.length >= 3) return;
+                    const normalizedTitle = normalizeSongTitle(title);
+                    if (usedTitles.has(normalizedTitle)) return;
+                    distractors.push({ name: title });
+                    usedTitles.add(normalizedTitle);
+                });
+                const choices = [this.currentSong, ...distractors];
+                this.currentChoices = this.shuffleSongs(choices);
 
                 this.elements.choiceButtons.forEach((button, index) => {
                     button.textContent = this.currentChoices[index].name;
@@ -1853,9 +2039,11 @@
             
             showGameOver() {
                 const firstDailyClear = this.finishDailyChallenge();
+                if (isDailyChallenge) this.setDailyRunStatus(firstDailyClear);
                 const beaten = this.saveHighScoreIfBeaten();
                 const xpEarned = (this.score > 0 ? Math.max(5, Math.round(this.score * 0.2)) : 0) +
                     (firstDailyClear ? 15 : 0);
+                this.elements.xpEarnedSummary.textContent = `⚡ ได้รับ +${xpEarned} XP เข้าโปรไฟล์`;
                 window.recordMatchHistory({
                     modeTitle: isDailyChallenge
                         ? 'Daily Challenge'
@@ -1878,9 +2066,11 @@
 
             showAllSongsPlayed() {
                 const firstDailyClear = this.finishDailyChallenge();
+                if (isDailyChallenge) this.setDailyRunStatus(firstDailyClear);
                 const beaten = this.saveHighScoreIfBeaten();
                 const xpEarned = (this.score > 0 ? Math.max(5, Math.round(this.score * 0.2)) : 0) +
                     (firstDailyClear ? 15 : 0);
+                this.elements.xpEarnedSummary2.textContent = `⚡ ได้รับ +${xpEarned} XP เข้าโปรไฟล์`;
                 window.recordMatchHistory({
                     modeTitle: isDailyChallenge
                         ? 'Daily Challenge'
@@ -1906,7 +2096,6 @@
 
                 const today = getLocalDateKey();
                 if (localStorage.getItem('gts_daily_last_date') === today) {
-                    this.setDailyRunStatus('📝 Daily Challenge Practice Run • โบนัสวันนี้รับไปแล้ว');
                     return false;
                 }
 
@@ -1922,15 +2111,34 @@
                 localStorage.setItem('gts_daily_last_date', today);
                 localStorage.setItem('gts_daily_streak', String(streak));
                 localStorage.setItem('gts_daily_today_score', String(this.score));
-                this.setDailyRunStatus(`🎉 Daily Clear Bonus +10 • Streak: ${streak} วัน`);
                 return true;
             }
 
-            setDailyRunStatus(message) {
+            setDailyRunStatus(firstDailyClear) {
+                const message = firstDailyClear
+                    ? '🎉 เคลียร์ภารกิจประจำวันสำเร็จ! (+15 Bonus XP)'
+                    : '✅ เคลียร์ภารกิจวันนี้ไปแล้ว • เล่นซ้อมเพิ่มเติม';
+                const streak = `🔥 Streak: ${getCurrentDailyStreak()} วันต่อเนื่อง`;
                 [this.elements.dailyRunStatus, this.elements.dailyRunStatus2].forEach(status => {
-                    status.textContent = message;
-                    status.style.display = 'block';
+                    status.querySelector('.daily-summary-message').textContent = message;
+                    status.querySelector('.daily-summary-streak').textContent = streak;
+                    status.hidden = false;
                 });
+                if (this.dailyCountdownInterval !== null) clearInterval(this.dailyCountdownInterval);
+                const updateCountdown = () => {
+                    const now = new Date();
+                    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+                    const secondsRemaining = Math.max(0, Math.floor((midnight - now) / 1000));
+                    const hours = String(Math.floor(secondsRemaining / 3600)).padStart(2, '0');
+                    const minutes = String(Math.floor((secondsRemaining % 3600) / 60)).padStart(2, '0');
+                    const seconds = String(secondsRemaining % 60).padStart(2, '0');
+                    [this.elements.dailyRunStatus, this.elements.dailyRunStatus2].forEach(status => {
+                        status.querySelector('.daily-summary-countdown').textContent =
+                            `รีเซ็ตภารกิจใหม่ในอีก ${hours}:${minutes}:${seconds}`;
+                    });
+                };
+                updateCountdown();
+                this.dailyCountdownInterval = setInterval(updateCountdown, 1000);
             }
 
             showResultOverlay(overlay) {
@@ -2029,9 +2237,13 @@
                 });
             }
             
-            resetGame() {
+            resetGame(startNextRandomArtist = false) {
                 this.stopTimer();
                 this.stopCurrentSong();
+                if (this.dailyCountdownInterval !== null) {
+                    clearInterval(this.dailyCountdownInterval);
+                    this.dailyCountdownInterval = null;
+                }
                 if (this.lyricAdvanceTimeout) {
                     clearTimeout(this.lyricAdvanceTimeout);
                     this.lyricAdvanceTimeout = null;
@@ -2065,8 +2277,10 @@
                 
                 this.elements.gameOver.style.display = 'none';
                 this.elements.gameOver.classList.remove('is-opening');
+                this.elements.dailyRunStatus.hidden = true;
                 this.elements.allSongsPlayed.style.display = 'none';
                 this.elements.allSongsPlayed.classList.remove('is-opening');
+                this.elements.dailyRunStatus2.hidden = true;
                 this.elements.levelComplete.style.display = 'none';
                 this.elements.levelComplete.classList.remove('is-opening');
                 this.elements.feedback.style.display = 'none';
@@ -2077,10 +2291,23 @@
                 
                 this.currentChoices = [];
                 this.setChoicesDisabled(true);
-                
-                setTimeout(() => {
-                    this.startNewRound();
-                }, 500);
+
+                if (startNextRandomArtist && isRandomArtistMode) {
+                    this.allSongs = [];
+                    this.availableSongs = [];
+                    this.elements.gameArea.style.display = 'block';
+                    this.elements.timerContainer.style.display = 'none';
+                    this.elements.answerSection.style.display = 'none';
+                    this.elements.playbackError.style.display = 'none';
+                    this.elements.randomArtistPrompt.hidden = false;
+                    this.elements.randomArtistSpinBtn.disabled = true;
+                    this.elements.startPrompt.style.display = 'none';
+                    this.revealRandomArtist();
+                } else {
+                    setTimeout(() => {
+                        this.startNewRound();
+                    }, 500);
+                }
             }
         }
 

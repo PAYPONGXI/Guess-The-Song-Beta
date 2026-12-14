@@ -167,7 +167,7 @@ async function fetchArtistSongs(artistName, options = {}) {
         if (songs.length === 25) break;
     }
 
-    if (songs.length >= 4) {
+    if (songs.length >= 1) {
         return songs;
     }
 
