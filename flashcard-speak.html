@@ -759,8 +759,6 @@
                     englishAnswer.textContent = item.english;
                     englishAnswer.hidden = false;
                     retryActions.hidden = false;
-                    typeForm.hidden = true;
-                    typeToggle.setAttribute('aria-expanded', 'false');
                     answerInput.disabled = false;
                     setStatus('คำตอบที่ถูกคือ ' + item.english, 'error');
                     speakAnswer(item.english);
@@ -769,30 +767,54 @@
             }
 
             function updateAvailableVoices() {
-                if (!('speechSynthesis' in window)) return;
-                var voices = window.speechSynthesis.getVoices();
-                cachedEnglishVoice = voices.find(function (voice) {
-                    return /^en-US$/i.test(voice.lang) && voice.localService === true;
-                }) || voices.find(function (voice) {
-                    return /^en-/i.test(voice.lang) && voice.localService === true;
-                }) || voices.find(function (voice) {
-                    return /^Google (US|UK) English/i.test(voice.name);
-                }) || voices.find(function (voice) {
-                    return /^en-US$/i.test(voice.lang);
-                }) || voices.find(function (voice) {
-                    return /^en-/i.test(voice.lang);
-                }) || null;
+                var speech = window.speechSynthesis;
+                if (!speech || typeof speech.getVoices !== 'function') return;
+                try {
+                    var voices = speech.getVoices();
+                    if (!Array.isArray(voices)) return;
+                    cachedEnglishVoice = voices.find(function (voice) {
+                        return /^en-US$/i.test(voice.lang) && voice.localService === true;
+                    }) || voices.find(function (voice) {
+                        return /^en-/i.test(voice.lang) && voice.localService === true;
+                    }) || voices.find(function (voice) {
+                        return /^Google (US|UK) English/i.test(voice.name);
+                    }) || voices.find(function (voice) {
+                        return /^en-US$/i.test(voice.lang);
+                    }) || voices.find(function (voice) {
+                        return /^en-/i.test(voice.lang);
+                    }) || null;
+                } catch (error) {
+                    cachedEnglishVoice = null;
+                    console.warn('Unable to load speech synthesis voices.', error);
+                }
             }
 
             function speakAnswer(answer) {
-                if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
+                var speech = window.speechSynthesis;
+                if (!speech || typeof speech.cancel !== 'function' ||
+                    typeof speech.speak !== 'function' ||
+                    typeof window.SpeechSynthesisUtterance !== 'function') return;
                 updateAvailableVoices();
-                window.speechSynthesis.cancel();
-                var utterance = new SpeechSynthesisUtterance(answer);
-                utterance.lang = 'en-US';
-                utterance.rate = 1.08;
-                if (cachedEnglishVoice) utterance.voice = cachedEnglishVoice;
-                window.speechSynthesis.speak(utterance);
+                try {
+                    speech.cancel();
+                    var utterance = new window.SpeechSynthesisUtterance(answer);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 1.08;
+                    if (cachedEnglishVoice) utterance.voice = cachedEnglishVoice;
+                    speech.speak(utterance);
+                } catch (error) {
+                    console.warn('Unable to speak the flashcard answer.', error);
+                }
+            }
+
+            function cancelSpeech() {
+                var speech = window.speechSynthesis;
+                if (!speech || typeof speech.cancel !== 'function') return;
+                try {
+                    speech.cancel();
+                } catch (error) {
+                    console.warn('Unable to stop flashcard speech.', error);
+                }
             }
 
             function stopRecognition() {
@@ -866,7 +888,6 @@
                 if (!continueButton.hidden) return;
                 var item = roundQuestions[questionIndex];
                 stopRecognition();
-                playSoundEffect('flip');
                 flashcard.classList.remove('card-advance-in');
                 flashcard.classList.remove('is-correct', 'is-wrong');
                 flashcard.classList.add('is-flipped');
@@ -879,6 +900,7 @@
                 flipButton.disabled = true;
                 continueButton.hidden = false;
                 setStatus('คำตอบคือ ' + item.english, '');
+                playSoundEffect('flip');
                 speakAnswer(item.english);
             }
 
@@ -890,7 +912,7 @@
 
             function finishRound() {
                 stopRecognition();
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                cancelSpeech();
                 cancelResultsReveal();
                 var runId = revealRunId;
                 var accuracy = attempts ? Math.round((correctAttempts / attempts) * 100) : 0;
@@ -954,7 +976,7 @@
 
             function nextQuestion() {
                 stopRecognition();
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                cancelSpeech();
                 questionIndex += 1;
                 if (questionIndex >= QUESTION_COUNT) {
                     updateProgress();
@@ -965,7 +987,7 @@
             }
 
             function startRound() {
-                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                cancelSpeech();
                 cancelResultsReveal();
                 selectRoundQuestions();
                 questionIndex = 0;
@@ -1006,12 +1028,16 @@
                 }
             });
             document.getElementById('playAgainButton').addEventListener('click', startRound);
-            if ('speechSynthesis' in window) {
+            if (window.speechSynthesis && typeof window.speechSynthesis.getVoices === 'function') {
                 updateAvailableVoices();
-                if (typeof window.speechSynthesis.addEventListener === 'function') {
-                    window.speechSynthesis.addEventListener('voiceschanged', updateAvailableVoices);
-                } else {
-                    window.speechSynthesis.onvoiceschanged = updateAvailableVoices;
+                try {
+                    if (typeof window.speechSynthesis.addEventListener === 'function') {
+                        window.speechSynthesis.addEventListener('voiceschanged', updateAvailableVoices);
+                    } else {
+                        window.speechSynthesis.onvoiceschanged = updateAvailableVoices;
+                    }
+                } catch (error) {
+                    console.warn('Unable to listen for speech synthesis voices.', error);
                 }
             }
 
