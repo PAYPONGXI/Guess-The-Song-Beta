@@ -407,6 +407,7 @@
 
     <script src="js/listening-data.js"></script>
     <script src="js/theme.js"></script>
+    <script src="js/match-history.js"></script>
     <script>
         (function () {
             'use strict';
@@ -864,7 +865,13 @@
                 var endActions = document.querySelector('.end-actions');
                 var accuracy = Math.round(score / QUESTION_COUNT * 100);
                 var elapsedSeconds = Math.floor(Math.max(0, Date.now() - roundStartTime) / 1000);
-                var elapsedTime = Math.floor(elapsedSeconds / 60) + ':' + (elapsedSeconds % 60 < 10 ? '0' : '') + (elapsedSeconds % 60);
+                var timeText = Math.floor(elapsedSeconds / 60) + ':' + (elapsedSeconds % 60 < 10 ? '0' : '') + (elapsedSeconds % 60);
+                window.recordMatchHistory({
+                    modeTitle: 'คู่หูท่อนร้อง',
+                    score: score,
+                    xpEarned: score,
+                    detail: 'ความแม่นยำ ' + accuracy + '% • ' + timeText
+                });
                 questionScreen.hidden = true;
                 document.getElementById('endScreen').hidden = false;
                 document.getElementById('actionBar').hidden = true;
@@ -873,7 +880,7 @@
                 progressTrack.setAttribute('aria-valuenow', String(QUESTION_COUNT));
                 finalScore.textContent = '0 / ' + QUESTION_COUNT;
                 accuracyLabel.textContent = '0%';
-                timeLabel.textContent = elapsedTime;
+                timeLabel.textContent = timeText;
                 scheduleReveal(function () {
                     finalScore.classList.add('is-revealed');
                     animateFinalScore(finalScore, function () {

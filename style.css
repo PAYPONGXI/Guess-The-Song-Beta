@@ -667,6 +667,16 @@ nav,
     cursor: pointer;
 }
 
+.banner-item {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    min-height: 224px;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 18px 22px;
+}
+
 .banner-item:hover {
     transform: translateY(-10px);
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
@@ -679,19 +689,45 @@ nav,
 
 .banner-icon {
     font-size: 48px;
-    margin-bottom: 20px;
+    line-height: 1;
+    margin-bottom: 14px;
 }
 
 .banner-item h3 {
     font-size: 20px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin: 0 0 6px;
     color: #2c3e50;
 }
 
 .banner-item p {
     color: #7f8c8d;
     font-size: 14px;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.feature-status-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    margin-top: auto;
+    padding: 8px 10px;
+    border: 1px solid rgba(138, 90, 0, 0.16);
+    border-radius: 999px;
+    background: rgba(250, 204, 21, 0.14);
+    color: #8a5a00;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: center;
+}
+
+html[data-theme="dark"] .feature-status-pill {
+    border-color: rgba(250, 204, 21, 0.2);
+    background: rgba(250, 204, 21, 0.1);
+    color: #facc15;
 }
 
 .home-toast {

@@ -416,6 +416,7 @@
 
     <script src="js/flashcard-data.js"></script>
     <script src="js/theme.js"></script>
+    <script src="js/match-history.js"></script>
     <script>
         (function () {
             'use strict';
@@ -766,23 +767,35 @@
                 updateProgress();
             }
 
+            function getPreferredEnglishVoice(voices) {
+                var preferredNames = [
+                    'Google US English',
+                    'Google UK English Female',
+                    'Microsoft Zira',
+                    'Microsoft Jenny',
+                    'Microsoft Aria'
+                ];
+
+                for (var i = 0; i < preferredNames.length; i++) {
+                    var preferredVoice = voices.find(function (voice) {
+                        return voice.name.toLowerCase().indexOf(preferredNames[i].toLowerCase()) !== -1;
+                    });
+                    if (preferredVoice) return preferredVoice;
+                }
+
+                return voices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) &&
+                        !/(David|Mark|Guy|Male)/i.test(voice.name);
+                }) || null;
+            }
+
             function updateAvailableVoices() {
                 var speech = window.speechSynthesis;
                 if (!speech || typeof speech.getVoices !== 'function') return;
                 try {
                     var voices = speech.getVoices();
                     if (!Array.isArray(voices)) return;
-                    cachedEnglishVoice = voices.find(function (voice) {
-                        return /^en-US$/i.test(voice.lang) && voice.localService === true;
-                    }) || voices.find(function (voice) {
-                        return /^en-/i.test(voice.lang) && voice.localService === true;
-                    }) || voices.find(function (voice) {
-                        return /^Google (US|UK) English/i.test(voice.name);
-                    }) || voices.find(function (voice) {
-                        return /^en-US$/i.test(voice.lang);
-                    }) || voices.find(function (voice) {
-                        return /^en-/i.test(voice.lang);
-                    }) || null;
+                    cachedEnglishVoice = getPreferredEnglishVoice(voices);
                 } catch (error) {
                     cachedEnglishVoice = null;
                     console.warn('Unable to load speech synthesis voices.', error);
@@ -917,6 +930,13 @@
                 var runId = revealRunId;
                 var accuracy = attempts ? Math.round((correctAttempts / attempts) * 100) : 0;
                 var elapsedSeconds = Math.floor(Math.max(0, Date.now() - startTime) / 1000);
+                var timeText = formatTime(elapsedSeconds);
+                window.recordMatchHistory({
+                    modeTitle: 'ไพ่ทายคำจากเพลง',
+                    score: score,
+                    xpEarned: score,
+                    detail: 'ความแม่นยำ ' + accuracy + '% • ' + timeText
+                });
                 var scoreCard = document.querySelector('.stat-card-score');
                 var accuracyCard = document.querySelector('.stat-card-accuracy');
                 var timeCard = document.querySelector('.stat-card-time');

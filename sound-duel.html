@@ -82,6 +82,7 @@
             color: var(--text);
             cursor: pointer;
             font-size: 20px;
+            text-decoration: none;
             transition: background-color .2s ease, transform .2s ease;
         }
         .back-button:hover, .theme-toggle:hover { background: var(--surface-hover); transform: translateY(-1px); }
@@ -306,6 +307,7 @@
     </main>
 
     <script src="js/theme.js"></script>
+    <script src="js/match-history.js"></script>
     <script>
         (function () {
             'use strict';
@@ -624,6 +626,13 @@
                 if ('speechSynthesis' in window) window.speechSynthesis.cancel();
                 updateHud();
                 var accuracy = answeredQuestions ? Math.round((correctAnswers / answeredQuestions) * 100) : 0;
+                var bestCombo = highestCombo;
+                window.recordMatchHistory({
+                    modeTitle: 'หูทองคำสปีดรัน',
+                    score: score,
+                    xpEarned: Math.min(score, 60),
+                    detail: 'คอมโบสูงสุด x' + bestCombo + ' • แม่นยำ ' + accuracy + '%'
+                });
                 var finalScore = document.getElementById('finalScore');
                 var finalCombo = document.getElementById('finalCombo');
                 var finalCorrect = document.getElementById('finalCorrect');

@@ -176,10 +176,153 @@
             font-size: 42px;
             font-weight: 800;
         }
+        .guest-avatar-default {
+            background: var(--surface-raised);
+            color: var(--muted);
+            font-size: 42px;
+        }
 
         .profile-name { margin-bottom: 5px; font-size: 23px; letter-spacing: -0.04em; }
-        .profile-email { margin-bottom: 22px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-        .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+        input.profile-name {
+            display: block;
+            width: 100%;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            font: inherit;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            text-align: center;
+        }
+
+        input.profile-name:focus-visible {
+            outline: 1px solid var(--green);
+            outline-offset: 4px;
+        }
+        .profile-email { margin-bottom: 10px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+        .rank-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 20px;
+            padding: 5px 12px 5px 7px;
+            border: 1px solid rgba(29, 185, 84, 0.32);
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--surface-raised), rgba(29, 185, 84, 0.1));
+            color: var(--text);
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+        }
+        .rank-pill:hover, .rank-pill:focus-visible {
+            border-color: var(--green);
+            transform: translateY(-1px);
+        }
+        .rank-pill:focus-visible, .rank-roadmap-close:focus-visible {
+            outline: 2px solid var(--green);
+            outline-offset: 3px;
+        }
+        .rank-pill svg { display: block; flex: 0 0 auto; }
+        .rank-badge-shimmer { animation: rank-badge-shimmer 3s ease-in-out infinite; }
+        @keyframes rank-badge-shimmer {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .rank-badge-shimmer { animation: none; }
+        }
+        .xp-progress { margin: -5px 0 18px; text-align: left; }
+        .xp-progress-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 9px;
+        }
+        .xp-level-badge {
+            padding: 6px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: var(--surface-raised);
+            color: var(--green);
+            font-size: 11px;
+            font-weight: 800;
+        }
+        .rank-roadmap-backdrop {
+            position: fixed;
+            z-index: 20;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(8px);
+        }
+        .rank-roadmap {
+            width: min(520px, 100%);
+            max-height: min(780px, 90vh);
+            overflow: auto;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+        }
+        .rank-roadmap-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .rank-roadmap-header h2 { margin: 0 0 5px; font-size: 20px; }
+        .rank-roadmap-header p { margin: 0; color: var(--muted); font-size: 12px; }
+        .rank-roadmap-close {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 auto;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface-raised);
+            color: var(--text);
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .rank-roadmap-list { display: grid; gap: 8px; }
+        .rank-roadmap-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-height: 66px;
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: var(--surface-raised);
+        }
+        .rank-roadmap-row.is-current {
+            border-color: rgba(29, 185, 84, 0.7);
+            background: linear-gradient(100deg, rgba(29, 185, 84, 0.16), var(--surface-raised));
+            box-shadow: inset 3px 0 var(--green);
+        }
+        .rank-roadmap-row.is-locked { opacity: 0.58; }
+        .rank-roadmap-row svg { display: block; flex: 0 0 auto; }
+        .rank-roadmap-name { min-width: 0; flex: 1; font-size: 13px; font-weight: 800; }
+        .rank-roadmap-requirement { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; font-weight: 500; }
+        .rank-roadmap-state { color: var(--green-bright); font-size: 10px; font-weight: 800; text-align: right; }
+        .xp-progress-text { color: var(--muted); font-size: 11px; white-space: nowrap; }
+        .xp-track { height: 8px; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
+        .xp-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--green), var(--green-bright));
+            transition: width 0.35s ease;
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
         .stat-box {
             min-width: 0;
             padding: 13px 8px;
@@ -250,6 +393,18 @@
 
         .action-link:hover { color: var(--green); }
         .action-link span:last-child { color: var(--muted); font-size: 18px; }
+        .action-button {
+            width: 100%;
+            border-right: 0;
+            border-bottom: 0;
+            border-left: 0;
+            background: transparent;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+        }
         .action-spacer { height: 22px; }
         .logout-button {
             width: 100%;
@@ -382,6 +537,7 @@
             .topnav a { padding: 9px 10px; font-size: 12px; }
             main { width: min(100% - 32px, 560px); margin-top: 32px; }
             .profile-layout { grid-template-columns: 1fr; }
+            .rank-roadmap { padding: 18px; }
         }
 
         @media (max-width: 420px) {
@@ -431,9 +587,26 @@
                 <div class="profile-column">
                     <section class="card profile-summary" aria-labelledby="profileName">
                         <div class="avatar-wrap" id="avatarWrap"></div>
-                        <h2 class="profile-name" id="profileName">Listener</h2>
+                        <input class="profile-name" id="profileName" type="text" value="Listener" maxlength="40" aria-label="Player name">
                         <p class="profile-email" id="profileEmail"></p>
+                        <button class="rank-pill" id="rankPill" type="button" aria-haspopup="dialog" aria-controls="rankRoadmap">
+                            <span id="rankPillEmblem" aria-hidden="true"></span>
+                            <span id="rankPillTitle"></span>
+                        </button>
+                        <div class="xp-progress">
+                            <div class="xp-progress-header">
+                                <span class="xp-level-badge" id="playerLevelBadge"></span>
+                                <span class="xp-progress-text" id="xpProgressText"></span>
+                            </div>
+                            <div class="xp-track" id="xpProgressBar" role="progressbar" aria-label="XP progress toward next level" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0">
+                                <div class="xp-fill" id="xpProgressFill"></div>
+                            </div>
+                        </div>
                         <div class="stats-grid" aria-label="Player statistics">
+                            <div class="stat-box">
+                                <span class="stat-value" id="totalXP">0</span>
+                                <span class="stat-label">Total XP</span>
+                            </div>
                             <div class="stat-box">
                                 <span class="stat-value" id="highestScore">0</span>
                                 <span class="stat-label">Highest Score</span>
@@ -456,6 +629,9 @@
                         <a class="action-link" href="leaderboard.html">
                             <span>View global leaderboard</span><span aria-hidden="true">›</span>
                         </a>
+                        <button class="action-link action-button" id="profileGoogleSignInBtn" type="button" hidden>
+                            <span>Sign in with Google</span><span aria-hidden="true">›</span>
+                        </button>
                         <div class="action-spacer"></div>
                         <button class="logout-button" id="logoutBtn" type="button">Logout</button>
                         <p class="status-message" id="logoutStatus" role="status" aria-live="polite"></p>
@@ -466,7 +642,7 @@
                     <div class="section-heading">
                         <div>
                             <h2 id="historyTitle">Match History</h2>
-                            <p>Your latest scores across artists</p>
+                            <p>Your latest scores across game modes</p>
                         </div>
                     </div>
                     <div class="history-list" id="historyList" aria-live="polite">
@@ -476,6 +652,19 @@
             </div>
         </div>
     </main>
+
+    <div class="rank-roadmap-backdrop" id="rankRoadmapBackdrop" hidden>
+        <section class="rank-roadmap" id="rankRoadmap" role="dialog" aria-modal="true" aria-labelledby="rankRoadmapTitle">
+            <div class="rank-roadmap-header">
+                <div>
+                    <h2 id="rankRoadmapTitle">8-Rank Roadmap</h2>
+                    <p>Keep earning XP to climb the music ranks.</p>
+                </div>
+                <button class="rank-roadmap-close" id="rankRoadmapClose" type="button" aria-label="Close rank roadmap">×</button>
+            </div>
+            <div class="rank-roadmap-list" id="rankRoadmapList"></div>
+        </section>
+    </div>
 
     <script src="js/artists-data.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -488,10 +677,124 @@
 
             var profileStorageKey = 'gts_user_profile';
             var authModeStorageKey = 'gts_auth_mode';
+            var playerNameStorageKey = 'gts_player_name';
+            var matchHistoryStorageKey = 'gts_match_history';
             var historyList = document.getElementById('historyList');
             var profileContent = document.getElementById('profileContent');
             var guestCard = document.getElementById('guestCard');
             var artists = typeof mockArtists !== 'undefined' && Array.isArray(mockArtists) ? mockArtists : [];
+            var currentUser = null;
+            var profileLoadId = 0;
+            var rankTiers = [
+                { title: 'Rookie Listener', level: 1, requiredXP: 0 },
+                { title: 'Beat Explorer', level: 2, requiredXP: 50 },
+                { title: 'Chorus Hunter', level: 3, requiredXP: 200 },
+                { title: 'Lyric Virtuoso', level: 4, requiredXP: 500 },
+                { title: 'Sound Master', level: 5, requiredXP: 1000 },
+                { title: 'Golden Ear Ace', level: 6, requiredXP: 2000 },
+                { title: 'Music Grandmaster', level: 7, requiredXP: 3500 },
+                { title: 'Supreme Music Deity', level: 8, requiredXP: 6000 }
+            ];
+            var rankSvgId = 0;
+
+            function getRankBadgeSvg(tier, size) {
+                var safeTier = Math.max(1, Math.min(8, Math.floor(Number(tier) || 1)));
+                var safeSize = Math.max(16, Math.min(128, Math.floor(Number(size) || 40)));
+                var art;
+                switch (safeTier) {
+                    case 1:
+                        art = '<circle cx="32" cy="31" r="20" fill="#35414b" stroke="#b9824b" stroke-width="2.5"/><circle cx="32" cy="31" r="15.5" fill="#253039" stroke="#d09a61" stroke-width="1"/><path d="M22 33v-5a10 10 0 0 1 20 0v5M22 29h-3v9h5v-9h-2zm20 0h3v9h-5v-9h2z" fill="none" stroke="#d6b185" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 42h8M32 40v3" stroke="#c6d0d5" stroke-width="2" stroke-linecap="round"/><path d="M13 25c-2 2-2 5 0 7m38-7c2 2 2 5 0 7" fill="none" stroke="#82939e" stroke-width="1.8" stroke-linecap="round"/>';
+                        break;
+                    case 2:
+                        art = '<path d="M32 9 50 17v13c0 12-7 20-18 26-11-6-18-14-18-26V17L32 9z" fill="#52616d" stroke="#dce4e8" stroke-width="2.5" stroke-linejoin="round"/><path d="m32 14 13 6v10c0 8-4 14-13 20-9-6-13-12-13-20V20l13-6z" fill="#283540" stroke="#aab8c2" stroke-width="1.2"/><path d="M36 21v16.5a4 4 0 1 1-3-3.9V24l10-2v12a4 4 0 1 1-3-3.9V20l-4 1z" fill="#edf3f5"/><path d="m22 27 3-3m14 19 3-3" stroke="#aab8c2" stroke-width="1.5" stroke-linecap="round"/>';
+                        break;
+                    case 3:
+                        art = '<path d="M29 24C20 16 15 15 9 17c5 3 8 7 9 12-4-3-8-4-12-3 6 3 9 7 11 12l12-5m6-9c9-8 14-9 20-7-5 3-8 7-9 12 4-3 8-4 12-3-6 3-9 7-11 12L35 33" fill="#126c45" stroke="#61e39a" stroke-width="1.8" stroke-linejoin="round"/><path d="m32 14 15 8v12c0 9-6 15-15 20-9-5-15-11-15-20V22l15-8z" fill="#174c3a" stroke="#1db954" stroke-width="2.5"/><path d="M32 22v18m-4-14a4 4 0 1 1 8 0v8a4 4 0 1 1-8 0v-8zm-3 9h14m-7 6v4" fill="none" stroke="#d9ffe8" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="19" r="2" fill="#9effbd"/>';
+                        break;
+                    case 4:
+                        art = '<path d="M32 7c2 8 10 10 9 18 5-4 7-9 6-13 8 8 10 17 6 26-4 9-12 14-21 14S15 47 11 38c-4-9 0-19 8-27-1 7 1 11 4 14 0-8 5-12 9-18z" fill="#087d68" stroke="#69f0c1" stroke-width="2"/><path d="M32 17c2 5 6 7 6 12 0 4-3 7-6 7s-6-3-6-7c0-4 3-8 6-12z" fill="#b9ffe1"/><circle cx="32" cy="39" r="9" fill="#172f37" stroke="#35d8b0" stroke-width="2"/><circle cx="32" cy="39" r="5.5" fill="none" stroke="#80ffe0" stroke-width="1"/><circle cx="32" cy="39" r="1.7" fill="#d7fff1"/><path d="M39 34l7-5 1.5 2-6 6" fill="none" stroke="#d5fff1" stroke-width="1.8" stroke-linecap="round"/>';
+                        break;
+                    case 5:
+                        art = '<path d="M32 7 52 17v17c0 11-8 18-20 24-12-6-20-13-20-24V17L32 7z" fill="#6d5215" stroke="#f7c84b" stroke-width="2.7"/><path d="m32 13 14 7v13c0 8-5 13-14 18-9-5-14-10-14-18V20l14-7z" fill="#342b17" stroke="#ffe28a" stroke-width="1.2"/><circle cx="30" cy="33" r="10" fill="#d49b24" stroke="#ffedaa" stroke-width="1.8"/><circle cx="30" cy="33" r="6.8" fill="#65501c" stroke="#ffe28a" stroke-width="1"/><circle cx="30" cy="33" r="2" fill="#fff0b0"/><path d="m42 21 1.7 4.3 4.6.3-3.5 2.9 1.2 4.4-4-2.4-4 2.4 1.2-4.4-3.5-2.9 4.6-.3L42 21z" fill="#fff0b0" stroke="#f7c84b" stroke-width="1"/><path d="m37 42 9-9" stroke="#ffe28a" stroke-width="2" stroke-linecap="round"/>';
+                        break;
+                    case 6:
+                        art = '<path d="M27 27C19 18 14 17 8 19c5 3 7 7 8 12-4-3-8-3-12-2 6 3 9 7 11 12l14-5m8-9c8-9 13-10 19-8-5 3-7 7-8 12 4-3 8-3 12-2-6 3-9 7-11 12l-14-5" fill="#176b70" stroke="#4fe7f3" stroke-width="1.8" stroke-linejoin="round"/><path d="M22 18c0-6 5-10 11-9 6 1 10 6 9 12-1 4-4 6-7 9-2 2-3 4-3 7" fill="none" stroke="#f8d66b" stroke-width="4" stroke-linecap="round"/><path d="M32 41c-4 0-7 2-8 5m8-5c4 0 7 2 8 5" fill="none" stroke="#ffeaa3" stroke-width="2" stroke-linecap="round"/><path d="m36 17-6 10h5l-3 9 9-13h-5l3-6z" fill="#53efff" stroke="#d5ffff" stroke-width="1" stroke-linejoin="round"/><circle cx="21" cy="19" r="2" fill="#f7c84b"/><circle cx="44" cy="20" r="1.7" fill="#53efff"/>';
+                        break;
+                    case 7:
+                        art = '<path d="M13 31 10 17l11 8 11-15 11 15 11-8-3 14-4 17H17l-4-17z" fill="#9c2835" stroke="#ffd76a" stroke-width="2.7" stroke-linejoin="round"/><path d="m16 33 32 0-2 10H18l-2-10z" fill="#671d2b" stroke="#f7c84b" stroke-width="1.5"/><path d="m21 25 3 7m8-18v18m8-7-3 7" stroke="#ffe9a1" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="16" r="3" fill="#ffe38b" stroke="#fff4c4"/><circle cx="32" cy="9" r="3" fill="#ffe38b" stroke="#fff4c4"/><circle cx="53" cy="16" r="3" fill="#ffe38b" stroke="#fff4c4"/><path d="M22 37h20" stroke="#ffb5a7" stroke-width="1.4" stroke-linecap="round"/>';
+                        break;
+                    default:
+                        art = '<path d="m32 5 17 10 7 17-7 17-17 8-17-8-7-17 7-17L32 5z" fill="#182e56" stroke="#ffe18a" stroke-width="2.5"/><path d="m32 11 12 8 5 13-5 13-12 6-12-6-5-13 5-13 12-8z" fill="#253d70" stroke="#80eaff" stroke-width="1.4"/><path d="m32 16 11 17-11 12-11-12 11-17z" fill="#55c8e8" stroke="#f7c84b" stroke-width="2" stroke-linejoin="round"/><path d="m23 19 4 2 2-4m12 2-4 2-2-4M19 38l4-1 1 4m21-3-4-1-1 4" fill="none" stroke="#effdff" stroke-width="1.4" stroke-linecap="round"/><path d="m22 18 2-8 7 6 5-6 7 8-2 5H24l-2-5z" fill="#8f3442" stroke="#ffe28a" stroke-width="2" stroke-linejoin="round"/><path d="M24 21h16" stroke="#fff0b3" stroke-width="1.5" stroke-linecap="round"/><circle cx="24" cy="9" r="1.8" fill="#fff1b7"/><circle cx="31" cy="15" r="1.8" fill="#fff1b7"/><circle cx="36" cy="9" r="1.8" fill="#fff1b7"/><circle cx="43" cy="17" r="1.8" fill="#fff1b7"/><path d="m32 28 2 5 5 .4-3.8 3.2 1.3 4.8-4.5-2.6-4.5 2.6 1.3-4.8-3.8-3.2 5-.4 2-5z" fill="#fff0b3" stroke="#f7c84b" stroke-width="1"/><circle cx="12" cy="13" r="1.5" fill="#fff"/><circle cx="51" cy="11" r="1.3" fill="#9df5ff"/><circle cx="54" cy="46" r="1.5" fill="#fff"/><circle cx="10" cy="47" r="1.2" fill="#9df5ff"/>';
+                }
+                var filterId = 'rank-glow-' + (++rankSvgId);
+                var glow = safeTier >= 4 ? ' filter="url(#' + filterId + ')"' : '';
+                var glowDefinition = safeTier >= 4
+                    ? '<defs><filter id="' + filterId + '" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.4" result="blur"/><feComposite in="SourceGraphic" in2="blur" operator="over"/></filter></defs>'
+                    : '';
+                var shimmer = safeTier === 8
+                    ? '<g class="rank-badge-shimmer"><path d="m15 17 2-4 2 4 4 2-4 2-2 4-2-4-4-2 4-2zm33 21 1.4-3 1.6 3 3 1.5-3 1.5-1.6 3-1.4-3-3-1.5 3-1.5z" fill="#fff6c8" opacity=".9"/></g>'
+                    : '';
+                return '<svg xmlns="http://www.w3.org/2000/svg" width="' + safeSize + '" height="' + safeSize + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+                    glowDefinition + '<circle cx="32" cy="32" r="29" fill="#111820" stroke="#ffffff" stroke-opacity=".16" stroke-width="1.5"/><g' + glow + '>' + art + shimmer + '</g></svg>';
+            }
+
+            function getRankForXP(totalXP) {
+                var xp = Math.max(0, Number(totalXP) || 0);
+                var rankIndex = rankTiers.reduce(function (currentIndex, rank, index) {
+                    return xp >= rank.requiredXP ? index : currentIndex;
+                }, 0);
+                return { tier: rankIndex + 1, rank: rankTiers[rankIndex] };
+            }
+
+            function renderRankRoadmap(totalXP) {
+                var list = document.getElementById('rankRoadmapList');
+                var currentTier = getRankForXP(totalXP).tier;
+                list.replaceChildren();
+                rankTiers.forEach(function (rank, index) {
+                    var tier = index + 1;
+                    var row = document.createElement('div');
+                    var isCurrent = tier === currentTier;
+                    var isUnlocked = totalXP >= rank.requiredXP;
+                    row.className = 'rank-roadmap-row' + (isCurrent ? ' is-current' : '') + (!isUnlocked ? ' is-locked' : '');
+                    row.insertAdjacentHTML('afterbegin', getRankBadgeSvg(tier, 46));
+
+                    var name = document.createElement('div');
+                    name.className = 'rank-roadmap-name';
+                    name.textContent = rank.title;
+                    var requirement = document.createElement('span');
+                    requirement.className = 'rank-roadmap-requirement';
+                    requirement.textContent = 'Level ' + rank.level + ' • ' + rank.requiredXP.toLocaleString() + ' XP';
+                    name.appendChild(requirement);
+
+                    var state = document.createElement('span');
+                    state.className = 'rank-roadmap-state';
+                    state.textContent = isCurrent ? 'CURRENT' : isUnlocked ? 'UNLOCKED' : '🔒 ' + rank.requiredXP.toLocaleString() + ' XP';
+                    row.appendChild(name);
+                    row.appendChild(state);
+                    list.appendChild(row);
+                });
+            }
+
+            function setupRankRoadmap() {
+                var pill = document.getElementById('rankPill');
+                var backdrop = document.getElementById('rankRoadmapBackdrop');
+                var closeButton = document.getElementById('rankRoadmapClose');
+                function closeRoadmap() {
+                    backdrop.hidden = true;
+                    pill.focus();
+                }
+                pill.addEventListener('click', function () {
+                    backdrop.hidden = false;
+                    closeButton.focus();
+                });
+                closeButton.addEventListener('click', closeRoadmap);
+                backdrop.addEventListener('click', function (event) {
+                    if (event.target === backdrop) closeRoadmap();
+                });
+                document.addEventListener('keydown', function (event) {
+                    if (event.key === 'Escape' && !backdrop.hidden) closeRoadmap();
+                });
+            }
 
             function getThemeToggle() {
                 var button = document.getElementById('themeToggleBtn');
@@ -550,6 +853,14 @@
             function createAvatar(user) {
                 var wrap = document.getElementById('avatarWrap');
                 wrap.replaceChildren();
+                if (user.isGuest) {
+                    var guestAvatar = document.createElement('span');
+                    guestAvatar.className = 'avatar-fallback guest-avatar-default';
+                    guestAvatar.setAttribute('aria-hidden', 'true');
+                    guestAvatar.textContent = '👤';
+                    wrap.appendChild(guestAvatar);
+                    return;
+                }
                 if (user.photoURL) {
                     var image = document.createElement('img');
                     image.src = user.photoURL;
@@ -573,21 +884,33 @@
                 return initial;
             }
 
-            function readLocalScores(user) {
+            function readStoredArray(key) {
                 try {
-                    var saved = localStorage.getItem('gts_highscores_all');
-                    var scores = saved ? JSON.parse(saved) : [];
-                    if (!Array.isArray(scores)) throw new Error('Saved scores must be an array');
+                    var saved = localStorage.getItem(key);
+                    var values = saved ? JSON.parse(saved) : [];
+                    if (!Array.isArray(values)) throw new Error(key + ' must contain an array');
+                    return values;
+                } catch (error) {
+                    console.error('Unable to read ' + key + ':', error);
+                    return null;
+                }
+            }
+
+            function readLocalScores(user) {
+                function matchesUser(scores) {
                     return scores.filter(function (entry) {
                         if (!entry || !Number.isFinite(Number(entry.score))) return false;
+                        if (user.isGuest) return !entry.authMode || entry.authMode === 'guest';
                         if (entry.uid) return entry.uid === user.uid;
                         if (entry.playerName) return entry.playerName === user.displayName;
                         return true;
                     });
-                } catch (error) {
-                    console.error('Unable to read saved match history:', error);
-                    return [];
                 }
+                var history = readStoredArray(matchHistoryStorageKey);
+                var matchingHistory = history ? matchesUser(history) : [];
+                if (matchingHistory.length) return matchingHistory;
+                var highScores = readStoredArray('gts_highscores_all');
+                return highScores ? matchesUser(highScores) : [];
             }
 
             function toDate(entry) {
@@ -605,6 +928,30 @@
                     if (dateA && dateB && dateA.getTime() !== dateB.getTime()) return dateB - dateA;
                     return Number(b.score) - Number(a.score);
                 });
+            }
+
+            function isSameMatch(localEntry, onlineEntry) {
+                if (!localEntry.artistId || localEntry.artistId !== onlineEntry.artistId ||
+                    Number(localEntry.score) !== Number(onlineEntry.score) ||
+                    Number(localEntry.level) !== Number(onlineEntry.level)) {
+                    return false;
+                }
+                var localDate = toDate(localEntry);
+                var onlineDate = toDate(onlineEntry);
+                return !!localDate && !!onlineDate &&
+                    Math.abs(localDate.getTime() - onlineDate.getTime()) < 120000;
+            }
+
+            function mergeMatches(localEntries, onlineEntries) {
+                var matches = localEntries.slice();
+                onlineEntries.forEach(function (onlineEntry) {
+                    if (!matches.some(function (localEntry) {
+                        return isSameMatch(localEntry, onlineEntry);
+                    })) {
+                        matches.push(onlineEntry);
+                    }
+                });
+                return sortMatches(matches);
             }
 
             function queryScores(field, value) {
@@ -668,25 +1015,33 @@
                     var artist = getArtist(entry.artistId);
                     var row = document.createElement('a');
                     row.className = 'match-row';
-                    row.href = 'game.html?artist=' + encodeURIComponent(entry.artistId || '');
-                    row.setAttribute('aria-label', 'Play ' + (entry.artistName || (artist && artist.name) || 'artist'));
+                    row.href = entry.artistId
+                        ? 'game.html?artist=' + encodeURIComponent(entry.artistId)
+                        : 'modes.html';
+                    var matchTitle = entry.modeTitle
+                        ? (entry.artistId
+                            ? entry.modeTitle + ' · ' + (entry.artistName || (artist && artist.name) || 'Unknown Artist')
+                            : entry.modeTitle)
+                        : (entry.artistName || (artist && artist.name) || 'Unknown Artist');
+                    row.setAttribute('aria-label', 'View ' + matchTitle + ' match');
                     row.appendChild(makeArtistImage(artist, 'match-cover'));
 
                     var info = document.createElement('span');
                     info.className = 'match-info';
                     var name = document.createElement('span');
                     name.className = 'match-artist';
-                    name.textContent = entry.artistName || (artist && artist.name) || 'Unknown Artist';
+                    name.textContent = matchTitle;
                     var date = document.createElement('span');
                     date.className = 'match-date';
                     var playedAt = toDate(entry);
                     date.textContent = playedAt ? playedAt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Recent match';
+                    if (entry.detail) date.textContent += ' · ' + entry.detail;
                     info.appendChild(name);
                     info.appendChild(date);
 
                     var level = document.createElement('span');
                     level.className = 'level-badge';
-                    level.textContent = 'Level ' + Math.max(1, Number(entry.level) || 1);
+                    level.textContent = entry.level ? 'Level ' + Math.max(1, Number(entry.level)) : 'Mini-game';
                     var score = document.createElement('span');
                     score.className = 'match-score';
                     score.textContent = Number(entry.score).toLocaleString() + ' pts';
@@ -711,10 +1066,58 @@
                 return best;
             }
 
+            function getTotalXP(entries) {
+                var total = entries.reduce(function (sum, entry) {
+                    var xpEarned = Number(entry.xpEarned);
+                    if (Number.isFinite(xpEarned)) return sum + xpEarned;
+                    var score = Number(entry.score || 0);
+                    return sum + (Number.isFinite(score) ? Math.round(score * 0.2) : 0);
+                }, 0);
+                artists.forEach(function (artist) {
+                    try {
+                        var score = Number(localStorage.getItem('gts_highscore_' + artist.id));
+                        var isInHistory = entries.some(function (entry) {
+                            return entry.artistId === artist.id && Number(entry.score) === score;
+                        });
+                        if (Number.isFinite(score) && score > 0 && !isInHistory) {
+                            total += Math.round(score * 0.2);
+                        }
+                    } catch (error) {
+                        console.error('Unable to read a saved artist high score:', error);
+                    }
+                });
+                return total;
+            }
+
             function renderProfile(user, entries) {
                 createAvatar(user);
-                document.getElementById('profileName').textContent = user.displayName || 'Google user';
+                var nameInput = document.getElementById('profileName');
+                nameInput.value = user.displayName || 'Google user';
+                nameInput.readOnly = !user.isGuest;
                 document.getElementById('profileEmail').textContent = user.email || '';
+                document.getElementById('profileGoogleSignInBtn').hidden = !user.isGuest;
+                var totalXP = getTotalXP(entries);
+                var currentRank = getRankForXP(totalXP);
+                var nextRank = rankTiers[currentRank.tier];
+                document.getElementById('totalXP').textContent = totalXP.toLocaleString();
+                document.getElementById('rankPillTitle').textContent = currentRank.rank.title;
+                document.getElementById('rankPillEmblem').innerHTML = getRankBadgeSvg(currentRank.tier, 34);
+                document.getElementById('rankPill').setAttribute('aria-label', currentRank.rank.title + ', rank ' + currentRank.tier + ' of 8. Open rank roadmap.');
+                document.getElementById('playerLevelBadge').textContent = 'Level ' + currentRank.rank.level;
+                renderRankRoadmap(totalXP);
+                var progressBar = document.getElementById('xpProgressBar');
+                var progressPercent;
+                if (nextRank) {
+                    progressPercent = Math.max(0, Math.min(100, ((totalXP - currentRank.rank.requiredXP) / (nextRank.requiredXP - currentRank.rank.requiredXP)) * 100));
+                    document.getElementById('xpProgressText').textContent = totalXP.toLocaleString() + ' / ' + nextRank.requiredXP.toLocaleString() + ' XP';
+                } else {
+                    progressPercent = 100;
+                    document.getElementById('xpProgressText').textContent = 'MAX RANK • ' + totalXP.toLocaleString() + ' XP';
+                }
+                document.getElementById('xpProgressFill').style.width = progressPercent + '%';
+                progressBar.setAttribute('aria-valuemin', '0');
+                progressBar.setAttribute('aria-valuemax', '100');
+                progressBar.setAttribute('aria-valuenow', String(Math.round(progressPercent)));
                 document.getElementById('highestScore').textContent = getBestScore(entries).toLocaleString();
                 document.getElementById('gamesPlayed').textContent = entries.length.toLocaleString();
 
@@ -757,15 +1160,39 @@
             }
 
             async function loadProfile(user) {
-                guestCard.hidden = Boolean(user);
-                profileContent.hidden = !user;
-                if (!user) return;
-
-                var entries = await fetchOnlineScores(user);
-                if (!entries.length) entries = readLocalScores(user);
+                currentUser = user;
+                var requestId = ++profileLoadId;
+                guestCard.hidden = true;
+                profileContent.hidden = false;
+                var localEntries = readLocalScores(user) || [];
+                if (localEntries.length || user.isGuest) {
+                    renderProfile(user, localEntries);
+                    renderHistory(localEntries);
+                }
+                var onlineEntries = user.isGuest ? [] : await fetchOnlineScores(user);
+                if (requestId !== profileLoadId) return;
+                var entries = mergeMatches(localEntries, onlineEntries);
                 renderProfile(user, entries);
                 renderHistory(entries);
             }
+
+            function refreshProfile() {
+                if (!currentUser) return;
+                loadProfile(currentUser).catch(function (error) {
+                    console.error('Unable to refresh the profile:', error);
+                });
+            }
+
+            document.getElementById('profileName').addEventListener('change', function () {
+                if (localStorage.getItem(authModeStorageKey) !== 'guest') return;
+                var name = this.value.trim() || 'Guest Player';
+                localStorage.setItem(playerNameStorageKey, name);
+                this.value = name;
+            });
+
+            document.getElementById('profileGoogleSignInBtn').addEventListener('click', function () {
+                window.dispatchEvent(new Event('gts:google-signin-request'));
+            });
 
             document.getElementById('logoutBtn').addEventListener('click', async function () {
                 var button = this;
@@ -773,7 +1200,9 @@
                 button.disabled = true;
                 status.textContent = '';
                 try {
-                    await firebase.auth().signOut();
+                    if (localStorage.getItem(authModeStorageKey) !== 'guest') {
+                        await firebase.auth().signOut();
+                    }
                     localStorage.removeItem(profileStorageKey);
                     localStorage.removeItem(authModeStorageKey);
                     window.location.href = 'index.html';
@@ -784,11 +1213,32 @@
                 }
             });
 
+            window.addEventListener('storage', function (event) {
+                var key = event.key || '';
+                if (key === 'gts_match_history' || key === 'gts_highscores_all' ||
+                    key === profileStorageKey || key === authModeStorageKey ||
+                    key === playerNameStorageKey || key.indexOf('gts_highscore_') === 0) {
+                    refreshProfile();
+                }
+            });
+            window.addEventListener('focus', refreshProfile);
+
             getThemeToggle();
+            setupRankRoadmap();
             if (!window.firebase) {
-                console.error('Firebase compat SDK could not be initialized.');
-                guestCard.hidden = false;
-                profileContent.hidden = true;
+                if (localStorage.getItem(authModeStorageKey) === 'guest') {
+                    loadProfile({
+                        displayName: localStorage.getItem(playerNameStorageKey) || 'Guest Player',
+                        email: 'Guest Account',
+                        isGuest: true
+                    }).catch(function (error) {
+                        console.error('Unable to load the guest profile:', error);
+                    });
+                } else {
+                    console.error('Firebase compat SDK could not be initialized.');
+                    guestCard.hidden = false;
+                    profileContent.hidden = true;
+                }
             } else {
                 var firebaseApp = firebase.apps.length ? firebase.app() : firebase.initializeApp({
                     apiKey: 'AIzaSyDm0y4OW4k5qEW0SqPeDyVVmCasPFPGPcc',
@@ -800,8 +1250,20 @@
                 });
                 firebase.auth(firebaseApp).onAuthStateChanged(function (user) {
                     if (!user) {
-                        guestCard.hidden = false;
-                        profileContent.hidden = true;
+                        currentUser = null;
+                        profileLoadId += 1;
+                        if (localStorage.getItem(authModeStorageKey) === 'guest') {
+                            loadProfile({
+                                displayName: localStorage.getItem(playerNameStorageKey) || 'Guest Player',
+                                email: 'Guest Account',
+                                isGuest: true
+                            }).catch(function (error) {
+                                console.error('Unable to load the guest profile:', error);
+                            });
+                        } else {
+                            guestCard.hidden = false;
+                            profileContent.hidden = true;
+                        }
                         return;
                     }
                     loadProfile(user).catch(function (error) {

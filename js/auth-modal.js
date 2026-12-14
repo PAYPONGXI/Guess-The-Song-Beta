@@ -9,6 +9,7 @@
     var googleSignInButton = document.getElementById('googleSignInBtn');
     var profileStorageKey = 'gts_user_profile';
     var authModeStorageKey = 'gts_auth_mode';
+    var playerNameStorageKey = 'gts_player_name';
     var userActions = openButton.parentElement;
     var profileContainer = document.createElement('div');
     profileContainer.className = 'auth-profile-wrap';
@@ -36,6 +37,18 @@
             console.warn('Unable to read the saved user profile.', error);
             return null;
         }
+    }
+
+    function getCurrentProfile() {
+        if (localStorage.getItem(authModeStorageKey) === 'guest') {
+            var guestName = localStorage.getItem(playerNameStorageKey);
+            if (!guestName || !guestName.trim()) {
+                guestName = 'Guest Player';
+                localStorage.setItem(playerNameStorageKey, guestName);
+            }
+            return { name: guestName.trim(), email: 'Guest Account', isGuest: true };
+        }
+        return getSavedProfile();
     }
 
     function createAvatar(profile, className) {
@@ -103,6 +116,13 @@
 
         logoutButton.addEventListener('click', function () {
             logoutButton.disabled = true;
+            if (profile.isGuest) {
+                localStorage.removeItem(authModeStorageKey);
+                closeAccountMenu();
+                syncPlayerMode();
+                return;
+            }
+
             var firebaseApi = window.GTSFirebase;
             if (!firebaseApi || typeof firebaseApi.signOutGoogle !== 'function') {
                 logoutButton.disabled = false;
@@ -113,8 +133,8 @@
             firebaseApi.signOutGoogle().then(function () {
                 localStorage.removeItem(profileStorageKey);
                 localStorage.removeItem(authModeStorageKey);
-                openButton.textContent = '👤 เข้าสู่ระบบ';
                 closeAccountMenu();
+                syncPlayerMode();
             }).catch(function (error) {
                 logoutButton.disabled = false;
                 console.error('Unable to sign out of Firebase Auth.', error);
@@ -139,25 +159,26 @@
     }
 
     function syncPlayerMode() {
-        var profile = getSavedProfile();
+        var profile = getCurrentProfile();
         openButton.replaceChildren();
 
         if (profile) {
+            if (profile.isGuest) {
+                openButton.textContent = '👤 ' + profile.name;
+                closeAccountMenu();
+                return;
+            }
             openButton.append(createAvatar(profile, 'user-account-button-avatar'));
             openButton.appendChild(document.createTextNode(profile.name.trim()));
             return;
         }
 
-        if (localStorage.getItem(authModeStorageKey) === 'guest') {
-            openButton.textContent = '👤 Guest';
-        } else {
-            openButton.textContent = '👤 เข้าสู่ระบบ';
-        }
+        openButton.textContent = '👤 เข้าสู่ระบบ';
         closeAccountMenu();
     }
 
     openButton.addEventListener('click', function () {
-        var profile = getSavedProfile();
+        var profile = getCurrentProfile();
         if (profile) {
             toggleAccountMenu(profile);
         } else if (!modal.open) {
@@ -192,8 +213,12 @@
 
     if (guestPlayButton) {
         guestPlayButton.addEventListener('click', function () {
+            var guestName = localStorage.getItem(playerNameStorageKey);
+            if (!guestName || !guestName.trim()) {
+                localStorage.setItem(playerNameStorageKey, 'Guest Player');
+            }
             localStorage.setItem(authModeStorageKey, 'guest');
-            openButton.textContent = '👤 Guest';
+            syncPlayerMode();
             modal.close();
         });
     }

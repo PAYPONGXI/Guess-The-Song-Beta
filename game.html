@@ -43,6 +43,29 @@
             box-shadow: 0 4px 20px rgba(0,0,0,0.3);
         }
 
+        .daily-challenge-badge {
+            display: inline-block;
+            margin: 0 auto 12px;
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 215, 0, 0.7);
+            border-radius: 999px;
+            background: rgba(92, 63, 0, 0.38);
+            color: #ffe580;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        .daily-challenge-badge[hidden] {
+            display: none;
+        }
+
+        .daily-run-status {
+            display: none;
+            color: #ffe580;
+            font-weight: 700;
+        }
+
         .artist-info {
             display: flex;
             align-items: center;
@@ -86,6 +109,12 @@
             margin-bottom: 30px;
         }
 
+        @media (min-width: 601px) {
+            .game-stats {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
         .stat-card {
             background: rgba(255,255,255,0.1);
             backdrop-filter: blur(10px);
@@ -115,6 +144,87 @@
             text-align: center;
             border: 1px solid rgba(255,255,255,0.1);
             margin-bottom: 30px;
+        }
+
+        .random-artist-roulette {
+            display: grid;
+            justify-items: center;
+            gap: 14px;
+            min-height: 180px;
+            align-content: center;
+        }
+
+        .random-artist-roulette[hidden] {
+            display: none;
+        }
+
+        .random-artist-prompt {
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: 20px;
+            min-height: 220px;
+        }
+
+        .random-artist-prompt[hidden] {
+            display: none;
+        }
+
+        .random-artist-prompt h2 {
+            margin: 0;
+            font-size: clamp(22px, 5vw, 30px);
+        }
+
+        .random-artist-spin-btn {
+            min-width: min(100%, 300px);
+            padding: 20px 36px;
+            font-size: clamp(20px, 4vw, 26px);
+            border-bottom-width: 7px;
+        }
+
+        .random-artist-roulette h2 {
+            margin: 0;
+            font-size: clamp(22px, 5vw, 30px);
+        }
+
+        .random-artist-roulette-name {
+            display: inline-block;
+            color: #facc15;
+            font-size: clamp(24px, 6vw, 38px);
+            font-weight: 700;
+            overflow-wrap: anywhere;
+            text-shadow: 0 0 18px rgba(250, 204, 21, 0.35);
+        }
+
+        .random-artist-roulette-name.is-winner {
+            animation: randomArtistWinnerPop 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        @keyframes randomArtistWinnerPop {
+            0% { opacity: 0.5; transform: scale(0.55); }
+            60% { opacity: 1; transform: scale(1.18); }
+            82% { transform: scale(0.94); }
+            100% { transform: scale(1); }
+        }
+
+        #start-prompt.random-artist-controls-enter {
+            animation: randomArtistControlsEnter 320ms ease-out both;
+        }
+
+        @keyframes randomArtistControlsEnter {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .random-artist-actions {
+            display: grid;
+            justify-items: center;
+            gap: 12px;
+        }
+
+        .random-artist-reroll-btn {
+            background: linear-gradient(135deg, #475569 0%, #334155 100%);
+            border-bottom: 5px solid #1e293b;
         }
 
         .timer-container {
@@ -188,18 +298,70 @@
             padding: 12px 18px;
             background: rgba(255,255,255,0.12);
             border: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 5px solid rgba(0,0,0,0.28);
             color: white;
-            box-shadow: none;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+            transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
         }
 
         .choice-btn:hover:not(:disabled) {
             background: rgba(255,255,255,0.22);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
+        }
+
+        .choice-btn:active:not(:disabled),
+        .submit-btn:active:not(:disabled),
+        .reset-btn:active {
+            transform: translateY(4px);
             box-shadow: none;
+        }
+
+        .choice-btn.choice-pop-in {
+            animation: choicePopIn 0.42s cubic-bezier(.2,.8,.25,1.15) both;
+        }
+
+        .choice-btn.choice-pop-in:nth-child(2) { animation-delay: 0.07s; }
+        .choice-btn.choice-pop-in:nth-child(3) { animation-delay: 0.14s; }
+        .choice-btn.choice-pop-in:nth-child(4) { animation-delay: 0.21s; }
+
+        @keyframes choicePopIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .choice-btn.is-correct {
+            border-color: #58cc02;
+            background: rgba(88,204,2,0.22);
+            animation: correctBounce 0.55s cubic-bezier(.2,.8,.25,1.2) both;
+        }
+
+        .choice-btn.is-incorrect {
+            border-color: #ff6b6b;
+            background: rgba(244,67,54,0.24);
+            animation: wrongShake 0.42s ease-in-out both;
+        }
+
+        @keyframes correctBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-9px) scale(1.025); }
+            65% { transform: translateY(2px) scale(0.99); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
         }
 
         .choice-btn:disabled {
             opacity: 0.6;
             cursor: not-allowed;
+        }
+
+        .choice-btn:disabled.is-correct,
+        .choice-btn:disabled.is-incorrect {
+            opacity: 1;
+            cursor: default;
         }
 
         @media (max-width: 520px) {
@@ -252,19 +414,28 @@
             background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
             color: white;
             border: none;
+            border-bottom: 5px solid #c94726;
             padding: 15px 40px;
             font-size: 18px;
             font-weight: 600;
             border-radius: 25px;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.18);
         }
 
         .submit-btn:hover:not(:disabled) {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255,107,107,0.4);
+            box-shadow: 0 6px 0 rgba(0,0,0,0.18);
         }
+
+        .submit-btn.choice-btn {
+            border: 1px solid rgba(255,255,255,0.2);
+            border-bottom: 5px solid rgba(0,0,0,0.28);
+        }
+
+        .submit-btn.choice-btn.is-correct { border-color: #58cc02; }
+        .submit-btn.choice-btn.is-incorrect { border-color: #ff6b6b; }
 
         .submit-btn:disabled {
             opacity: 0.5;
@@ -412,22 +583,23 @@
             background: #58cc02;
             border: none;
             border-bottom: 4px solid #46a302;
-            box-shadow: none;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
         }
 
         .duolingo-btn:hover:not(:disabled) {
             background: #61df00;
-            box-shadow: none;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
         }
 
         .lyric-skip-btn {
             background: rgba(255,255,255,0.16);
-            box-shadow: none;
+            border-bottom-color: rgba(0,0,0,0.28);
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
         }
 
         .lyric-skip-btn:hover:not(:disabled) {
             background: rgba(255,255,255,0.26);
-            box-shadow: none;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.16);
         }
 
         .stat-card {
@@ -466,12 +638,52 @@
         }
 
         .overlay-content {
+            position: relative;
+            z-index: 2;
             background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
             padding: 40px;
             border-radius: 20px;
             text-align: center;
             max-width: 400px;
             border: 2px solid rgba(255,255,255,0.1);
+        }
+
+        .overlay.is-opening .overlay-content {
+            animation: overlayBounceIn 0.52s cubic-bezier(.2,.8,.25,1.2) both;
+        }
+
+        @keyframes overlayBounceIn {
+            from { opacity: 0; transform: scale(0.76); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .confetti-burst {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .confetti-burst span {
+            position: absolute;
+            left: 50%;
+            top: 38%;
+            width: 9px;
+            height: 13px;
+            border-radius: 2px;
+            background: var(--confetti-color);
+            animation: confettiBurst 1.15s cubic-bezier(.15,.65,.3,1) forwards;
+        }
+
+        .confetti-burst span:nth-child(3n) { border-radius: 50%; }
+
+        @keyframes confettiBurst {
+            from { opacity: 1; transform: translate(0,0) scale(1); }
+            to {
+                opacity: 0;
+                transform: translate3d(var(--travel-x),var(--travel-y),0) rotate(var(--confetti-rotation));
+            }
         }
 
         .overlay h2 {
@@ -498,12 +710,14 @@
             background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
             color: white;
             border: none;
+            border-bottom: 5px solid #b83c2e;
             padding: 12px 30px;
             font-size: 16px;
             font-weight: 600;
             border-radius: 20px;
             cursor: pointer;
             transition: all 0.3s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.18);
         }
 
         .reset-btn:hover {
@@ -591,6 +805,7 @@
     <header class="game-header">
         <div class="container">
             <a id="back-to-menu" href="international.html" class="back-to-menu">← กลับสู่เมนูหลัก</a>
+            <p id="daily-challenge-badge" class="daily-challenge-badge" hidden>📅 DAILY CHALLENGE • ประจำวันนี้</p>
             <div class="artist-info">
                 <img id="header-artist-image" alt="" class="artist-image" style="display: none;">
                 <h1 class="artist-name" id="header-artist-name">XXXTENTACION</h1>
@@ -625,13 +840,24 @@
 
         <!-- Game Area -->
         <section id="game-area" class="game-area">
+            <div id="random-artist-prompt" class="random-artist-prompt" hidden>
+                <h2>🎲 พร้อมสุ่มศิลปินหรือยัง?</h2>
+                <button id="spinRandomBtn" class="submit-btn random-artist-spin-btn" type="button">🎲 สุ่มศิลปิน</button>
+            </div>
+            <div id="random-artist-roulette" class="random-artist-roulette" hidden aria-live="polite" aria-atomic="true">
+                <h2 id="random-artist-roulette-title">🎲 กำลังสุ่มศิลปิน...</h2>
+                <span id="random-artist-roulette-name" class="random-artist-roulette-name"></span>
+            </div>
             <div id="start-prompt">
                 <p id="game-status" role="status" aria-live="polite">กำลังค้นหาเพลงจาก iTunes...</p>
                 <div id="api-error" class="feedback incorrect" style="display: none;" role="alert">
                     <p id="api-error-message"></p>
                     <button id="retry-api-btn" class="submit-btn" type="button">ลองโหลดอีกครั้ง</button>
                 </div>
-                <button id="start-btn" class="submit-btn" disabled>เริ่มเกม</button>
+                <div class="random-artist-actions">
+                    <button id="start-btn" class="submit-btn" disabled>เริ่มเกม</button>
+                    <button id="reroll-random-artist-btn" class="submit-btn random-artist-reroll-btn" type="button" hidden>🔄 สุ่มศิลปินใหม่</button>
+                </div>
             </div>
 
             <!-- Timer -->
@@ -697,6 +923,7 @@
                 <p>ผู้เล่น: <span class="final-player-name"></span></p>
                 <p>คะแนนสุดท้าย: <span class="final-score">0</span></p>
             </div>
+            <p id="daily-run-status" class="daily-run-status"></p>
             <p id="new-high-score-badge" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
             <div class="end-game-actions">
                 <button id="reset-btn" class="reset-btn">เล่นใหม่</button>
@@ -714,6 +941,7 @@
                 <p>ผู้เล่น: <span class="final-player-name"></span></p>
                 <p>คะแนนสุดท้าย: <span class="final-score">0</span></p>
             </div>
+            <p id="daily-run-status-2" class="daily-run-status"></p>
             <p id="new-high-score-badge-2" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
             <div class="end-game-actions">
                 <button id="reset-btn-2" class="reset-btn">เล่นใหม่</button>
@@ -727,6 +955,7 @@
     <script src="js/artists-data.js"></script>
     <script src="js/lyrics-data.js"></script>
     <script src="js/songs-data.js"></script>
+    <script src="js/match-history.js"></script>
     <script type="module" src="js/firebase-config.js"></script>
     <script>
         // Fade in on load
@@ -734,7 +963,22 @@
 
         // Get URL parameters
         const urlParams = new URLSearchParams(window.location.search);
-        const artistId = urlParams.get('artist') || 'xxxtentacion';
+        const isRandomArtistMode = urlParams.get('mode') === 'random';
+        const randomArtist = isRandomArtistMode
+            ? mockArtists[Math.floor(Math.random() * mockArtists.length)]
+            : null;
+        let artistId = isRandomArtistMode
+            ? randomArtist.id
+            : urlParams.get('artist') || 'xxxtentacion';
+        const isDailyChallenge = urlParams.get('mode') === 'daily';
+        function getLocalDateKey(date = new Date()) {
+            return [
+                date.getFullYear(),
+                String(date.getMonth() + 1).padStart(2, '0'),
+                String(date.getDate()).padStart(2, '0')
+            ].join('-');
+        }
+        document.getElementById('daily-challenge-badge').hidden = !isDailyChallenge;
         document.body.classList.add(`artist-${artistId}`);
 
         const isExternalArtist = /^(?:deezer|itunes)-\d+$/.test(artistId);
@@ -743,7 +987,7 @@
         const externalArtistCategory = ['international', 'thai-pop'].includes(requestedCategory)
             ? requestedCategory
             : 'international';
-        const artistInfo = mockArtists.find(artist => artist.id === artistId) ||
+        let artistInfo = mockArtists.find(artist => artist.id === artistId) ||
             (isExternalArtist && externalArtistName
                 ? {
                     id: artistId,
@@ -761,7 +1005,10 @@
             rock: 'rock.html',
             'thai-pop': 'thai-pop.html'
         };
-        const backToMenuHref = categoryPages[artistInfo && artistInfo.category] || 'international.html';
+        const gameMode = urlParams.get('mode');
+        const backToMenuHref = (gameMode === 'random' || gameMode === 'daily')
+            ? 'index.html'
+            : (categoryPages[artistInfo && artistInfo.category] || 'international.html');
         document.getElementById('back-to-menu').href = backToMenuHref;
 
         if (!artistInfo) {
@@ -779,21 +1026,109 @@
                 </div>
             `;
         } else {
-            // Populate header with the selected artist's info
-            document.title = `Guess The Song - ${artistInfo.name}`;
-            document.getElementById('header-artist-image').alt = artistInfo.name;
-            if (artistInfo.image) {
-                const imageUrl = new URL(artistInfo.image, window.location.href);
-                if (
-                    imageUrl.protocol === 'https:' &&
-                    (imageUrl.hostname.endsWith('.dzcdn.net') || imageUrl.hostname.endsWith('.deezer.com'))
-                ) {
-                    document.getElementById('header-artist-image').src = imageUrl.href;
+            function updateArtistHeader() {
+                document.title = `Guess The Song - ${artistInfo.name}`;
+                const artistImage = document.getElementById('header-artist-image');
+                artistImage.alt = artistInfo.name;
+                artistImage.style.display = 'none';
+                artistImage.removeAttribute('src');
+                if (artistInfo.image) {
+                    const imageUrl = new URL(artistInfo.image, window.location.href);
+                    const isLocalImage = isRandomArtistMode && imageUrl.origin === window.location.origin;
+                    const isTrustedRemoteImage = imageUrl.protocol === 'https:' &&
+                        (imageUrl.hostname.endsWith('.dzcdn.net') || imageUrl.hostname.endsWith('.deezer.com'));
+                    if (isLocalImage || isTrustedRemoteImage) {
+                        artistImage.src = imageUrl.href;
+                        artistImage.style.display = 'block';
+                    }
                 }
+                document.getElementById('header-artist-name').textContent = artistInfo.name;
+                document.getElementById('header-game-subtitle').textContent = `ทายเพลงของ ${artistInfo.name} และทดสอบความรู้เพลงของคุณ!`;
             }
-            document.getElementById('header-artist-name').textContent = artistInfo.name;
-            document.getElementById('header-game-subtitle').textContent = `ทายเพลงของ ${artistInfo.name} และทดสอบความรู้เพลงของคุณ!`;
+
+            if (isRandomArtistMode) {
+                document.title = 'Guess The Song - Random Artist';
+                document.getElementById('header-artist-name').textContent = 'Random Artist';
+                document.getElementById('header-game-subtitle').textContent = '🎲 กดปุ่มเพื่อสุ่มศิลปิน';
+            } else {
+                updateArtistHeader();
+            }
             document.getElementById('all-songs-played-artist').textContent = artistInfo.name;
+
+            let audioContext;
+
+            function playSoundEffect(type, frequency, volume, duration) {
+                const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextConstructor) return;
+                if (!audioContext) audioContext = new AudioContextConstructor();
+                if (audioContext.state === 'suspended') {
+                    const resumePromise = audioContext.resume();
+                    if (resumePromise && typeof resumePromise.catch === 'function') {
+                        resumePromise.catch(error => {
+                            console.warn('Web Audio could not resume for Guess The Song.', error);
+                        });
+                    }
+                }
+
+                const majorScale = [
+                    523.25, 587.33, 659.25, 698.46, 783.99,
+                    880, 987.77, 1046.5, 1174.66, 1318.51
+                ];
+                const soundEffects = {
+                    select: [{ frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.21 }],
+                    correct: [
+                        { frequency: 523.25, duration: 0.16, volume: 0.24 },
+                        { frequency: 783.99, offset: 0.11, duration: 0.2, volume: 0.24 }
+                    ],
+                    incorrect: [
+                        { frequency: 329.63, duration: 0.18, volume: 0.22 },
+                        { frequency: 261.63, offset: 0.12, duration: 0.2, volume: 0.22 }
+                    ],
+                    tick: [{
+                        frequency: frequency || 520,
+                        endFrequency: (frequency || 520) * 1.08,
+                        duration: 0.075,
+                        volume: volume === undefined ? 0.18 : volume
+                    }],
+                    revealTick: [{
+                        frequency: frequency || majorScale[0],
+                        duration: duration === undefined ? 0.12 : duration,
+                        volume: volume === undefined ? 0.18 : volume
+                    }],
+                    scorePop: [
+                        { frequency: 783.99, duration: 0.12, volume: 0.24 },
+                        { frequency: 1046.5, offset: 0.08, duration: 0.19, volume: 0.24 }
+                    ],
+                    complete: [
+                        { frequency: 523.25, duration: 0.16, volume: 0.23 },
+                        { frequency: 659.25, offset: 0.1, duration: 0.16, volume: 0.23 },
+                        { frequency: 783.99, offset: 0.2, duration: 0.16, volume: 0.23 },
+                        { frequency: 1046.5, offset: 0.3, duration: 0.24, volume: 0.23 }
+                    ]
+                };
+                const notes = soundEffects[type];
+                if (!notes) return;
+
+                const now = audioContext.currentTime;
+                notes.forEach(note => {
+                    const startTime = now + (note.offset || 0);
+                    const endTime = startTime + note.duration;
+                    const oscillator = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    oscillator.type = 'triangle';
+                    oscillator.frequency.setValueAtTime(note.frequency, startTime);
+                    if (note.endFrequency) {
+                        oscillator.frequency.linearRampToValueAtTime(note.endFrequency, endTime);
+                    }
+                    gain.gain.setValueAtTime(0.0001, startTime);
+                    gain.gain.linearRampToValueAtTime(note.volume, startTime + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+                    oscillator.connect(gain);
+                    gain.connect(audioContext.destination);
+                    oscillator.start(startTime);
+                    oscillator.stop(endTime + 0.02);
+                });
+            }
 
             // Generic game state, driven by iTunes preview data.
             class Game {
@@ -817,6 +1152,7 @@
                 this.lyricAdvanceTimeout = null;
                 this.lyricChallenge = null;
                 this.selectedLyricWords = [];
+                this.finalScoreAnimationFrame = null;
                 
                 // DOM elements
                 this.elements = {
@@ -825,6 +1161,12 @@
                     currentRoundDisplay: document.getElementById('current-round'),
                     totalRoundsDisplay: document.getElementById('total-rounds'),
                     gameArea: document.getElementById('game-area'),
+                    randomArtistPrompt: document.getElementById('random-artist-prompt'),
+                    randomArtistSpinBtn: document.getElementById('spinRandomBtn'),
+                    randomArtistRerollBtn: document.getElementById('reroll-random-artist-btn'),
+                    randomArtistRoulette: document.getElementById('random-artist-roulette'),
+                    randomArtistRouletteTitle: document.getElementById('random-artist-roulette-title'),
+                    randomArtistRouletteName: document.getElementById('random-artist-roulette-name'),
                     startPrompt: document.getElementById('start-prompt'),
                     startBtn: document.getElementById('start-btn'),
                     timerContainer: document.getElementById('timer-container'),
@@ -860,13 +1202,16 @@
                     resetBtn2: document.getElementById('reset-btn-2'),
                     highScoreDisplay: document.getElementById('high-score'),
                     newHighScoreBadge: document.getElementById('new-high-score-badge'),
-                    newHighScoreBadge2: document.getElementById('new-high-score-badge-2')
+                    newHighScoreBadge2: document.getElementById('new-high-score-badge-2'),
+                    dailyRunStatus: document.getElementById('daily-run-status'),
+                    dailyRunStatus2: document.getElementById('daily-run-status-2')
                 };
 
                 this.artistId = artistId;
                 this.highScoreKey = `gts_highscore_${artistId}`;
                 this.highScore = 0;
                 this.isLoadingSongs = false;
+                this.songLoadRequestId = 0;
                 this.artistImage = document.getElementById('header-artist-image');
 
                 this.songAudio = new Audio();
@@ -875,13 +1220,83 @@
                 });
 
                 this.init();
-                this.loadSongs();
+                if (isRandomArtistMode) {
+                    this.elements.startPrompt.style.display = 'none';
+                    this.elements.randomArtistPrompt.hidden = false;
+                } else {
+                    this.loadSongs();
+                }
+            }
+
+            revealRandomArtist() {
+                const roulette = this.elements.randomArtistRoulette;
+                const rouletteName = this.elements.randomArtistRouletteName;
+                const rouletteTitle = this.elements.randomArtistRouletteTitle;
+                const isFirstReveal = !this.hasRevealedRandomArtist;
+                const alternateArtists = mockArtists.filter(artist => artist.id !== artistInfo.id);
+                const winningArtist = isFirstReveal
+                    ? randomArtist
+                    : alternateArtists[Math.floor(Math.random() * alternateArtists.length)] || randomArtist;
+                this.hasRevealedRandomArtist = true;
+                this.elements.randomArtistPrompt.hidden = true;
+                this.elements.randomArtistRerollBtn.hidden = true;
+                this.elements.startPrompt.style.display = 'none';
+                roulette.hidden = false;
+                roulette.classList.remove('is-exiting');
+                rouletteTitle.textContent = '🎲 กำลังสุ่มศิลปิน...';
+                rouletteName.classList.remove('is-winner');
+
+                let tickCount = 0;
+                const spinInterval = setInterval(() => {
+                    const previewArtist = mockArtists[Math.floor(Math.random() * mockArtists.length)];
+                    rouletteName.textContent = previewArtist.name;
+                    playSoundEffect('tick', 440 + (tickCount % 5) * 45, 0.1);
+                    tickCount++;
+                }, 75);
+
+                setTimeout(() => {
+                    clearInterval(spinInterval);
+                    artistInfo = winningArtist;
+                    artistId = winningArtist.id;
+                    document.body.classList.remove(`artist-${this.artistId}`);
+                    document.body.classList.add(`artist-${artistId}`);
+                    this.artistId = artistId;
+                    this.highScoreKey = `gts_highscore_${artistId}`;
+                    this.allSongs = [];
+                    this.availableSongs = [];
+                    this.loadHighScore();
+                    document.getElementById('all-songs-played-artist').textContent = artistInfo.name;
+                    rouletteTitle.textContent = '🎉 ศิลปินที่ได้คือ';
+                    rouletteName.textContent = artistInfo.name;
+                    requestAnimationFrame(() => rouletteName.classList.add('is-winner'));
+                    updateArtistHeader();
+                    playSoundEffect('scorePop');
+                    this.loadSongs();
+
+                    setTimeout(() => {
+                        roulette.hidden = true;
+                        this.elements.startPrompt.style.display = '';
+                        this.elements.randomArtistRerollBtn.hidden = false;
+                        this.elements.startPrompt.classList.remove('random-artist-controls-enter');
+                        requestAnimationFrame(() => this.elements.startPrompt.classList.add('random-artist-controls-enter'));
+                    }, 750);
+                }, 1500);
             }
             
             init() {
+                if (isRandomArtistMode) {
+                    this.elements.randomArtistSpinBtn.addEventListener('click', () => {
+                        this.elements.randomArtistSpinBtn.disabled = true;
+                        this.revealRandomArtist();
+                    });
+                    this.elements.randomArtistRerollBtn.addEventListener('click', () => {
+                        this.revealRandomArtist();
+                    });
+                }
                 this.elements.stopAudioBtn.addEventListener('click', () => this.toggleAudioPlayback());
                 this.elements.choiceButtons.forEach(button => {
                     button.addEventListener('click', () => {
+                        playSoundEffect('select');
                         this.checkChoice(Number(button.dataset.choiceIndex));
                     });
                 });
@@ -901,6 +1316,7 @@
                     }
                 });
                 this.elements.startBtn.addEventListener('click', () => {
+                    playSoundEffect('select');
                     if (!this.allSongs.length) return;
                     this.elements.startPrompt.style.display = 'none';
                     this.elements.timerContainer.style.display = 'flex';
@@ -915,31 +1331,37 @@
             }
 
             async loadSongs() {
-                if (this.isLoadingSongs) return;
+                const requestId = ++this.songLoadRequestId;
+                const requestedArtist = artistInfo;
                 this.isLoadingSongs = true;
                 this.elements.startBtn.disabled = true;
                 this.elements.retryApiBtn.disabled = true;
-                this.elements.gameStatus.textContent = `กำลังค้นหาเพลงของ ${artistInfo.name} จาก iTunes...`;
+                this.elements.gameStatus.textContent = `กำลังค้นหาเพลงของ ${requestedArtist.name} จาก iTunes...`;
                 this.elements.apiError.style.display = 'none';
 
                 try {
-                    this.allSongs = await fetchArtistSongs(artistInfo.name, {
-                        category: artistInfo.category,
-                        country: artistInfo.country
+                    const songs = await fetchArtistSongs(requestedArtist.name, {
+                        category: requestedArtist.category,
+                        country: requestedArtist.country
                     });
+                    if (requestId !== this.songLoadRequestId) return;
+                    this.allSongs = songs;
                     this.availableSongs = [...this.allSongs];
 
                     this.elements.gameStatus.textContent = '';
                     this.elements.startBtn.disabled = false;
                 } catch (error) {
-                    console.error(`Unable to load iTunes songs for ${artistInfo.name}:`, error);
+                    if (requestId !== this.songLoadRequestId) return;
+                    console.error(`Unable to load iTunes songs for ${requestedArtist.name}:`, error);
                     this.elements.gameStatus.textContent = 'โหลดเพลงจาก iTunes ไม่สำเร็จ';
                     this.elements.apiErrorMessage.textContent =
                         `ตรวจสอบอินเทอร์เน็ต หรือเปิดเว็บผ่าน Live Server/HTTP แทนการเปิดไฟล์โดยตรง แล้วลองอีกครั้ง (${error.message})`;
                     this.elements.apiError.style.display = 'block';
                 } finally {
-                    this.isLoadingSongs = false;
-                    this.elements.retryApiBtn.disabled = false;
+                    if (requestId === this.songLoadRequestId) {
+                        this.isLoadingSongs = false;
+                        this.elements.retryApiBtn.disabled = false;
+                    }
                 }
             }
 
@@ -971,26 +1393,9 @@
                     this.highScore = this.score;
                     localStorage.setItem(this.highScoreKey, this.highScore);
                     this.elements.highScoreDisplay.textContent = this.highScore;
-
-                    const leaderboard = this.getLeaderboard();
-                    leaderboard.push({
-                        score: this.score,
-                        artistId: this.artistId,
-                        artistName: artistInfo.name,
-                        level: this.level,
-                        date: new Date().toISOString()
-                    });
-                    leaderboard.sort((a, b) => b.score - a.score);
-                    leaderboard.splice(10);
-                    localStorage.setItem('gts_highscores_all', JSON.stringify(leaderboard));
                 }
 
                 return beaten;
-            }
-
-            getLeaderboard() {
-                const saved = localStorage.getItem('gts_highscores_all');
-                return saved ? JSON.parse(saved) : [];
             }
 
             // Start a new round
@@ -1080,6 +1485,20 @@
 
                 this.elements.choiceButtons.forEach((button, index) => {
                     button.textContent = this.currentChoices[index].name;
+                    button.classList.remove('is-correct', 'is-incorrect', 'choice-pop-in');
+                    void button.offsetWidth;
+                    button.classList.add('choice-pop-in');
+                });
+            }
+
+            markChoiceResults(selectedIndex) {
+                this.elements.choiceButtons.forEach((button, index) => {
+                    button.classList.remove('is-correct', 'is-incorrect');
+                    if (this.currentChoices[index] === this.currentSong) {
+                        button.classList.add('is-correct');
+                    } else if (index === selectedIndex) {
+                        button.classList.add('is-incorrect');
+                    }
                 });
             }
 
@@ -1163,6 +1582,8 @@
                         clearInterval(this.timer);
                         this.timer = null;
                         this.timeUp();
+                    } else if (this.timeLeft <= 5) {
+                        playSoundEffect('tick', 440 + (5 - this.timeLeft) * 55, 0.18);
                     }
                 }, 1000);
             }
@@ -1194,6 +1615,8 @@
                 this.stopCurrentSong();
                 this.isPlaying = false;
                 this.setChoicesDisabled(true);
+                playSoundEffect('incorrect');
+                this.markChoiceResults(-1);
 
                 this.updateScore(-2);
                 this.showFeedback(false, `Time's up! The answer was: ${this.currentSong.name}`);
@@ -1216,6 +1639,8 @@
                 this.setChoicesDisabled(true);
 
                 const correct = selectedSong === this.currentSong;
+                playSoundEffect(correct ? 'correct' : 'incorrect');
+                this.markChoiceResults(choiceIndex);
                 this.updateScore(correct ? 5 : -2);
                 this.showFeedback(
                     correct,
@@ -1292,6 +1717,7 @@
                     button.textContent = word;
                     button.disabled = this.selectedLyricWords.includes(index);
                     button.addEventListener('click', () => {
+                        playSoundEffect('select');
                         this.selectedLyricWords.push(index);
                         this.renderLyricWords();
                     });
@@ -1305,6 +1731,7 @@
                     button.textContent = this.lyricChallenge.wordBank[index];
                     button.setAttribute('aria-label', `นำคำว่า ${button.textContent} ออก`);
                     button.addEventListener('click', () => {
+                        playSoundEffect('select');
                         this.selectedLyricWords = this.selectedLyricWords.filter(selectedIndex => selectedIndex !== index);
                         this.renderLyricWords();
                     });
@@ -1324,6 +1751,7 @@
                 this.elements.checkLyricBtn.disabled = true;
                 this.elements.skipLyricBtn.style.display = 'none';
                 if (answer === expected) {
+                    playSoundEffect('correct');
                     this.updateScore(5);
                     this.elements.lyricResult.textContent = 'ยอดเยี่ยม! แปลถูกต้อง รับโบนัส +5 คะแนน 🎉';
                     this.elements.lyricResult.className = 'lyric-result correct';
@@ -1335,6 +1763,7 @@
                     return;
                 }
 
+                playSoundEffect('incorrect');
                 this.elements.lyricResult.textContent = `ยังไม่ถูก คำแปลที่ถูกต้อง: ${this.lyricChallenge.translationTh}`;
                 this.elements.lyricResult.className = 'lyric-result incorrect';
                 this.elements.nextLyricBtn.style.display = 'inline-block';
@@ -1404,12 +1833,14 @@
             }
             
             showLevelComplete() {
-                this.elements.levelComplete.style.display = 'flex';
+                playSoundEffect('correct');
+                this.showResultOverlay(this.elements.levelComplete);
                 this.elements.gameArea.style.display = 'none';
                 this.elements.nextLevelDisplay.textContent = this.level + 1;
                 
                 setTimeout(() => {
                     this.elements.levelComplete.style.display = 'none';
+                    this.elements.levelComplete.classList.remove('is-opening');
                     this.level++;
                     this.currentRound = 1;
                     this.totalRounds = Math.min(
@@ -1421,19 +1852,171 @@
             }
             
             showGameOver() {
+                const firstDailyClear = this.finishDailyChallenge();
                 const beaten = this.saveHighScoreIfBeaten();
-                this.elements.gameOver.style.display = 'flex';
+                const xpEarned = (this.score > 0 ? Math.max(5, Math.round(this.score * 0.2)) : 0) +
+                    (firstDailyClear ? 15 : 0);
+                window.recordMatchHistory({
+                    modeTitle: isDailyChallenge
+                        ? 'Daily Challenge'
+                        : (isRandomArtistMode ? 'Random Artist' : 'Artist Quiz'),
+                    artistName: artistInfo.name,
+                    artistId: this.artistId,
+                    score: this.score,
+                    xpEarned,
+                    level: this.level,
+                    detail: `Level ${this.level} • +${xpEarned} XP`,
+                    updateLeaderboard: beaten
+                });
+                this.showResultOverlay(this.elements.gameOver);
                 this.elements.gameArea.style.display = 'none';
                 this.updateFinalStats();
                 this.elements.newHighScoreBadge.style.display = beaten ? 'block' : 'none';
+                this.animateFinalScore();
+                if (beaten || this.score > 0) this.launchConfetti(this.elements.gameOver);
             }
 
             showAllSongsPlayed() {
+                const firstDailyClear = this.finishDailyChallenge();
                 const beaten = this.saveHighScoreIfBeaten();
-                this.elements.allSongsPlayed.style.display = 'flex';
+                const xpEarned = (this.score > 0 ? Math.max(5, Math.round(this.score * 0.2)) : 0) +
+                    (firstDailyClear ? 15 : 0);
+                window.recordMatchHistory({
+                    modeTitle: isDailyChallenge
+                        ? 'Daily Challenge'
+                        : (isRandomArtistMode ? 'Random Artist' : 'Artist Quiz'),
+                    artistName: artistInfo.name,
+                    artistId: this.artistId,
+                    score: this.score,
+                    xpEarned,
+                    level: this.level,
+                    detail: `Level ${this.level} • +${xpEarned} XP`,
+                    updateLeaderboard: beaten
+                });
+                this.showResultOverlay(this.elements.allSongsPlayed);
                 this.elements.gameArea.style.display = 'none';
                 this.updateFinalStats();
                 this.elements.newHighScoreBadge2.style.display = beaten ? 'block' : 'none';
+                this.animateFinalScore();
+                if (beaten || this.score > 0) this.launchConfetti(this.elements.allSongsPlayed);
+            }
+
+            finishDailyChallenge() {
+                if (!isDailyChallenge) return false;
+
+                const today = getLocalDateKey();
+                if (localStorage.getItem('gts_daily_last_date') === today) {
+                    this.setDailyRunStatus('📝 Daily Challenge Practice Run • โบนัสวันนี้รับไปแล้ว');
+                    return false;
+                }
+
+                const previousDate = localStorage.getItem('gts_daily_last_date');
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                const yesterdayKey = getLocalDateKey(yesterday);
+                const previousStreak = Number(localStorage.getItem('gts_daily_streak')) || 0;
+                const streak = previousDate === yesterdayKey ? previousStreak + 1 : 1;
+
+                this.score += 10;
+                this.elements.scoreDisplay.textContent = this.score;
+                localStorage.setItem('gts_daily_last_date', today);
+                localStorage.setItem('gts_daily_streak', String(streak));
+                localStorage.setItem('gts_daily_today_score', String(this.score));
+                this.setDailyRunStatus(`🎉 Daily Clear Bonus +10 • Streak: ${streak} วัน`);
+                return true;
+            }
+
+            setDailyRunStatus(message) {
+                [this.elements.dailyRunStatus, this.elements.dailyRunStatus2].forEach(status => {
+                    status.textContent = message;
+                    status.style.display = 'block';
+                });
+            }
+
+            showResultOverlay(overlay) {
+                overlay.classList.remove('is-opening');
+                overlay.style.display = 'flex';
+                void overlay.offsetWidth;
+                overlay.classList.add('is-opening');
+            }
+
+            launchConfetti(overlay) {
+                const burst = document.createElement('div');
+                const colors = ['#58cc02', '#facc15', '#60a5fa', '#fb7185', '#a78bfa'];
+                burst.className = 'confetti-burst';
+                burst.setAttribute('aria-hidden', 'true');
+
+                for (let index = 0; index < 36; index++) {
+                    const particle = document.createElement('span');
+                    const angle = Math.random() * Math.PI * 2;
+                    const distance = 90 + Math.random() * 230;
+                    particle.style.setProperty('--travel-x', Math.round(Math.cos(angle) * distance) + 'px');
+                    particle.style.setProperty('--travel-y', Math.round(Math.sin(angle) * distance - 55) + 'px');
+                    particle.style.setProperty('--confetti-rotation', Math.round(Math.random() * 900 - 450) + 'deg');
+                    particle.style.setProperty('--confetti-color', colors[index % colors.length]);
+                    particle.addEventListener('animationend', () => {
+                        particle.remove();
+                        if (!burst.firstChild) burst.remove();
+                    });
+                    burst.appendChild(particle);
+                }
+
+                overlay.appendChild(burst);
+            }
+
+            animateFinalScore() {
+                if (this.finalScoreAnimationFrame !== null) {
+                    cancelAnimationFrame(this.finalScoreAnimationFrame);
+                }
+
+                const targetScore = this.score;
+                const scaleFrequencies = [
+                    523.25, 587.33, 659.25, 698.46, 783.99,
+                    880, 987.77, 1046.5, 1174.66, 1318.51
+                ];
+                const soundTickCount = Math.min(scaleFrequencies.length, Math.max(0, targetScore));
+                const soundThresholds = Array.from({ length: soundTickCount }, (_, index) =>
+                    Math.ceil(targetScore * (index + 1) / soundTickCount)
+                );
+                let nextSoundIndex = 0;
+                let startTime;
+
+                this.elements.finalScoreDisplays.forEach(display => {
+                    display.textContent = '0';
+                });
+                playSoundEffect('complete');
+
+                const updateScore = timestamp => {
+                    if (startTime === undefined) startTime = timestamp;
+                    const progress = Math.min((timestamp - startTime) / 1000, 1);
+                    const easedProgress = 1 - Math.pow(1 - progress, 3);
+                    const currentScore = progress === 1
+                        ? targetScore
+                        : Math.round(targetScore * easedProgress);
+
+                    if (nextSoundIndex < soundThresholds.length && currentScore >= soundThresholds[nextSoundIndex]) {
+                        while (
+                            nextSoundIndex < soundThresholds.length &&
+                            currentScore >= soundThresholds[nextSoundIndex]
+                        ) {
+                            nextSoundIndex++;
+                        }
+                        playSoundEffect('revealTick', scaleFrequencies[nextSoundIndex - 1], 0.18, 0.12);
+                    }
+
+                    this.elements.finalScoreDisplays.forEach(display => {
+                        display.textContent = currentScore;
+                    });
+
+                    if (progress < 1) {
+                        this.finalScoreAnimationFrame = requestAnimationFrame(updateScore);
+                    } else {
+                        this.finalScoreAnimationFrame = null;
+                        playSoundEffect('scorePop');
+                    }
+                };
+
+                this.finalScoreAnimationFrame = requestAnimationFrame(updateScore);
             }
 
             updateFinalStats() {
@@ -1442,7 +2025,7 @@
                     display.textContent = playerName;
                 });
                 this.elements.finalScoreDisplays.forEach(display => {
-                    display.textContent = this.score;
+                    display.textContent = '0';
                 });
             }
             
@@ -1461,6 +2044,10 @@
                     clearTimeout(this.feedbackTimeout);
                     this.feedbackTimeout = null;
                 }
+                if (this.finalScoreAnimationFrame !== null) {
+                    cancelAnimationFrame(this.finalScoreAnimationFrame);
+                    this.finalScoreAnimationFrame = null;
+                }
 
                 this.availableSongs = [...this.allSongs];
                 this.currentSong = null;
@@ -1477,8 +2064,11 @@
                 this.updateDisplay();
                 
                 this.elements.gameOver.style.display = 'none';
+                this.elements.gameOver.classList.remove('is-opening');
                 this.elements.allSongsPlayed.style.display = 'none';
+                this.elements.allSongsPlayed.classList.remove('is-opening');
                 this.elements.levelComplete.style.display = 'none';
+                this.elements.levelComplete.classList.remove('is-opening');
                 this.elements.feedback.style.display = 'none';
                 this.elements.correctAnswerActions.style.display = 'none';
                 this.elements.lyricOverlay.style.display = 'none';
