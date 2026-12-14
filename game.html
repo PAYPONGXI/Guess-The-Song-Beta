@@ -789,6 +789,54 @@
             color: rgba(255,255,255,0.8);
         }
 
+        .level-complete-icon {
+            margin-bottom: 8px;
+            font-size: 48px;
+            line-height: 1;
+            animation: levelCompletePop 0.6s cubic-bezier(.2,.8,.25,1.2) both;
+        }
+
+        @keyframes levelCompletePop {
+            from { opacity: 0; transform: scale(0.5) rotate(-12deg); }
+            to { opacity: 1; transform: scale(1) rotate(0); }
+        }
+
+        #level-complete p {
+            margin-bottom: 0;
+        }
+
+        .level-advance {
+            margin-top: 18px;
+        }
+
+        .level-advance-label {
+            display: block;
+            margin-bottom: 10px;
+            color: rgba(255,255,255,0.65);
+            font-size: 14px;
+        }
+
+        .level-advance-track {
+            height: 7px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .level-advance-fill {
+            width: 100%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #ff6b6b, #ffb347);
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: levelAdvance 3s linear forwards;
+        }
+
+        @keyframes levelAdvance {
+            to { transform: scaleX(1); }
+        }
+
         .overlay.lyric-overlay h2 {
             color: #58cc02;
         }
@@ -1012,8 +1060,15 @@
     <!-- Overlays -->
     <div id="level-complete" class="overlay">
         <div class="overlay-content">
+            <div class="level-complete-icon" aria-hidden="true">🎉</div>
             <h2>ระดับ <span id="next-level">2</span>!</h2>
             <p>ยอดเยี่ยม! คุณผ่านระดับนี้แล้ว</p>
+            <div class="level-advance">
+                <span class="level-advance-label">กำลังเตรียมเพลงระดับถัดไป...</span>
+                <div class="level-advance-track" aria-hidden="true">
+                    <div class="level-advance-fill"></div>
+                </div>
+            </div>
         </div>
     </div>
 
