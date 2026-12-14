@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
+    </script>
+    <title>คู่หูท่อนร้อง - Guess The Song</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page-bg: #121212;
+            --surface: #181818;
+            --surface-raised: #242424;
+            --surface-hover: #282828;
+            --text: #ffffff;
+            --muted: #b3b3b3;
+            --line: rgba(255,255,255,.08);
+            --green: #1db954;
+            --green-bright: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 20px 55px rgba(0,0,0,.22);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page-bg: #f0f2f5;
+            --surface: #ffffff;
+            --surface-raised: #e9ecef;
+            --surface-hover: #e8ebee;
+            --text: #17191c;
+            --muted: #686e76;
+            --line: #d5dbe1;
+            --green: #16a34a;
+            --green-bright: #0a9b70;
+            --danger: #dc3545;
+            --shadow: 0 20px 55px rgba(30,40,55,.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            transition: background-color .35s ease, color .35s ease;
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 50% -18%, rgba(30,215,96,.11), transparent 46%);
+            content: "";
+            pointer-events: none;
+        }
+
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; }
+
+        .topbar {
+            width: min(900px, calc(100% - 40px));
+            min-height: 76px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .back-button, .theme-toggle {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .back-button:hover, .theme-toggle:hover { background: var(--surface-hover); transform: translateY(-1px); }
+        .progress-wrap { display: flex; align-items: center; gap: 13px; }
+        .progress-track { height: 12px; flex: 1; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
+        .progress-fill { width: 10%; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s ease; }
+        .progress-label { min-width: 46px; color: var(--muted); font-size: 14px; font-weight: 600; text-align: right; }
+
+        main { width: min(800px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 128px; }
+        .question-screen { text-align: center; }
+        .instruction { margin: 0 0 8px; font-size: clamp(27px, 5vw, 38px); font-weight: 800; }
+        .listen-hint { max-width: 620px; margin: 0 auto 28px; color: var(--muted); font-size: 16px; }
+        .decks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 5vw, 44px); width: min(610px, 100%); margin: 0 auto 29px; }
+        .deck-button {
+            display: grid;
+            min-width: 0;
+            justify-items: center;
+            gap: 13px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .deck-disc {
+            position: relative;
+            display: grid;
+            width: clamp(132px, 29vw, 212px);
+            aspect-ratio: 1;
+            place-items: center;
+            border: 8px solid #111;
+            border-radius: 50%;
+            background:
+                repeating-radial-gradient(circle, transparent 0 5px, rgba(255,255,255,.055) 6px 7px),
+                radial-gradient(circle at 32% 28%, #4b4b4b, #1d1d1d 56%, #090909 100%);
+            box-shadow: 0 11px 0 #070707, 0 18px 30px rgba(0,0,0,.32), inset 0 0 0 2px rgba(255,255,255,.09);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .deck-disc::before {
+            position: absolute;
+            inset: 9px;
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: inherit;
+            content: "";
+        }
+        .deck-button:hover .deck-disc { transform: translateY(-3px); box-shadow: 0 14px 0 #070707, 0 22px 34px rgba(0,0,0,.36); }
+        .deck-button:active .deck-disc { transform: translateY(7px) scale(.98); box-shadow: 0 3px 0 #070707, 0 8px 18px rgba(0,0,0,.25); }
+        .deck-button.speaking .deck-disc { animation: vinyl-spin 1.65s linear infinite; }
+        .deck-label {
+            z-index: 1;
+            display: grid;
+            width: 47%;
+            aspect-ratio: 1;
+            place-items: center;
+            border: 5px solid #e4b54a;
+            border-radius: 50%;
+            background: radial-gradient(circle, #f8d875 0 5%, #c99426 6% 10%, #1a1a1a 11% 100%);
+            box-shadow: 0 0 0 2px rgba(0,0,0,.45);
+            color: #fff;
+            font-size: clamp(22px, 5vw, 34px);
+            font-weight: 800;
+            text-shadow: 0 2px 3px #000;
+        }
+        .deck-caption { font-size: 17px; font-weight: 700; }
+        .equalizer { display: flex; height: 18px; align-items: center; gap: 3px; opacity: .35; }
+        .equalizer i { width: 4px; height: 5px; border-radius: 3px; background: var(--green); }
+        .deck-button.speaking .equalizer { opacity: 1; }
+        .deck-button.speaking .equalizer i { animation: equalize .58s ease-in-out infinite alternate; }
+        .deck-button.speaking .equalizer i:nth-child(2n) { animation-delay: -.3s; }
+        .deck-button.speaking .equalizer i:nth-child(3n) { animation-delay: -.45s; }
+        @keyframes vinyl-spin { to { transform: rotate(360deg); } }
+        @keyframes equalize { from { height: 4px; } to { height: 18px; } }
+
+        .deck-status { min-height: 24px; margin: -13px 0 18px; color: var(--muted); font-size: 13px; }
+        .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; text-align: left; }
+        .option-card {
+            min-height: 112px;
+            padding: 18px;
+            border: 2px solid var(--line);
+            border-radius: 18px;
+            background: var(--surface);
+            box-shadow: 0 5px 0 rgba(0,0,0,.24);
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+            transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+            animation: cardPopIn .42s cubic-bezier(.2,.8,.25,1.15) both;
+        }
+        .option-card:nth-child(2) { animation-delay: .08s; }
+        .option-card:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--green); }
+        .option-card:active:not(:disabled) { transform: translateY(4px) scale(.99); box-shadow: 0 1px 0 rgba(0,0,0,.24); }
+        .option-card[aria-pressed="true"] { border-color: var(--green); background: var(--surface-hover); }
+        .option-card:disabled { cursor: default; }
+        .option-card.is-correct { border-color: var(--green); background: color-mix(in srgb, var(--green) 18%, var(--surface)); }
+        .option-card.is-incorrect { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 16%, var(--surface)); }
+        .option-card.is-correct[aria-pressed="true"] { animation: correctBounce .55s cubic-bezier(.2,.8,.25,1.2) both; }
+        .option-card.is-incorrect[aria-pressed="true"] { animation: wrongShake .42s ease-in-out both; }
+        .option-icon { display: block; margin-bottom: 5px; font-size: 20px; }
+        .option-title { display: block; font-size: clamp(16px, 2.5vw, 19px); font-weight: 700; }
+        .option-card:disabled:not([aria-pressed="true"]) { opacity: .72; }
+
+        @keyframes cardPopIn {
+            from { opacity: 0; transform: translateY(16px) scale(.94); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes correctBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-9px) scale(1.025); }
+            65% { transform: translateY(2px) scale(.99); }
+        }
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        .action-bar {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            padding: 18px 20px max(18px, env(safe-area-inset-bottom));
+            border-top: 1px solid var(--line);
+            background: color-mix(in srgb, var(--page-bg) 92%, transparent);
+            backdrop-filter: blur(12px);
+        }
+        .check-button, .continue-button, .play-again-button, .return-button {
+            min-height: 54px;
+            padding: 12px 28px;
+            border: 0;
+            border-radius: 14px;
+            background: var(--green);
+            box-shadow: 0 5px 0 color-mix(in srgb, var(--green) 68%, #000);
+            color: #07180d;
+            cursor: pointer;
+            font-size: 17px;
+            font-weight: 700;
+            transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+        }
+        .check-button { display: block; width: min(800px, 100%); margin: 0 auto; }
+        .check-button:disabled { background: var(--surface-raised); box-shadow: 0 5px 0 rgba(0,0,0,.18); color: var(--muted); cursor: not-allowed; }
+        .check-button:not(:disabled):hover, .continue-button:hover, .play-again-button:hover, .return-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .check-button:not(:disabled):active, .continue-button:active, .play-again-button:active { transform: translateY(4px) scale(.99); box-shadow: 0 1px 0 color-mix(in srgb, var(--green) 68%, #000); }
+        .return-button:active { transform: translateY(4px) scale(.99); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+
+        .feedback {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 2;
+            max-height: min(78vh, 650px);
+            overflow-y: auto;
+            padding: 20px max(20px, calc((100vw - 800px) / 2)) max(20px, env(safe-area-inset-bottom));
+            border-top: 1px solid var(--line);
+            background: var(--surface);
+            box-shadow: 0 -12px 36px rgba(0,0,0,.12);
+            transform: translateY(100%);
+            animation: feedbackSlideUp .38s cubic-bezier(.2,.8,.25,1) forwards;
+        }
+        @keyframes feedbackSlideUp { to { transform: translateY(0); } }
+        .feedback[data-result="correct"] { background: color-mix(in srgb, var(--green) 13%, var(--surface)); }
+        .feedback[data-result="incorrect"] { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); }
+        .feedback-heading { margin: 0 0 10px; font-size: 22px; font-weight: 700; }
+        .feedback[data-result="correct"] .feedback-heading { color: var(--green); }
+        .feedback[data-result="incorrect"] .feedback-heading { color: var(--danger); }
+        .spoken-lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+        .spoken-line { min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+        .spoken-line strong { display: block; margin-bottom: 4px; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+        .spoken-line p { margin: 0; font-size: 15px; font-weight: 600; }
+        .diff-word { padding: 0 2px; border-radius: 3px; background: color-mix(in srgb, #facc15 43%, transparent); text-decoration: underline wavy #facc15; text-underline-offset: 3px; }
+        .feedback-details { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+        .continue-button { width: 100%; min-height: 48px; }
+
+        .end-screen { position: relative; padding: 62px 0; text-align: center; }
+        .end-screen:not([hidden]) { animation: resultScreenIn .45s cubic-bezier(.2,.8,.25,1) both; }
+        .end-icon { margin: 0 0 8px; font-size: 56px; animation: iconBounceIn .7s cubic-bezier(.2,.8,.25,1.2) both; }
+        .end-screen h1 { margin: 0 0 10px; font-size: 32px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: min(660px, 100%); margin: 24px auto 0; }
+        .stat-card { display: flex; min-width: 0; min-height: 122px; flex-direction: column; justify-content: center; gap: 8px; padding: 16px 10px; border: 2px solid var(--line); border-radius: 16px; background: var(--surface); }
+        .stat-card-score { border: 2px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(135deg, #facc15, var(--green)) border-box; }
+        .stat-card-accuracy { border-color: var(--green); }
+        .stat-card-time { border-color: #60a5fa; }
+        .stat-heading { margin: 0; color: var(--muted); font-size: 15px; font-weight: 600; }
+        .final-score, .score-caption, .time-label, .end-actions { visibility: hidden; opacity: 0; transform: translateY(12px); transition: opacity .4s ease, transform .4s ease, visibility 0s linear .4s; }
+        .final-score, .score-caption, .time-label { will-change: opacity, transform; margin: 0; font-size: clamp(21px, 5vw, 40px); font-weight: 800; line-height: 1.2; }
+        .final-score { color: var(--green); }
+        .score-caption, .time-label { color: var(--text); }
+        .end-actions { display: grid; width: min(420px, 100%); gap: 12px; margin: 24px auto 0; }
+        .final-score.is-revealed, .score-caption.is-revealed, .time-label.is-revealed, .end-actions.is-revealed { visibility: visible; opacity: 1; transform: translateY(0); transition-delay: 0s; }
+        .final-score.is-landed { animation: scoreLand .32s cubic-bezier(.2,.8,.25,1.2); }
+        .time-label.is-revealed { animation: timePopIn .4s cubic-bezier(.2,.8,.25,1.2) both; }
+        .return-button { border: 1px solid var(--line); background: var(--surface-raised); color: var(--text); }
+
+        :root[data-theme="light"] .option-card { border-color: #d0d7de; background: #ffffff; box-shadow: 0 5px 0 #c2cad2; }
+        :root[data-theme="light"] .option-card[aria-pressed="true"] { border-color: var(--green); background: #eefbf3; box-shadow: 0 5px 0 #117a37; }
+        :root[data-theme="light"] .option-card.is-correct { border-color: var(--green); background: #dcfce7; box-shadow: 0 5px 0 #117a37; }
+        :root[data-theme="light"] .option-card.is-incorrect { border-color: var(--danger); background: #fee2e2; box-shadow: 0 5px 0 #b91c1c; }
+        :root[data-theme="light"] .option-card:active:not(:disabled) { box-shadow: 0 1px 0 #c2cad2; }
+        :root[data-theme="light"] .check-button:not(:disabled), :root[data-theme="light"] .continue-button, :root[data-theme="light"] .play-again-button { background: #16a34a; box-shadow: 0 5px 0 #117a37; color: #ffffff; }
+        :root[data-theme="light"] .check-button:not(:disabled):active, :root[data-theme="light"] .continue-button:active, :root[data-theme="light"] .play-again-button:active { box-shadow: 0 1px 0 #117a37; }
+        :root[data-theme="light"] .return-button { border-color: #d0d7de; background: #ffffff; box-shadow: 0 5px 0 #c2cad2; }
+        :root[data-theme="light"] .return-button:active { box-shadow: 0 1px 0 #c2cad2; }
+
+        @keyframes resultScreenIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes iconBounceIn { 0% { opacity: 0; transform: scale(.2) rotate(-18deg); } 65% { opacity: 1; transform: scale(1.2) rotate(7deg); } 100% { transform: scale(1) rotate(0); } }
+        @keyframes scoreLand { 50% { transform: translateY(0) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
+        @keyframes timePopIn { from { opacity: 0; transform: translateY(8px) scale(.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .confetti-burst { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+        .confetti-burst span { position: absolute; top: 26%; left: 50%; width: 9px; height: 13px; border-radius: 2px; background: var(--confetti-color); animation: confettiBurst var(--confetti-duration) cubic-bezier(.15,.65,.3,1) forwards; }
+        .confetti-burst span:nth-child(3n) { border-radius: 50%; }
+        @keyframes confettiBurst { to { opacity: 0; transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(var(--confetti-rotation)); } }
+        :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+        @media (max-width: 560px) {
+            .topbar { width: calc(100% - 28px); min-height: 66px; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 10px; }
+            .back-button, .theme-toggle { width: 38px; height: 38px; font-size: 18px; }
+            .progress-wrap { gap: 8px; }
+            .progress-label { min-width: 42px; font-size: 12px; }
+            main { width: calc(100% - 32px); padding-top: 28px; }
+            .decks { gap: 12px; margin-bottom: 24px; }
+            .deck-disc { border-width: 6px; }
+            .options { gap: 10px; }
+            .option-card { min-height: 96px; padding: 14px 12px; border-radius: 14px; }
+            .spoken-lines { gap: 7px; }
+            .spoken-line { padding: 8px; }
+            .spoken-line p { font-size: 13px; }
+            .stats-grid { gap: 8px; }
+            .stat-card { min-height: 104px; padding: 12px 6px; border-radius: 12px; }
+            .stat-heading { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="back-button" href="modes.html" aria-label="กลับไปหน้าเลือกมินิเกม">←</a>
+        <div class="progress-wrap" aria-label="ความคืบหน้าของคำถาม">
+            <div class="progress-track" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-label" id="progressLabel">1 / 10</span>
+        </div>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="สลับธีมสี">🌙</button>
+    </header>
+
+    <main>
+        <section class="question-screen" id="questionScreen" aria-labelledby="instruction">
+            <h1 class="instruction" id="instruction">คู่หูท่อนร้อง</h1>
+            <p class="listen-hint">เลือกคำตอบได้ทันที หรือกดฟังแผ่นเสียง A และ B ก่อนก็ได้</p>
+            <div class="decks" aria-label="แผ่นเสียงสำหรับฟัง">
+                <button class="deck-button" id="deckA" type="button" aria-label="เล่นแผ่นเสียง A">
+                    <span class="deck-disc" aria-hidden="true">
+                        <span class="deck-label">A</span>
+                    </span>
+                    <span class="deck-caption">Deck A</span>
+                    <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </button>
+                <button class="deck-button" id="deckB" type="button" aria-label="เล่นแผ่นเสียง B">
+                    <span class="deck-disc" aria-hidden="true">
+                        <span class="deck-label">B</span>
+                    </span>
+                    <span class="deck-caption">Deck B</span>
+                    <span class="equalizer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </button>
+            </div>
+            <p class="deck-status" id="deckStatus" aria-live="polite">แตะแผ่นเสียงทั้งสองแผ่นเพื่อฟัง</p>
+            <div class="options" id="options" aria-label="ตัวเลือกคำตอบ">
+                <button class="option-card" type="button" data-answer="same" aria-pressed="false">
+                    <span class="option-icon" aria-hidden="true">🟰</span>
+                    <span class="option-title">เหมือนกันเป๊ะ</span>
+                </button>
+                <button class="option-card" type="button" data-answer="different" aria-pressed="false">
+                    <span class="option-icon" aria-hidden="true">🔀</span>
+                    <span class="option-title">คนละคำ</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="end-screen" id="endScreen" aria-labelledby="endTitle" hidden>
+            <p class="end-icon" aria-hidden="true">🎛️</p>
+            <h1 id="endTitle">จบรอบแล้ว!</h1>
+            <div class="stats-grid" aria-label="สรุปผลรอบ">
+                <article class="stat-card stat-card-score">
+                    <h2 class="stat-heading">คะแนนที่ได้</h2>
+                    <p class="final-score" id="finalScore">0 / 10</p>
+                </article>
+                <article class="stat-card stat-card-accuracy">
+                    <h2 class="stat-heading">ความแม่นยำ</h2>
+                    <p class="score-caption" id="accuracyLabel">0%</p>
+                </article>
+                <article class="stat-card stat-card-time">
+                    <h2 class="stat-heading">เวลาที่ใช้</h2>
+                    <p class="time-label" id="timeLabel" aria-live="polite">0:00</p>
+                </article>
+            </div>
+            <div class="end-actions">
+                <button class="play-again-button" id="playAgainButton" type="button">เล่นอีกครั้ง</button>
+                <a class="return-button" href="modes.html">กลับไปหน้าเลือกมินิเกม</a>
+            </div>
+        </section>
+    </main>
+
+    <div class="action-bar" id="actionBar">
+        <button class="check-button" id="checkButton" type="button" disabled>ตรวจ</button>
+    </div>
+
+    <section class="feedback" id="feedback" aria-live="polite" hidden>
+        <h2 class="feedback-heading" id="feedbackHeading"></h2>
+        <div class="spoken-lines">
+            <article class="spoken-line"><strong>Deck A</strong><p id="spokenA"></p></article>
+            <article class="spoken-line"><strong>Deck B</strong><p id="spokenB"></p></article>
+        </div>
+        <p class="feedback-details" id="feedbackDetails"></p>
+        <button class="continue-button" id="continueButton" type="button">ไปต่อ</button>
+    </section>
+
+    <script src="js/listening-data.js"></script>
+    <script src="js/theme.js"></script>
+    <script>
+        (function () {
+            'use strict';
+            var QUESTION_COUNT = 10;
+            var PLAYED_STORAGE_KEY = 'gts_lyric_twin_played';
+            var questions = LISTENING_QUESTIONS.slice();
+            var roundQuestions = [];
+            var questionIndex = 0;
+            var score = 0;
+            var roundStartTime = 0;
+            var selectedAnswer = null;
+            var hasAnswered = false;
+            var audioContext = null;
+            var revealTimeouts = [];
+            var scoreAnimationFrame = null;
+            var accuracyAnimationFrame = null;
+            var revealRunId = 0;
+            var playedDecks = { A: false, B: false };
+            var currentLines = null;
+            var cachedEnglishVoice = null;
+            var questionScreen = document.getElementById('questionScreen');
+            var optionsElement = document.getElementById('options');
+            var checkButton = document.getElementById('checkButton');
+            var feedback = document.getElementById('feedback');
+            var progressFill = document.getElementById('progressFill');
+            var progressTrack = document.querySelector('.progress-track');
+            var deckA = document.getElementById('deckA');
+            var deckB = document.getElementById('deckB');
+            var deckStatus = document.getElementById('deckStatus');
+
+            if (!Array.isArray(questions) || questions.length < QUESTION_COUNT) {
+                throw new Error('Lyric Twin requires at least 10 listening questions.');
+            }
+
+            var revealScaleFrequencies = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50, 1174.66, 1318.51];
+
+            function playSoundEffect(type, frequency, volume, duration) {
+                var soundEffects = {
+                    select: [{ frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.22 }],
+                    scorePop: [
+                        { frequency: 783.99, duration: 0.12, volume: 0.26 },
+                        { frequency: 1046.5, offset: 0.08, duration: 0.2, volume: 0.26 }
+                    ],
+                    timePop: [
+                        { frequency: 659.25, duration: 0.09, volume: 0.20 },
+                        { frequency: 880, offset: 0.06, duration: 0.12, volume: 0.20 }
+                    ],
+                    encourage: [
+                        { frequency: 392, duration: 0.22, volume: 0.22 },
+                        { frequency: 493.88, offset: 0.08, duration: 0.25, volume: 0.22 },
+                        { frequency: 587.33, offset: 0.16, duration: 0.3, volume: 0.22 }
+                    ],
+                    correct: [
+                        { frequency: 523.25, duration: 0.16, volume: 0.26 },
+                        { frequency: 783.99, offset: 0.12, duration: 0.2, volume: 0.26 }
+                    ],
+                    incorrect: [
+                        { frequency: 329.63, duration: 0.18, volume: 0.24 },
+                        { frequency: 261.63, offset: 0.13, duration: 0.22, volume: 0.24 }
+                    ],
+                    complete: [
+                        { frequency: 523.25, duration: 0.17, volume: 0.26 },
+                        { frequency: 659.25, offset: 0.12, duration: 0.17, volume: 0.26 },
+                        { frequency: 783.99, offset: 0.24, duration: 0.17, volume: 0.26 },
+                        { frequency: 1046.5, offset: 0.36, duration: 0.25, volume: 0.26 }
+                    ],
+                    revealTick: [{
+                        frequency: frequency || 520,
+                        duration: duration === undefined ? 0.15 : duration,
+                        volume: volume === undefined ? 0.18 : volume
+                    }]
+                };
+                var notes = soundEffects[type];
+                if (!notes) return;
+                var AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextConstructor) return;
+                if (!audioContext) audioContext = new AudioContextConstructor();
+
+                function scheduleNotes() {
+                    var now = audioContext.currentTime;
+                    notes.forEach(function (note) {
+                        var startTime = now + (note.offset || 0);
+                        var endTime = startTime + note.duration;
+                        var oscillator = audioContext.createOscillator();
+                        var gain = audioContext.createGain();
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(note.frequency, startTime);
+                        if (note.endFrequency) oscillator.frequency.linearRampToValueAtTime(note.endFrequency, endTime);
+                        gain.gain.setValueAtTime(0.0001, startTime);
+                        gain.gain.linearRampToValueAtTime(note.volume, startTime + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+                        oscillator.connect(gain);
+                        gain.connect(audioContext.destination);
+                        oscillator.start(startTime);
+                        oscillator.stop(endTime);
+                    });
+                }
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(scheduleNotes, function (error) {
+                        console.warn('Unable to resume audio for Lyric Twin sound effects.', error);
+                    });
+                } else {
+                    scheduleNotes();
+                }
+            }
+
+            function shuffle(items) {
+                var result = items.slice();
+                for (var index = result.length - 1; index > 0; index--) {
+                    var swapIndex = Math.floor(Math.random() * (index + 1));
+                    var value = result[index];
+                    result[index] = result[swapIndex];
+                    result[swapIndex] = value;
+                }
+                return result;
+            }
+
+            function loadPlayedLyrics() {
+                var saved = localStorage.getItem(PLAYED_STORAGE_KEY);
+                if (saved === null) return [];
+                var playedLyrics;
+                try {
+                    playedLyrics = JSON.parse(saved);
+                } catch (error) {
+                    throw new Error('Saved Lyric Twin history is not valid JSON.');
+                }
+                if (!Array.isArray(playedLyrics) || playedLyrics.some(function (lyric) {
+                    return typeof lyric !== 'string';
+                })) {
+                    throw new Error('Saved Lyric Twin history must be an array of lyric strings.');
+                }
+                return playedLyrics;
+            }
+
+            function markQuestionPlayed(question) {
+                var playedLyrics = loadPlayedLyrics();
+                if (playedLyrics.indexOf(question.correctLyric) === -1) {
+                    playedLyrics.push(question.correctLyric);
+                    localStorage.setItem(PLAYED_STORAGE_KEY, JSON.stringify(playedLyrics));
+                }
+            }
+
+            function selectRoundQuestions() {
+                var playedLyrics = loadPlayedLyrics();
+                var completedCount = questions.filter(function (question) {
+                    return playedLyrics.indexOf(question.correctLyric) !== -1;
+                }).length;
+                if (completedCount === questions.length) {
+                    playedLyrics = [];
+                    localStorage.setItem(PLAYED_STORAGE_KEY, JSON.stringify(playedLyrics));
+                }
+                var unplayed = questions.filter(function (question) {
+                    return playedLyrics.indexOf(question.correctLyric) === -1;
+                });
+                var previouslyPlayed = questions.filter(function (question) {
+                    return playedLyrics.indexOf(question.correctLyric) !== -1;
+                });
+                var selected = shuffle(unplayed).slice(0, QUESTION_COUNT);
+                if (selected.length < QUESTION_COUNT) {
+                    selected = selected.concat(shuffle(previouslyPlayed).slice(0, QUESTION_COUNT - selected.length));
+                }
+                return shuffle(selected);
+            }
+
+            function updateAvailableVoices() {
+                var voices = window.speechSynthesis.getVoices();
+                cachedEnglishVoice = voices.find(function (voice) {
+                    return /^Google (US|UK) English/i.test(voice.name);
+                }) || voices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) && voice.localService === true;
+                }) || voices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) && /(natural|online|neural)/i.test(voice.name);
+                }) || voices.find(function (voice) {
+                    return /^en-US$/i.test(voice.lang);
+                }) || voices.find(function (voice) {
+                    return /^en-/i.test(voice.lang);
+                });
+            }
+
+            function setSpeakingDeck(deck, isSpeaking) {
+                deck.classList.toggle('speaking', isSpeaking);
+                deck.setAttribute('aria-busy', String(isSpeaking));
+            }
+
+            function speakDeck(which) {
+                if (hasAnswered) return;
+                if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+                    deckStatus.textContent = 'เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง';
+                    return;
+                }
+                updateAvailableVoices();
+                var lyric = currentLines[which];
+                var deck = which === 'A' ? deckA : deckB;
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                setSpeakingDeck(deckA, false);
+                setSpeakingDeck(deckB, false);
+                var utterance = new SpeechSynthesisUtterance(lyric);
+                utterance.lang = cachedEnglishVoice ? cachedEnglishVoice.lang : 'en-US';
+                if (cachedEnglishVoice) utterance.voice = cachedEnglishVoice;
+                utterance.rate = 0.92;
+                utterance.pitch = 1.02;
+                utterance.onstart = function () {
+                    setSpeakingDeck(deck, true);
+                    deckStatus.textContent = 'กำลังเล่นแผ่นเสียง ' + which + '…';
+                };
+                utterance.onend = function () {
+                    setSpeakingDeck(deck, false);
+                    playedDecks[which] = true;
+                    updateDeckStatus();
+                };
+                utterance.onerror = function (event) {
+                    setSpeakingDeck(deck, false);
+                    deckStatus.textContent = 'เล่นเสียงไม่สำเร็จ ลองแตะแผ่นเสียงอีกครั้ง';
+                    if (event.error && event.error !== 'canceled' && event.error !== 'interrupted') {
+                        console.warn('Speech synthesis failed for Lyric Twin.', event.error);
+                    }
+                };
+                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                deckStatus.textContent = 'กำลังเล่นแผ่นเสียง ' + which + '…';
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function updateDeckStatus() {
+                if (playedDecks.A && playedDecks.B) {
+                    deckStatus.textContent = 'ฟังครบแล้ว เลือกคำตอบได้เลย';
+                    return;
+                }
+                var remaining = [];
+                if (!playedDecks.A) remaining.push('A');
+                if (!playedDecks.B) remaining.push('B');
+                deckStatus.textContent = 'เลือกคำตอบได้เลย หรือแตะแผ่นเสียง ' + remaining.join(' และ ') + ' เพื่อฟัง';
+            }
+
+            function renderQuestion() {
+                var question = roundQuestions[questionIndex];
+                markQuestionPlayed(question);
+                var isSame = Math.random() < 0.5;
+                if (isSame) {
+                    currentLines = { A: question.correctLyric, B: question.correctLyric };
+                } else if (Math.random() < 0.5) {
+                    currentLines = { A: question.correctLyric, B: question.distractorLyric };
+                } else {
+                    currentLines = { A: question.distractorLyric, B: question.correctLyric };
+                }
+                playedDecks = { A: false, B: false };
+                selectedAnswer = null;
+                hasAnswered = false;
+                optionsElement.querySelectorAll('.option-card').forEach(function (option) {
+                    option.disabled = false;
+                    option.setAttribute('aria-pressed', 'false');
+                    option.classList.remove('is-correct', 'is-incorrect');
+                });
+                updateDeckStatus();
+                var currentQuestion = questionIndex + 1;
+                document.getElementById('progressLabel').textContent = currentQuestion + ' / ' + QUESTION_COUNT;
+                progressFill.style.width = (currentQuestion / QUESTION_COUNT * 100) + '%';
+                progressTrack.setAttribute('aria-valuenow', String(currentQuestion));
+                checkButton.disabled = true;
+            }
+
+            function normalizedWord(word) {
+                return word.toLocaleLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+            }
+
+            function renderHighlightedLine(element, text, otherText) {
+                var words = text.match(/\S+|\s+/g) || [];
+                var otherWords = (otherText.match(/\S+|\s+/g) || []).filter(function (word) {
+                    return !/^\s+$/.test(word);
+                }).map(normalizedWord);
+                var lineWords = words.filter(function (word) { return !/^\s+$/.test(word); });
+                var rows = Array.from({ length: lineWords.length + 1 }, function () {
+                    return new Array(otherWords.length + 1).fill(0);
+                });
+                for (var i = lineWords.length - 1; i >= 0; i--) {
+                    for (var j = otherWords.length - 1; j >= 0; j--) {
+                        rows[i][j] = normalizedWord(lineWords[i]) === otherWords[j]
+                            ? rows[i + 1][j + 1] + 1
+                            : Math.max(rows[i + 1][j], rows[i][j + 1]);
+                    }
+                }
+                var different = new Set();
+                var left = 0;
+                var right = 0;
+                while (left < lineWords.length && right < otherWords.length) {
+                    if (normalizedWord(lineWords[left]) === otherWords[right]) {
+                        left++;
+                        right++;
+                    } else if (rows[left + 1][right] >= rows[left][right + 1]) {
+                        different.add(left++);
+                    } else {
+                        right++;
+                    }
+                }
+                while (left < lineWords.length) different.add(left++);
+                element.replaceChildren();
+                var wordIndex = 0;
+                words.forEach(function (word) {
+                    if (/^\s+$/.test(word)) {
+                        element.appendChild(document.createTextNode(word));
+                        return;
+                    }
+                    if (different.has(wordIndex)) {
+                        var mark = document.createElement('mark');
+                        mark.className = 'diff-word';
+                        mark.textContent = word;
+                        element.appendChild(mark);
+                    } else {
+                        element.appendChild(document.createTextNode(word));
+                    }
+                    wordIndex++;
+                });
+            }
+
+            function checkAnswer() {
+                if (!selectedAnswer || hasAnswered) return;
+                var question = roundQuestions[questionIndex];
+                var actualAnswer = currentLines.A === currentLines.B ? 'same' : 'different';
+                var isCorrect = selectedAnswer === actualAnswer;
+                playSoundEffect(isCorrect ? 'correct' : 'incorrect');
+                hasAnswered = true;
+                if (isCorrect) score++;
+                optionsElement.querySelectorAll('.option-card').forEach(function (option) {
+                    option.disabled = true;
+                    if (option.dataset.answer === actualAnswer) option.classList.add('is-correct');
+                    if (option.dataset.answer === selectedAnswer && !isCorrect) option.classList.add('is-incorrect');
+                });
+                checkButton.disabled = true;
+                document.getElementById('actionBar').hidden = true;
+                feedback.dataset.result = isCorrect ? 'correct' : 'incorrect';
+                document.getElementById('feedbackHeading').textContent = isCorrect ? 'ถูกต้อง! 🎉' : 'ยังไม่ถูกนะ';
+                renderHighlightedLine(document.getElementById('spokenA'), currentLines.A, currentLines.B);
+                renderHighlightedLine(document.getElementById('spokenB'), currentLines.B, currentLines.A);
+                document.getElementById('feedbackDetails').textContent =
+                    '🎵 เพลง: ' + question.songTitle + ' • ศิลปิน: ' + question.artist + ' | แปล: ' + question.thaiMeaning;
+                feedback.hidden = false;
+                document.getElementById('continueButton').focus();
+            }
+
+            function scheduleReveal(callback, delay, runId) {
+                revealTimeouts.push(window.setTimeout(function () {
+                    if (runId === revealRunId) callback();
+                }, delay));
+            }
+
+            function animateFinalScore(finalScore, onComplete, runId) {
+                var startTime;
+                var previousScore = 0;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    finalScore.textContent = score + ' / ' + QUESTION_COUNT;
+                    onComplete();
+                    return;
+                }
+                finalScore.textContent = '0 / ' + QUESTION_COUNT;
+                function updateScore(timestamp) {
+                    if (runId !== revealRunId) return;
+                    if (startTime === undefined) startTime = timestamp;
+                    var progress = Math.min((timestamp - startTime) / 700, 1);
+                    var currentScore = progress === 1 ? score : Math.floor(score * (1 - Math.pow(1 - progress, 3)));
+                    while (currentScore > previousScore) {
+                        playSoundEffect('revealTick', revealScaleFrequencies[previousScore], 0.18 + previousScore * 0.002, 0.15);
+                        previousScore++;
+                    }
+                    finalScore.textContent = currentScore + ' / ' + QUESTION_COUNT;
+                    if (progress < 1) {
+                        scoreAnimationFrame = window.requestAnimationFrame(updateScore);
+                    } else {
+                        scoreAnimationFrame = null;
+                        finalScore.classList.add('is-landed');
+                        playSoundEffect('scorePop');
+                        onComplete();
+                    }
+                }
+                scoreAnimationFrame = window.requestAnimationFrame(updateScore);
+            }
+
+            function animateAccuracy(accuracyLabel, accuracy, onComplete, runId) {
+                var startTime;
+                var nextTick = 10;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    accuracyLabel.textContent = accuracy + '%';
+                    onComplete();
+                    return;
+                }
+                function updateAccuracy(timestamp) {
+                    if (runId !== revealRunId) return;
+                    if (startTime === undefined) startTime = timestamp;
+                    var progress = Math.min((timestamp - startTime) / 900, 1);
+                    var currentAccuracy = progress === 1 ? accuracy : Math.floor(accuracy * (1 - Math.pow(1 - progress, 4)));
+                    while (nextTick <= currentAccuracy && nextTick <= accuracy) {
+                        playSoundEffect('revealTick', revealScaleFrequencies[nextTick / 10 - 1], 0.18, 0.12);
+                        nextTick += 10;
+                    }
+                    accuracyLabel.textContent = currentAccuracy + '%';
+                    if (progress < 1) {
+                        accuracyAnimationFrame = window.requestAnimationFrame(updateAccuracy);
+                    } else {
+                        accuracyAnimationFrame = null;
+                        onComplete();
+                    }
+                }
+                accuracyAnimationFrame = window.requestAnimationFrame(updateAccuracy);
+            }
+
+            function cancelResultsReveal() {
+                revealRunId++;
+                revealTimeouts.forEach(function (timeoutId) { window.clearTimeout(timeoutId); });
+                revealTimeouts = [];
+                if (scoreAnimationFrame !== null) {
+                    window.cancelAnimationFrame(scoreAnimationFrame);
+                    scoreAnimationFrame = null;
+                }
+                if (accuracyAnimationFrame !== null) {
+                    window.cancelAnimationFrame(accuracyAnimationFrame);
+                    accuracyAnimationFrame = null;
+                }
+                document.getElementById('finalScore').classList.remove('is-revealed', 'is-landed');
+                document.getElementById('accuracyLabel').classList.remove('is-revealed');
+                document.getElementById('timeLabel').classList.remove('is-revealed');
+                document.querySelector('.end-actions').classList.remove('is-revealed');
+                document.querySelectorAll('#endScreen .confetti-burst').forEach(function (burst) { burst.remove(); });
+            }
+
+            function launchConfetti() {
+                var burst = document.createElement('div');
+                var colors = ['var(--green)', '#facc15', '#60a5fa', '#fb7185', '#a78bfa'];
+                burst.className = 'confetti-burst';
+                burst.setAttribute('aria-hidden', 'true');
+                for (var index = 0; index < 32; index++) {
+                    var particle = document.createElement('span');
+                    var angle = Math.random() * Math.PI * 2;
+                    var distance = 90 + Math.random() * 240;
+                    particle.style.setProperty('--travel-x', Math.round(Math.cos(angle) * distance) + 'px');
+                    particle.style.setProperty('--travel-y', Math.round(Math.sin(angle) * distance - 55) + 'px');
+                    particle.style.setProperty('--confetti-rotation', Math.round(Math.random() * 900 - 450) + 'deg');
+                    particle.style.setProperty('--confetti-duration', 850 + Math.random() * 550 + 'ms');
+                    particle.style.setProperty('--confetti-color', colors[index % colors.length]);
+                    particle.addEventListener('animationend', function () {
+                        this.remove();
+                        if (!burst.firstChild) burst.remove();
+                    });
+                    burst.appendChild(particle);
+                }
+                document.getElementById('endScreen').appendChild(burst);
+            }
+
+            function showResults() {
+                cancelResultsReveal();
+                var runId = revealRunId;
+                var finalScore = document.getElementById('finalScore');
+                var accuracyLabel = document.getElementById('accuracyLabel');
+                var timeLabel = document.getElementById('timeLabel');
+                var endActions = document.querySelector('.end-actions');
+                var accuracy = Math.round(score / QUESTION_COUNT * 100);
+                var elapsedSeconds = Math.floor(Math.max(0, Date.now() - roundStartTime) / 1000);
+                var elapsedTime = Math.floor(elapsedSeconds / 60) + ':' + (elapsedSeconds % 60 < 10 ? '0' : '') + (elapsedSeconds % 60);
+                questionScreen.hidden = true;
+                document.getElementById('endScreen').hidden = false;
+                document.getElementById('actionBar').hidden = true;
+                document.getElementById('progressLabel').textContent = QUESTION_COUNT + ' / ' + QUESTION_COUNT;
+                progressFill.style.width = '100%';
+                progressTrack.setAttribute('aria-valuenow', String(QUESTION_COUNT));
+                finalScore.textContent = '0 / ' + QUESTION_COUNT;
+                accuracyLabel.textContent = '0%';
+                timeLabel.textContent = elapsedTime;
+                scheduleReveal(function () {
+                    finalScore.classList.add('is-revealed');
+                    animateFinalScore(finalScore, function () {
+                        scheduleReveal(function () {
+                            accuracyLabel.classList.add('is-revealed');
+                            animateAccuracy(accuracyLabel, accuracy, function () {
+                                playSoundEffect(accuracy >= 70 ? 'complete' : 'encourage');
+                                if (accuracy >= 70 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) launchConfetti();
+                                scheduleReveal(function () {
+                                    timeLabel.classList.add('is-revealed');
+                                    playSoundEffect('timePop');
+                                    scheduleReveal(function () { endActions.classList.add('is-revealed'); }, 250, runId);
+                                }, 350, runId);
+                            }, runId);
+                        }, 450, runId);
+                    }, runId);
+                }, 350, runId);
+            }
+
+            function continueRound() {
+                feedback.hidden = true;
+                if (questionIndex + 1 === QUESTION_COUNT) {
+                    showResults();
+                    return;
+                }
+                questionIndex++;
+                document.getElementById('actionBar').hidden = false;
+                renderQuestion();
+            }
+
+            function startRound() {
+                cancelResultsReveal();
+                roundStartTime = Date.now();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setSpeakingDeck(deckA, false);
+                setSpeakingDeck(deckB, false);
+                roundQuestions = selectRoundQuestions();
+                questionIndex = 0;
+                score = 0;
+                feedback.hidden = true;
+                document.getElementById('endScreen').hidden = true;
+                questionScreen.hidden = false;
+                document.getElementById('actionBar').hidden = false;
+                renderQuestion();
+            }
+
+            if ('speechSynthesis' in window) {
+                updateAvailableVoices();
+                if (typeof window.speechSynthesis.addEventListener === 'function') {
+                    window.speechSynthesis.addEventListener('voiceschanged', updateAvailableVoices);
+                } else {
+                    window.speechSynthesis.onvoiceschanged = updateAvailableVoices;
+                }
+            }
+
+            deckA.addEventListener('click', function () { speakDeck('A'); });
+            deckB.addEventListener('click', function () { speakDeck('B'); });
+            optionsElement.addEventListener('click', function (event) {
+                var option = event.target.closest('.option-card');
+                if (!option || option.disabled || hasAnswered) return;
+                playSoundEffect('select');
+                selectedAnswer = option.dataset.answer;
+                optionsElement.querySelectorAll('.option-card').forEach(function (button) {
+                    button.setAttribute('aria-pressed', String(button === option));
+                });
+                checkButton.disabled = false;
+            });
+            checkButton.addEventListener('click', checkAnswer);
+            document.getElementById('continueButton').addEventListener('click', continueRound);
+            document.getElementById('playAgainButton').addEventListener('click', startRound);
+            window.addEventListener('pagehide', function () {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                setSpeakingDeck(deckA, false);
+                setSpeakingDeck(deckB, false);
+            });
+            startRound();
+        }());
+    </script>
+</body>
+</html>

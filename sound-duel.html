@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
+    </script>
+    <title>หูทองคำสปีดรัน - Guess The Song</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page-bg: #121212;
+            --surface: #181818;
+            --surface-raised: #242424;
+            --surface-hover: #282828;
+            --text: #ffffff;
+            --muted: #b3b3b3;
+            --line: rgba(255,255,255,.08);
+            --green: #1db954;
+            --green-bright: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 20px 55px rgba(0,0,0,.22);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page-bg: #f0f2f5;
+            --surface: #ffffff;
+            --surface-raised: #e9ecef;
+            --surface-hover: #e8ebee;
+            --text: #17191c;
+            --muted: #686e76;
+            --line: #d5dbe1;
+            --green: #16a34a;
+            --green-bright: #0a9b70;
+            --danger: #dc3545;
+            --shadow: 0 20px 55px rgba(30,40,55,.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            transition: background-color .35s ease, color .35s ease;
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 50% -18%, rgba(30,215,96,.11), transparent 46%);
+            content: "";
+            pointer-events: none;
+        }
+
+        button { font: inherit; }
+        .topbar {
+            width: min(900px, calc(100% - 32px));
+            min-height: 76px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 14px;
+            border-bottom: 1px solid var(--line);
+        }
+        .back-button, .theme-toggle {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+        .back-button:hover, .theme-toggle:hover { background: var(--surface-hover); transform: translateY(-1px); }
+        .hud { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .hud-card {
+            min-width: 0;
+            padding: 7px 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface);
+            text-align: center;
+        }
+        .hud-label { display: block; color: var(--muted); font-size: 12px; line-height: 1.25; }
+        .hud-value { display: block; font-size: clamp(17px, 3.8vw, 22px); font-weight: 800; line-height: 1.35; }
+        .timer-card.is-urgent { border-color: var(--danger); color: var(--danger); animation: urgent-pulse 1.2s ease-in-out infinite; }
+        @keyframes urgent-pulse { 50% { transform: scale(1.025); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 16%, transparent); } }
+        .combo-value.is-pop { animation: combo-pop .48s cubic-bezier(.2, 1.5, .45, 1); }
+        .combo-value.is-reset { animation: combo-shake .38s ease-in-out; }
+        @keyframes combo-pop { 0% { transform: scale(1); text-shadow: none; } 45% { transform: scale(1.35); color: var(--green-bright); text-shadow: 0 0 18px color-mix(in srgb, var(--green) 65%, transparent); } 100% { transform: scale(1); } }
+        @keyframes combo-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } 100% { transform: translateX(0); } }
+        main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 38px 0 72px; }
+        .game-screen { text-align: center; }
+        .instruction { margin: 0 0 6px; font-size: clamp(28px, 6vw, 42px); font-weight: 800; }
+        .listen-hint { margin: 0 0 30px; color: var(--muted); font-size: 16px; }
+        .audio-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 5vw, 32px); width: min(560px, 100%); margin: 0 auto 16px; }
+        .audio-button {
+            position: relative;
+            display: grid;
+            min-height: clamp(150px, 38vw, 220px);
+            place-content: center;
+            gap: 10px;
+            border: 2px solid var(--line);
+            border-radius: 24px;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            box-shadow: var(--shadow), 0 5px 0 color-mix(in srgb, var(--surface-raised) 85%, #000);
+            transition: border-color .16s ease, background-color .16s ease, transform .12s ease, box-shadow .12s ease;
+        }
+        .audio-button:hover:not(:disabled) { transform: translateY(-3px); border-color: var(--green); background: var(--surface-hover); }
+        .audio-button:active:not(:disabled) { transform: translateY(4px) scale(.985); box-shadow: var(--shadow), 0 1px 0 color-mix(in srgb, var(--surface-raised) 85%, #000); }
+        .audio-button:disabled { cursor: default; }
+        .audio-button.is-speaking::after {
+            position: absolute;
+            inset: -5px;
+            border: 3px solid var(--green-bright);
+            border-radius: 28px;
+            content: "";
+            pointer-events: none;
+            animation: speaker-ring .85s ease-out infinite;
+        }
+        @keyframes speaker-ring { from { opacity: .8; transform: scale(.98); } to { opacity: 0; transform: scale(1.07); } }
+        .audio-icon { color: var(--green); font-size: clamp(44px, 11vw, 64px); line-height: 1; }
+        .audio-label { font-size: clamp(20px, 5vw, 27px); font-weight: 700; }
+        .answer-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; width: min(560px, 100%); margin: 0 auto; }
+        .answer-button {
+            min-height: 64px;
+            padding: 12px 10px;
+            border: 2px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: clamp(18px, 4vw, 22px);
+            font-weight: 700;
+            box-shadow: 0 4px 0 color-mix(in srgb, var(--surface-raised) 85%, #000);
+            transition: transform .12s ease, background-color .12s ease, border-color .12s ease, box-shadow .12s ease;
+        }
+        .answer-button:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--green); }
+        .answer-button:active { transform: translateY(3px) scale(.985); box-shadow: 0 1px 0 color-mix(in srgb, var(--surface-raised) 85%, #000); }
+        .answer-button:disabled { cursor: default; }
+        .game-screen[data-result] .answer-button.is-correct { border-color: var(--green); background: color-mix(in srgb, var(--green) 24%, var(--surface)); }
+        .game-screen[data-result="incorrect"] .answer-button.is-selected:not(.is-correct) { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 22%, var(--surface)); }
+        :root[data-theme="light"] .game-screen[data-result] .answer-button.is-correct { border-color: #15803d; background: #dcfce7; color: #14532d; }
+        :root[data-theme="light"] .game-screen[data-result="incorrect"] .answer-button.is-selected:not(.is-correct) { border-color: #b91c1c; background: #fee2e2; color: #7f1d1d; }
+        .reveal { min-height: 78px; margin: 18px 0 0; color: var(--muted); font-size: 16px; }
+        .reveal strong { color: var(--text); font-size: 20px; }
+        .score-card { position: relative; overflow: visible; }
+        .score-popup {
+            position: absolute;
+            top: -8px;
+            right: 12px;
+            color: var(--green-bright);
+            font-size: 20px;
+            font-weight: 800;
+            pointer-events: none;
+            animation: score-float .85s ease-out forwards;
+        }
+        @keyframes score-float { from { opacity: 0; transform: translateY(8px) scale(.75); } 20% { opacity: 1; } to { opacity: 0; transform: translateY(-32px) scale(1.15); } }
+        .end-screen { position: relative; text-align: center; }
+        .end-screen[hidden] { display: none; }
+        .end-screen.is-revealing .stat-card { opacity: 0; animation: result-card-reveal .42s cubic-bezier(.2, 1.2, .4, 1) forwards; }
+        .end-screen.is-revealing .stat-card:nth-child(2) { animation-delay: .62s; }
+        .end-screen.is-revealing .stat-card:nth-child(3) { animation-delay: 1.24s; }
+        @keyframes result-card-reveal { from { opacity: 0; transform: translateY(24px) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .result-dual { display: flex; justify-content: center; gap: 20px; }
+        .result-dual-item { display: grid; gap: 1px; }
+        .result-dual-label { color: var(--muted); font-size: 12px; font-weight: 500; }
+        .result-dual .stat-value { font-size: clamp(21px, 5vw, 28px); }
+        .confetti-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+        .confetti-piece {
+            position: absolute;
+            top: -12px;
+            left: var(--confetti-x);
+            width: 9px;
+            height: 13px;
+            border-radius: 2px;
+            background: var(--confetti-color);
+            animation: confetti-fall var(--confetti-duration) cubic-bezier(.2, .65, .35, 1) var(--confetti-delay) forwards;
+        }
+        @keyframes confetti-fall { to { transform: translate3d(var(--confetti-drift), 85vh, 0) rotate(760deg); opacity: .15; } }
+        .end-screen > :not(.confetti-layer) { position: relative; z-index: 2; }
+        .end-icon { margin: 0 0 8px; font-size: 64px; }
+        .end-screen h1 { margin: 0 0 22px; font-size: clamp(30px, 6vw, 42px); }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: min(700px, 100%); margin: 0 auto 25px; }
+        .stat-card { padding: 18px 12px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+        .stat-heading { margin: 0 0 5px; color: var(--muted); font-size: 14px; font-weight: 500; }
+        .stat-value { margin: 0; font-size: clamp(24px, 6vw, 34px); font-weight: 800; }
+        .play-again-button {
+            min-height: 54px;
+            padding: 10px 28px;
+            border: 0;
+            border-radius: 14px;
+            background: var(--green);
+            color: #fff;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: 700;
+            box-shadow: 0 5px 0 color-mix(in srgb, var(--green) 68%, #000);
+        }
+        .play-again-button:active { transform: translateY(3px); box-shadow: 0 2px 0 color-mix(in srgb, var(--green) 68%, #000); }
+        button:focus-visible { outline: 3px solid var(--green-bright); outline-offset: 3px; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+            .end-screen.is-revealing .stat-card { animation-delay: 0s !important; }
+        }
+        @media (max-width: 520px) {
+            .topbar { grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 7px; }
+            .back-button, .theme-toggle { width: 38px; height: 38px; }
+            .hud { gap: 5px; }
+            .hud-card { padding: 6px 3px; border-radius: 11px; }
+            .hud-label { font-size: 10px; }
+            main { padding-top: 30px; }
+            .listen-hint { margin-bottom: 22px; }
+            .audio-button { border-radius: 18px; }
+            .answer-buttons { gap: 9px; }
+            .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .stat-card:last-child { grid-column: 1 / -1; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar" aria-label="แถบสถานะเกม">
+        <a class="back-button" href="modes.html" aria-label="กลับไปหน้าเลือกมินิเกม">←</a>
+        <div class="hud">
+            <div class="hud-card timer-card" id="timerCard" role="timer" aria-label="เวลาที่เหลือ 60 วินาที">
+                <span class="hud-label">เวลา</span>
+                <span class="hud-value" id="timerValue">60s</span>
+            </div>
+            <div class="hud-card" aria-live="polite">
+                <span class="hud-label">คอมโบ</span>
+                <span class="hud-value combo-value" id="comboValue">Combo x1</span>
+            </div>
+            <div class="hud-card score-card" id="scoreCard" aria-live="polite">
+                <span class="hud-label">คะแนน</span>
+                <span class="hud-value" id="scoreValue">0</span>
+            </div>
+        </div>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="สลับธีมสี">🌙</button>
+    </header>
+
+    <main>
+        <section class="game-screen" id="gameScreen" aria-labelledby="gameTitle">
+            <h1 class="instruction" id="gameTitle">หูทองคำสปีดรัน</h1>
+            <p class="listen-hint">ฟังเสียง A และ B แล้วตอบให้ไวว่าเหมือนกันหรือคนละคำ! ตอบถูกได้ +10 × คอมโบ</p>
+            <div class="audio-buttons" aria-label="ปุ่มฟังคำศัพท์">
+                <button class="audio-button" id="audioA" type="button" aria-label="เล่นเสียง A">
+                    <span class="audio-icon" aria-hidden="true">🔊</span>
+                    <span class="audio-label">เสียง A</span>
+                </button>
+                <button class="audio-button" id="audioB" type="button" aria-label="เล่นเสียง B">
+                    <span class="audio-icon" aria-hidden="true">🔊</span>
+                    <span class="audio-label">เสียง B</span>
+                </button>
+            </div>
+            <div class="answer-buttons" aria-label="เลือกคำตอบ">
+                <button class="answer-button" type="button" data-answer="same">เหมือนกัน</button>
+                <button class="answer-button" type="button" data-answer="different">คนละคำ</button>
+            </div>
+            <p class="reveal" id="reveal" aria-live="polite">แตะปุ่มเสียงเพื่อฟังซ้ำได้ทุกเมื่อ</p>
+        </section>
+
+        <section class="end-screen" id="endScreen" aria-labelledby="endTitle" hidden>
+            <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+            <p class="end-icon" aria-hidden="true">🏁</p>
+            <h1 id="endTitle">หมดเวลา!</h1>
+            <div class="stats-grid" aria-label="สรุปผลสปีดรัน">
+                <article class="stat-card">
+                    <h2 class="stat-heading">คะแนนรวม</h2>
+                    <p class="stat-value" id="finalScore">0</p>
+                </article>
+                <article class="stat-card">
+                    <h2 class="stat-heading">คอมโบสูงสุด</h2>
+                    <p class="stat-value" id="finalCombo">x1</p>
+                </article>
+                <article class="stat-card">
+                    <h2 class="stat-heading">ผลการตอบ</h2>
+                    <div class="result-dual">
+                        <div class="result-dual-item">
+                            <span class="result-dual-label">ตอบถูก</span>
+                            <p class="stat-value" id="finalCorrect">0</p>
+                        </div>
+                        <div class="result-dual-item">
+                            <span class="result-dual-label">แม่นยำ</span>
+                            <p class="stat-value" id="finalAccuracy">0%</p>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <button class="play-again-button" id="playAgainButton" type="button">เล่นอีกครั้ง</button>
+        </section>
+    </main>
+
+    <script src="js/theme.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var WORD_PAIRS = [
+                { words: ['cold', 'gold'], meanings: ['หนาว', 'ทอง'] },
+                { words: ['sleep', 'sheep'], meanings: ['นอนหลับ', 'แกะ'] },
+                { words: ['right', 'light'], meanings: ['ถูกต้อง / ขวา', 'แสง / เบา'] },
+                { words: ['card', 'guard'], meanings: ['บัตร / ไพ่', 'ยาม / ปกป้อง'] },
+                { words: ['walk', 'work'], meanings: ['เดิน', 'ทำงาน'] },
+                { words: ['hear', 'year'], meanings: ['ได้ยิน', 'ปี'] },
+                { words: ['ship', 'sheep'], meanings: ['เรือ', 'แกะ'] },
+                { words: ['fast', 'first'], meanings: ['เร็ว', 'อันดับแรก'] },
+                { words: ['think', 'sink'], meanings: ['คิด', 'อ่างล้างจาน / จม'] },
+                { words: ['rice', 'lice'], meanings: ['ข้าว', 'เหา'] },
+                { words: ['fun', 'fan'], meanings: ['สนุก', 'พัดลม / แฟนคลับ'] },
+                { words: ['coat', 'goat'], meanings: ['เสื้อโค้ต', 'แพะ'] },
+                { words: ['berry', 'very'], meanings: ['ผลเบอร์รี', 'มาก / อย่างยิ่ง'] },
+                { words: ['cheap', 'sheep'], meanings: ['ราคาถูก', 'แกะ'] },
+                { words: ['tree', 'three'], meanings: ['ต้นไม้', 'สาม'] },
+                { words: ['free', 'three'], meanings: ['ฟรี / อิสระ', 'สาม'] },
+                { words: ['bat', 'bad'], meanings: ['ค้างคาว / ไม้ตี', 'แย่'] },
+                { words: ['cap', 'cab'], meanings: ['หมวกแก๊ป', 'รถแท็กซี่'] },
+                { words: ['rice', 'rise'], meanings: ['ข้าว', 'ขึ้น / เพิ่มขึ้น'] },
+                { words: ['price', 'prize'], meanings: ['ราคา', 'รางวัล'] },
+                { words: ['fan', 'van'], meanings: ['พัดลม / แฟนคลับ', 'รถตู้'] },
+                { words: ['boat', 'vote'], meanings: ['เรือ', 'ลงคะแนน'] },
+                { words: ['west', 'vest'], meanings: ['ทิศตะวันตก', 'เสื้อกั๊ก'] },
+                { words: ['best', 'vest'], meanings: ['ดีที่สุด', 'เสื้อกั๊ก'] },
+                { words: ['sink', 'sing'], meanings: ['อ่างล้างจาน / จม', 'ร้องเพลง'] },
+                { words: ['light', 'night'], meanings: ['แสง / เบา', 'กลางคืน'] },
+                { words: ['late', 'rate'], meanings: ['สาย / ช้า', 'อัตรา'] },
+                { words: ['lake', 'like'], meanings: ['ทะเลสาบ', 'ชอบ'] },
+                { words: ['seat', 'sheet'], meanings: ['ที่นั่ง', 'ผ้าปู / แผ่น'] },
+                { words: ['bat', 'bet'], meanings: ['ค้างคาว / ไม้ตี', 'เดิมพัน'] },
+                { words: ['coat', 'code'], meanings: ['เสื้อโค้ต', 'รหัส'] },
+                { words: ['rice', 'nice'], meanings: ['ข้าว', 'ดี / น่ารัก'] },
+                { words: ['glass', 'grass'], meanings: ['แก้ว', 'หญ้า'] },
+                { words: ['play', 'pray'], meanings: ['เล่น', 'สวดมนต์'] },
+                { words: ['plane', 'plan'], meanings: ['เครื่องบิน', 'วางแผน'] },
+                { words: ['blue', 'glue'], meanings: ['สีน้ำเงิน', 'กาว'] },
+                { words: ['sun', 'fun'], meanings: ['ดวงอาทิตย์', 'สนุก'] },
+                { words: ['mail', 'nail'], meanings: ['จดหมาย', 'เล็บ / ตะปู'] },
+                { words: ['dear', 'fear'], meanings: ['ที่รัก', 'ความกลัว'] },
+                { words: ['whole', 'role'], meanings: ['ทั้งหมด', 'บทบาท'] },
+                { words: ['know', 'snow'], meanings: ['รู้', 'หิมะ'] },
+                { words: ['pair', 'bear'], meanings: ['คู่', 'หมี'] },
+                { words: ['weak', 'leak'], meanings: ['อ่อนแอ', 'รั่ว / การรั่วไหล'] },
+                { words: ['eight', 'late'], meanings: ['แปด', 'สาย / ช้า'] },
+                { words: ['road', 'load'], meanings: ['ถนน', 'บรรทุก / ภาระ'] },
+                { words: ['wait', 'wet'], meanings: ['รอ', 'เปียก'] },
+                { words: ['weather', 'feather'], meanings: ['สภาพอากาศ', 'ขนนก'] },
+                { words: ['cloud', 'crowd'], meanings: ['เมฆ', 'ฝูงชน'] },
+                { words: ['write', 'right'], meanings: ['เขียน', 'ถูกต้อง / ขวา'] },
+                { words: ['their', 'bear'], meanings: ['ของพวกเขา', 'หมี'] },
+                { words: ['peace', 'lease'], meanings: ['สันติภาพ', 'สัญญาเช่า'] },
+                { words: ['sail', 'fail'], meanings: ['แล่นเรือ', 'ล้มเหลว'] },
+                { words: ['one', 'on'], meanings: ['หนึ่ง', 'บน'] },
+                { words: ['new', 'few'], meanings: ['ใหม่', 'น้อย / ไม่กี่'] },
+                { words: ['knight', 'light'], meanings: ['อัศวิน', 'แสง / เบา'] },
+                { words: ['flower', 'power'], meanings: ['ดอกไม้', 'พลัง'] }
+            ];
+            var ROUND_SECONDS = 60;
+            var timerInterval = null;
+            var advanceTimeout = null;
+            var currentQuestion = null;
+            var remainingMs = ROUND_SECONDS * 1000;
+            var questionLocked = false;
+            var gameEnded = false;
+            var score = 0;
+            var combo = 1;
+            var highestCombo = 1;
+            var correctAnswers = 0;
+            var answeredQuestions = 0;
+            var cachedEnglishVoice = null;
+            var roundEndsAt = 0;
+            var lastWarningSecond = ROUND_SECONDS;
+            var audioContext = null;
+            var activeSpeakingButton = null;
+            var resultTimeouts = [];
+
+            var timerCard = document.getElementById('timerCard');
+            var timerValue = document.getElementById('timerValue');
+            var comboValue = document.getElementById('comboValue');
+            var scoreValue = document.getElementById('scoreValue');
+            var scoreCard = document.getElementById('scoreCard');
+            var gameScreen = document.getElementById('gameScreen');
+            var endScreen = document.getElementById('endScreen');
+            var confettiLayer = document.getElementById('confettiLayer');
+            var reveal = document.getElementById('reveal');
+            var audioButtons = [document.getElementById('audioA'), document.getElementById('audioB')];
+            var answerButtons = Array.prototype.slice.call(document.querySelectorAll('.answer-button'));
+
+            function getAudioContext() {
+                var AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextConstructor) return null;
+                if (!audioContext) audioContext = new AudioContextConstructor();
+                if (audioContext.state === 'suspended') {
+                    var resumePromise = audioContext.resume();
+                    if (resumePromise && typeof resumePromise.catch === 'function') {
+                        resumePromise.catch(function (error) {
+                            console.warn('Web Audio could not resume for Sound Duel.', error);
+                        });
+                    }
+                }
+                return audioContext;
+            }
+
+            function playTone(frequency, duration, volume) {
+                var context = getAudioContext();
+                if (!context) return;
+                var oscillator = context.createOscillator();
+                var gain = context.createGain();
+                var now = context.currentTime;
+                oscillator.type = 'triangle';
+                oscillator.frequency.setValueAtTime(frequency, now);
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+                oscillator.connect(gain);
+                gain.connect(context.destination);
+                oscillator.start(now);
+                oscillator.stop(now + duration + 0.02);
+            }
+
+            function clearResultTimeouts() {
+                resultTimeouts.forEach(function (timeoutId) { window.clearTimeout(timeoutId); });
+                resultTimeouts = [];
+            }
+
+            function animateCount(element, target, prefix, suffix, delay, withSound) {
+                var steps = 8;
+                for (var step = 1; step <= steps; step += 1) {
+                    (function (countStep) {
+                        var timeoutId = window.setTimeout(function () {
+                            element.textContent = prefix + Math.round(target * countStep / steps) + suffix;
+                            if (withSound) playTone(390 + countStep * 42, 0.075, 0.19);
+                        }, delay + countStep * 72);
+                        resultTimeouts.push(timeoutId);
+                    }(step));
+                }
+            }
+
+            function launchConfetti() {
+                while (confettiLayer.firstChild) confettiLayer.removeChild(confettiLayer.firstChild);
+                var colors = ['#22c55e', '#38bdf8', '#facc15', '#fb7185', '#a78bfa'];
+                for (var index = 0; index < 36; index += 1) {
+                    var piece = document.createElement('span');
+                    piece.className = 'confetti-piece';
+                    piece.style.setProperty('--confetti-x', Math.round(Math.random() * 100) + '%');
+                    piece.style.setProperty('--confetti-drift', Math.round(Math.random() * 160 - 80) + 'px');
+                    piece.style.setProperty('--confetti-duration', (2.4 + Math.random() * 1.4) + 's');
+                    piece.style.setProperty('--confetti-delay', (Math.random() * 0.35) + 's');
+                    piece.style.setProperty('--confetti-color', colors[index % colors.length]);
+                    confettiLayer.appendChild(piece);
+                }
+                resultTimeouts.push(window.setTimeout(function () {
+                    while (confettiLayer.firstChild) confettiLayer.removeChild(confettiLayer.firstChild);
+                }, 4500));
+            }
+
+            function animateCombo(className) {
+                comboValue.classList.remove('is-pop', 'is-reset');
+                void comboValue.offsetWidth;
+                comboValue.classList.add(className);
+            }
+
+            function showScorePopup(points) {
+                var popup = document.createElement('span');
+                popup.className = 'score-popup';
+                popup.setAttribute('aria-hidden', 'true');
+                popup.textContent = '+' + points;
+                scoreCard.appendChild(popup);
+                window.setTimeout(function () {
+                    if (popup.parentNode) popup.parentNode.removeChild(popup);
+                }, 900);
+            }
+
+            function stopSpeaking() {
+                audioButtons.forEach(function (button) { button.classList.remove('is-speaking'); });
+                activeSpeakingButton = null;
+            }
+
+            function updateAvailableVoices() {
+                if (!('speechSynthesis' in window)) return;
+                var voices = window.speechSynthesis.getVoices();
+                cachedEnglishVoice = voices.find(function (voice) {
+                    return /^Google (US|UK) English/i.test(voice.name);
+                }) || voices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) && voice.localService === true;
+                }) || voices.find(function (voice) {
+                    return /^en-(US|GB)$/i.test(voice.lang) && /(natural|online|neural)/i.test(voice.name);
+                }) || voices.find(function (voice) {
+                    return /^en-US$/i.test(voice.lang);
+                }) || voices.find(function (voice) {
+                    return /^en-/i.test(voice.lang);
+                });
+            }
+
+            function makeQuestion() {
+                var pair = WORD_PAIRS[Math.floor(Math.random() * WORD_PAIRS.length)];
+                var same = Math.random() < 0.5;
+                var firstIndex = Math.random() < 0.5 ? 0 : 1;
+                var secondIndex = same ? firstIndex : 1 - firstIndex;
+                currentQuestion = {
+                    pair: pair,
+                    words: [pair.words[firstIndex], pair.words[secondIndex]],
+                    meanings: [pair.meanings[firstIndex], pair.meanings[secondIndex]],
+                    answer: same ? 'same' : 'different'
+                };
+                questionLocked = false;
+                gameScreen.removeAttribute('data-result');
+                answerButtons.forEach(function (button) {
+                    button.disabled = false;
+                    button.classList.remove('is-selected', 'is-correct');
+                });
+                audioButtons.forEach(function (button) { button.disabled = false; });
+                reveal.textContent = 'แตะปุ่มเสียงเพื่อฟังซ้ำได้ทุกเมื่อ';
+            }
+
+            function playWord(index) {
+                if (gameEnded || questionLocked) return;
+                getAudioContext();
+                if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') {
+                    reveal.textContent = 'เบราว์เซอร์นี้ไม่รองรับการอ่านออกเสียง';
+                    return;
+                }
+                updateAvailableVoices();
+                stopSpeaking();
+                if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                    window.speechSynthesis.cancel();
+                }
+                var utterance = new SpeechSynthesisUtterance(currentQuestion.words[index]);
+                utterance.lang = cachedEnglishVoice ? cachedEnglishVoice.lang : 'en-US';
+                if (cachedEnglishVoice) utterance.voice = cachedEnglishVoice;
+                utterance.rate = 1.0;
+                utterance.onstart = function () {
+                    activeSpeakingButton = audioButtons[index];
+                    activeSpeakingButton.classList.add('is-speaking');
+                };
+                utterance.onend = function () {
+                    if (activeSpeakingButton === audioButtons[index]) stopSpeaking();
+                };
+                utterance.onerror = function (event) {
+                    if (activeSpeakingButton === audioButtons[index]) stopSpeaking();
+                    if (event.error && event.error !== 'canceled' && event.error !== 'interrupted') {
+                        reveal.textContent = 'เล่นเสียงไม่สำเร็จ ลองแตะปุ่มเสียงอีกครั้ง';
+                        console.warn('Speech synthesis failed for Sound Duel.', event.error);
+                    }
+                };
+                if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function updateHud() {
+                var seconds = Math.max(0, Math.ceil(remainingMs / 1000));
+                timerValue.textContent = seconds + 's';
+                timerCard.classList.toggle('is-urgent', seconds <= 10);
+                timerCard.setAttribute('aria-label', 'เวลาที่เหลือ ' + seconds + ' วินาที');
+                if (seconds < lastWarningSecond && seconds <= 5 && seconds > 0) {
+                    playTone(500 + seconds * 48, 0.07, 0.18);
+                }
+                lastWarningSecond = seconds;
+                comboValue.textContent = 'Combo x' + combo;
+                scoreValue.textContent = String(score);
+            }
+
+            function answerQuestion(button) {
+                if (gameEnded || questionLocked || !currentQuestion) return;
+                getAudioContext();
+                questionLocked = true;
+                answeredQuestions += 1;
+                var previousCombo = combo;
+                answerButtons.forEach(function (answerButton) {
+                    answerButton.disabled = true;
+                    answerButton.classList.toggle('is-selected', answerButton === button);
+                    answerButton.classList.toggle('is-correct', answerButton.dataset.answer === currentQuestion.answer);
+                });
+                audioButtons.forEach(function (audioButton) { audioButton.disabled = true; });
+                stopSpeaking();
+                var isCorrect = button.dataset.answer === currentQuestion.answer;
+                var pointsEarned = isCorrect ? 10 * combo : 0;
+                if (isCorrect) {
+                    gameScreen.dataset.result = 'correct';
+                    score += pointsEarned;
+                    correctAnswers += 1;
+                    playTone(520 + (combo - 1) * 92, 0.12, 0.21);
+                    combo = Math.min(5, combo + 1);
+                    highestCombo = Math.max(highestCombo, combo);
+                    animateCombo('is-pop');
+                    showScorePopup(pointsEarned);
+                } else {
+                    gameScreen.dataset.result = 'incorrect';
+                    combo = 1;
+                    playTone(145, 0.2, 0.22);
+                    if (previousCombo > 1) animateCombo('is-reset');
+                }
+                updateHud();
+                reveal.innerHTML = 'เสียง A: <strong>' + currentQuestion.words[0] + '</strong> — ' + currentQuestion.meanings[0] +
+                    '<br>เสียง B: <strong>' + currentQuestion.words[1] + '</strong> — ' + currentQuestion.meanings[1] +
+                    '<br>' + (isCorrect ? 'ถูกต้อง! +' + pointsEarned + ' คะแนน' : 'คำตอบที่ถูก: ' +
+                        (currentQuestion.answer === 'same' ? 'เหมือนกัน' : 'คนละคำ'));
+                advanceTimeout = window.setTimeout(function () {
+                    if (!gameEnded) makeQuestion();
+                }, isCorrect ? 450 : 700);
+            }
+
+            function finishGame() {
+                if (gameEnded) return;
+                gameEnded = true;
+                remainingMs = 0;
+                window.clearInterval(timerInterval);
+                window.clearTimeout(advanceTimeout);
+                clearResultTimeouts();
+                stopSpeaking();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                updateHud();
+                var accuracy = answeredQuestions ? Math.round((correctAnswers / answeredQuestions) * 100) : 0;
+                var finalScore = document.getElementById('finalScore');
+                var finalCombo = document.getElementById('finalCombo');
+                var finalCorrect = document.getElementById('finalCorrect');
+                var finalAccuracy = document.getElementById('finalAccuracy');
+                finalScore.textContent = '0';
+                finalCombo.textContent = 'x0';
+                finalCorrect.textContent = '0';
+                finalAccuracy.textContent = '0%';
+                gameScreen.hidden = true;
+                endScreen.hidden = false;
+                endScreen.classList.remove('is-revealing');
+                void endScreen.offsetWidth;
+                endScreen.classList.add('is-revealing');
+                launchConfetti();
+                animateCount(finalScore, score, '', '', 0, true);
+                animateCount(finalCombo, highestCombo, 'x', '', 620, true);
+                animateCount(finalCorrect, correctAnswers, '', '', 1240, true);
+                animateCount(finalAccuracy, accuracy, '', '%', 1240, false);
+                document.getElementById('playAgainButton').focus();
+            }
+
+            function startGame() {
+                window.clearInterval(timerInterval);
+                window.clearTimeout(advanceTimeout);
+                clearResultTimeouts();
+                stopSpeaking();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                while (confettiLayer.firstChild) confettiLayer.removeChild(confettiLayer.firstChild);
+                endScreen.classList.remove('is-revealing');
+                score = 0;
+                combo = 1;
+                highestCombo = 1;
+                correctAnswers = 0;
+                answeredQuestions = 0;
+                remainingMs = ROUND_SECONDS * 1000;
+                lastWarningSecond = ROUND_SECONDS;
+                questionLocked = false;
+                gameEnded = false;
+                gameScreen.hidden = false;
+                endScreen.hidden = true;
+                makeQuestion();
+                updateHud();
+                roundEndsAt = Date.now() + remainingMs;
+                timerInterval = window.setInterval(function () {
+                    remainingMs = Math.max(0, roundEndsAt - Date.now());
+                    updateHud();
+                    if (remainingMs <= 0) finishGame();
+                }, 100);
+            }
+
+            audioButtons.forEach(function (button, index) {
+                button.addEventListener('click', function () { playWord(index); });
+            });
+            answerButtons.forEach(function (button) {
+                button.addEventListener('click', function () { answerQuestion(button); });
+            });
+            document.getElementById('playAgainButton').addEventListener('click', startGame);
+            if ('speechSynthesis' in window) {
+                updateAvailableVoices();
+                if (typeof window.speechSynthesis.addEventListener === 'function') {
+                    window.speechSynthesis.addEventListener('voiceschanged', updateAvailableVoices);
+                } else {
+                    window.speechSynthesis.onvoiceschanged = updateAvailableVoices;
+                }
+            }
+            startGame();
+        }());
+    </script>
+</body>
+</html>

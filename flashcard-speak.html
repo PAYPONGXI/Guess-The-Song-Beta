@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
+    </script>
+    <title>ไพ่ทายคำจากเพลง - Guess The Song</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page-bg: #121212;
+            --surface: #181818;
+            --surface-raised: #242424;
+            --surface-hover: #282828;
+            --text: #ffffff;
+            --muted: #b3b3b3;
+            --line: rgba(255,255,255,.08);
+            --green: #1db954;
+            --danger: #ef4444;
+            --gold: #facc15;
+            --shadow: 0 20px 55px rgba(0,0,0,.22);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page-bg: #f0f2f5;
+            --surface: #ffffff;
+            --surface-raised: #e9ecef;
+            --surface-hover: #e8ebee;
+            --text: #17191c;
+            --muted: #686e76;
+            --line: #d5dbe1;
+            --green: #16a34a;
+            --danger: #dc3545;
+            --gold: #d49b00;
+            --shadow: 0 20px 55px rgba(30,40,55,.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            transition: background-color .35s ease, color .35s ease;
+        }
+
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 50% -18%, rgba(30,215,96,.11), transparent 46%);
+            content: "";
+            pointer-events: none;
+        }
+
+        button, input { font: inherit; }
+        button { color: inherit; }
+        [hidden] { display: none !important; }
+
+        .topbar {
+            width: min(820px, calc(100% - 36px));
+            min-height: 76px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .round-button {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+            text-decoration: none;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .round-button:hover { background: var(--surface-hover); transform: translateY(-1px); }
+        .progress-wrap { display: flex; align-items: center; gap: 13px; }
+        .progress-track { height: 12px; flex: 1; overflow: hidden; border-radius: 999px; background: var(--surface-raised); }
+        .progress-fill { width: 10%; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s ease; }
+        .progress-label { min-width: 46px; color: var(--muted); font-size: 14px; font-weight: 600; text-align: right; }
+
+        main {
+            width: min(620px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 32px 0 64px;
+        }
+
+        .question-screen { text-align: center; }
+        .question-heading {
+            margin: 0 0 24px;
+            font-size: clamp(25px, 5vw, 34px);
+            font-weight: 700;
+        }
+
+        .card-stack {
+            position: relative;
+            width: min(450px, 100%);
+            margin: 0 auto 34px;
+            padding: 0 12px 12px;
+        }
+
+        .card-stack::before, .card-stack::after {
+            position: absolute;
+            inset: 10px 24px 0;
+            z-index: -1;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: var(--surface-raised);
+            content: "";
+            transform: rotate(3deg);
+        }
+
+        .card-stack::after {
+            inset: 6px 18px 4px;
+            background: var(--surface-hover);
+            transform: rotate(-2deg);
+        }
+
+        .flashcard {
+            display: flex;
+            min-height: 275px;
+            flex-direction: column;
+            justify-content: center;
+            padding: 30px 24px;
+            border: 2px solid var(--line);
+            border-radius: 24px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            transform-style: preserve-3d;
+            transition: border-color .2s ease, transform .25s ease;
+        }
+
+        .flashcard.is-correct { border-color: var(--green); animation: correctBounce .55s cubic-bezier(.2,.8,.25,1.2) both; }
+        .flashcard.is-wrong { border-color: var(--danger); animation: wrongShake .4s ease-in-out; }
+        .flashcard.is-flipped { border-color: var(--gold); animation: cardFlip .62s cubic-bezier(.2,.8,.25,1) both; }
+        .flashcard.card-advance-in { animation: cardAdvanceIn .42s cubic-bezier(.2,.8,.25,1) both; }
+        .thai-word { margin: 0; font-size: clamp(42px, 9vw, 64px); font-weight: 700; line-height: 1.2; }
+        .english-answer { margin: 13px 0 0; color: var(--green); font-size: clamp(25px, 6vw, 36px); font-weight: 700; }
+        .flashcard.is-wrong .english-answer { color: var(--danger); }
+        .flashcard.is-flipped .english-answer { color: var(--gold); }
+        .song-hint { margin: 22px 0 0; color: var(--muted); font-size: 15px; }
+        .song-hint strong { color: var(--text); font-weight: 500; }
+        .score-line { margin: -20px 0 20px; color: var(--muted); font-size: 14px; }
+
+        .control-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+        .mic-button {
+            display: grid;
+            width: 88px;
+            height: 88px;
+            place-items: center;
+            border: 0;
+            border-radius: 28px;
+            background: linear-gradient(145deg, #1ed760, #13a94a);
+            box-shadow: 0 6px 0 #087b35, 0 12px 30px rgba(29,185,84,.23);
+            color: #07180d;
+            cursor: pointer;
+            font-size: 42px;
+            transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+        }
+
+        .mic-button:hover:not(:disabled) { transform: translateY(-3px); filter: brightness(1.05); }
+        .mic-button:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #087b35; }
+        .mic-button.is-listening { animation: micPulse 1s ease-in-out infinite; }
+        .mic-button:disabled { cursor: not-allowed; opacity: .58; }
+        .flip-button {
+            display: grid;
+            width: 58px;
+            height: 58px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: var(--surface);
+            cursor: pointer;
+            font-size: 25px;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+
+        .flip-button:hover:not(:disabled) { background: var(--surface-hover); transform: translateY(-2px); }
+        .flip-button:disabled { cursor: default; opacity: .6; }
+        .mic-caption { margin: 13px 0 0; color: var(--muted); font-size: 14px; }
+        .status-message { min-height: 28px; margin: 17px 0 0; font-size: 16px; font-weight: 600; }
+        .status-message[data-state="error"] { color: var(--danger); }
+        .status-message[data-state="success"] { color: var(--green); }
+        .retry-actions { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 6px; }
+        .skip-link, .type-toggle {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .skip-link:hover, .type-toggle:hover { color: var(--text); }
+        .type-toggle { margin-top: 22px; text-decoration: none; }
+        .type-form { display: flex; width: min(420px, 100%); gap: 9px; margin: 14px auto 0; }
+        .answer-input {
+            min-width: 0;
+            flex: 1;
+            min-height: 48px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            outline: 0;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .answer-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(29,185,84,.15); }
+        .check-button, .continue-button, .play-again-button {
+            min-height: 48px;
+            padding: 10px 22px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--green);
+            box-shadow: 0 4px 0 color-mix(in srgb, var(--green) 68%, #000);
+            color: #07180d;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 700;
+            transition: filter .2s ease, transform .2s ease;
+        }
+
+        .check-button:hover, .continue-button:hover, .play-again-button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .check-button:active, .continue-button:active, .play-again-button:active { transform: translateY(3px); }
+        .continue-button { width: min(420px, 100%); margin-top: 19px; }
+
+        .end-screen { padding: 42px 0; text-align: center; }
+        .end-icon { margin: 0 0 8px; font-size: 54px; }
+        .end-screen h1 { margin: 0 0 10px; font-size: 32px; }
+        .end-subtitle { margin: 0; color: var(--muted); }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 28px auto; }
+        .stat-card {
+            display: flex;
+            min-width: 0;
+            min-height: 120px;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            padding: 16px 8px;
+            border: 2px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            opacity: 0;
+            transform: translateY(14px) scale(.96);
+        }
+
+        .stat-card-score { border-color: var(--gold); }
+        .stat-card-accuracy { border-color: var(--green); }
+        .stat-card-time { border-color: #60a5fa; }
+        .stat-card.is-revealed { animation: statCardReveal .4s cubic-bezier(.2,.8,.25,1.15) both; }
+        .stat-card-score.is-landed .stat-value { animation: scorePopIn .32s cubic-bezier(.2,.8,.25,1.2) both; }
+        .stat-heading { margin: 0; color: var(--muted); font-size: 14px; font-weight: 600; }
+        .stat-value { margin: 0; font-size: clamp(22px, 5vw, 32px); font-weight: 800; line-height: 1.2; }
+        .stat-card-score .stat-value { color: var(--gold); }
+        .play-again-button { width: min(420px, 100%); }
+
+        :root[data-theme="light"] .check-button,
+        :root[data-theme="light"] .continue-button,
+        :root[data-theme="light"] .play-again-button { color: #ffffff; }
+
+        @keyframes micPulse {
+            50% { transform: scale(1.06); box-shadow: 0 8px 26px rgba(29,185,84,.48); }
+        }
+
+        @keyframes cardFlip {
+            0% { transform: perspective(900px) rotateY(0deg) scale(1); }
+            50% { transform: perspective(900px) rotateY(180deg) scale(.97); }
+            100% { transform: perspective(900px) rotateY(360deg) scale(1); }
+        }
+
+        @keyframes correctBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            35% { transform: translateY(-9px) scale(1.025); }
+            65% { transform: translateY(2px) scale(.99); }
+        }
+
+        @keyframes cardAdvanceIn {
+            from { opacity: .45; transform: translateY(18px) scale(.97) rotateX(5deg); }
+            to { opacity: 1; transform: translateY(0) scale(1) rotateX(0); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes statCardReveal {
+            from { opacity: 0; transform: translateY(14px) scale(.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes scorePopIn {
+            50% { transform: scale(1.12); }
+            100% { transform: scale(1); }
+        }
+
+        .confetti-burst { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; }
+        .confetti-burst span {
+            position: absolute;
+            top: 26%;
+            left: 50%;
+            width: 9px;
+            height: 13px;
+            border-radius: 2px;
+            background: var(--confetti-color);
+            animation: confettiBurst var(--confetti-duration) cubic-bezier(.15,.65,.3,1) forwards;
+        }
+        .confetti-burst span:nth-child(3n) { border-radius: 50%; }
+
+        @keyframes confettiBurst {
+            to {
+                opacity: 0;
+                transform: translate3d(var(--travel-x), var(--travel-y), 0) rotate(var(--confetti-rotation));
+            }
+        }
+
+        :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+        @media (max-width: 480px) {
+            .topbar { gap: 10px; }
+            main { padding-top: 25px; }
+            .flashcard { min-height: 250px; padding: 24px 16px; }
+            .control-row { gap: 15px; }
+            .stats-grid { gap: 8px; }
+            .stat-card { min-height: 108px; padding-inline: 5px; }
+            .stat-heading { font-size: 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <a class="round-button" href="modes.html" aria-label="กลับไปหน้าเลือกมินิเกม">←</a>
+        <div class="progress-wrap" aria-label="ความคืบหน้า">
+            <div class="progress-track" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <span class="progress-label" id="progressLabel">1 / 10</span>
+        </div>
+        <button class="round-button" id="themeToggleBtn" type="button" aria-label="สลับธีมสี">🌙</button>
+    </header>
+
+    <main>
+        <section class="question-screen" id="questionScreen" aria-labelledby="questionHeading">
+            <h1 class="question-heading" id="questionHeading">แปลคำต่อไปนี้</h1>
+            <p class="score-line" id="scoreLine">คะแนน 0</p>
+            <div class="card-stack">
+                <article class="flashcard" id="flashcard" aria-live="polite">
+                    <p class="thai-word" id="thaiWord"></p>
+                    <p class="english-answer" id="englishAnswer" hidden></p>
+                    <p class="song-hint">คำใบ้จากเพลง <strong id="songTitle"></strong> · <span id="artist"></span></p>
+                </article>
+            </div>
+            <div class="control-row">
+                <button class="mic-button" id="micButton" type="button" aria-label="กดเพื่อพูดคำตอบ">🎙️</button>
+                <button class="flip-button" id="flipButton" type="button" aria-label="พลิกไพ่เพื่อดูคำตอบ">🔄</button>
+            </div>
+            <p class="mic-caption" id="micCaption">แตะไมค์แล้วพูดคำตอบภาษาอังกฤษ</p>
+            <p class="status-message" id="statusMessage" role="status" aria-live="polite"></p>
+            <div class="retry-actions" id="retryActions" hidden>
+                <span>ลองพูดตามอีกครั้ง!</span>
+                <button class="skip-link" id="skipButton" type="button">ข้ามข้อนี้</button>
+            </div>
+            <button class="type-toggle" id="typeToggle" type="button" aria-expanded="false" aria-controls="typeForm">พิมพ์คำตอบของฉัน</button>
+            <form class="type-form" id="typeForm" hidden>
+                <input class="answer-input" id="answerInput" type="text" autocomplete="off" placeholder="พิมพ์คำตอบภาษาอังกฤษ" aria-label="คำตอบภาษาอังกฤษ">
+                <button class="check-button" type="submit">ตรวจ</button>
+            </form>
+            <button class="continue-button" id="continueButton" type="button" hidden>ไปต่อ</button>
+        </section>
+
+        <section class="end-screen" id="endScreen" aria-labelledby="endHeading" hidden>
+            <p class="end-icon" aria-hidden="true">🎉</p>
+            <h1 id="endHeading">เก่งมาก!</h1>
+            <p class="end-subtitle">จบภารกิจแปลคำจากเพลงแล้ว</p>
+            <div class="stats-grid">
+                <article class="stat-card stat-card-score">
+                    <h2 class="stat-heading">คะแนนที่ได้</h2>
+                    <p class="stat-value" id="finalScore">0</p>
+                </article>
+                <article class="stat-card stat-card-accuracy">
+                    <h2 class="stat-heading">ความแม่นยำ</h2>
+                    <p class="stat-value" id="finalAccuracy">0%</p>
+                </article>
+                <article class="stat-card stat-card-time">
+                    <h2 class="stat-heading">เวลาที่ใช้</h2>
+                    <p class="stat-value" id="finalTime">0:00</p>
+                </article>
+            </div>
+            <button class="play-again-button" id="playAgainButton" type="button">เล่นอีกครั้ง</button>
+        </section>
+    </main>
+
+    <script src="js/flashcard-data.js"></script>
+    <script src="js/theme.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var QUESTION_COUNT = 10;
+            var PLAYED_STORAGE_KEY = 'gts_flashcard_played';
+            var questions = FLASHCARD_ITEMS.slice();
+            var roundQuestions = [];
+            var questionIndex = 0;
+            var score = 0;
+            var attempts = 0;
+            var correctAttempts = 0;
+            var startTime = 0;
+            var recognition = null;
+            var cachedEnglishVoice = null;
+            var audioContext = null;
+            var revealScaleFrequencies = [
+                523.25, 587.33, 659.25, 698.46, 783.99,
+                880, 987.77, 1046.5, 1174.66, 1318.51
+            ];
+            var revealRunId = 0;
+            var revealTimeouts = [];
+            var revealAnimationFrame = null;
+
+            var questionScreen = document.getElementById('questionScreen');
+            var endScreen = document.getElementById('endScreen');
+            var flashcard = document.getElementById('flashcard');
+            var thaiWord = document.getElementById('thaiWord');
+            var englishAnswer = document.getElementById('englishAnswer');
+            var songTitle = document.getElementById('songTitle');
+            var artist = document.getElementById('artist');
+            var progressFill = document.getElementById('progressFill');
+            var progressTrack = document.querySelector('.progress-track');
+            var progressLabel = document.getElementById('progressLabel');
+            var scoreLine = document.getElementById('scoreLine');
+            var micButton = document.getElementById('micButton');
+            var micCaption = document.getElementById('micCaption');
+            var flipButton = document.getElementById('flipButton');
+            var statusMessage = document.getElementById('statusMessage');
+            var retryActions = document.getElementById('retryActions');
+            var skipButton = document.getElementById('skipButton');
+            var typeToggle = document.getElementById('typeToggle');
+            var typeForm = document.getElementById('typeForm');
+            var answerInput = document.getElementById('answerInput');
+            var continueButton = document.getElementById('continueButton');
+
+            function playSoundEffect(type, frequency, volume, duration) {
+                var soundEffects = {
+                    select: [{ frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.22 }],
+                    flip: [
+                        { frequency: 659.25, duration: 0.12, volume: 0.18 },
+                        { frequency: 880, offset: 0.08, duration: 0.18, volume: 0.18 }
+                    ],
+                    correct: [
+                        { frequency: 523.25, duration: 0.16, volume: 0.26 },
+                        { frequency: 783.99, offset: 0.12, duration: 0.2, volume: 0.26 }
+                    ],
+                    incorrect: [
+                        { frequency: 329.63, duration: 0.18, volume: 0.24 },
+                        { frequency: 261.63, offset: 0.13, duration: 0.22, volume: 0.24 }
+                    ],
+                    scorePop: [
+                        { frequency: 783.99, duration: 0.12, volume: 0.26 },
+                        { frequency: 1046.5, offset: 0.08, duration: 0.2, volume: 0.26 }
+                    ],
+                    timePop: [
+                        { frequency: 659.25, duration: 0.09, volume: 0.2 },
+                        { frequency: 880, offset: 0.06, duration: 0.12, volume: 0.2 }
+                    ],
+                    complete: [
+                        { frequency: 523.25, duration: 0.17, volume: 0.26 },
+                        { frequency: 659.25, offset: 0.12, duration: 0.17, volume: 0.26 },
+                        { frequency: 783.99, offset: 0.24, duration: 0.17, volume: 0.26 },
+                        { frequency: 1046.5, offset: 0.36, duration: 0.25, volume: 0.26 }
+                    ],
+                    encourage: [
+                        { frequency: 392, duration: 0.22, volume: 0.22 },
+                        { frequency: 493.88, offset: 0.08, duration: 0.25, volume: 0.22 },
+                        { frequency: 587.33, offset: 0.16, duration: 0.3, volume: 0.22 }
+                    ],
+                    revealTick: [{
+                        frequency: frequency || 520,
+                        duration: duration === undefined ? 0.15 : duration,
+                        volume: volume === undefined ? 0.18 : volume
+                    }]
+                };
+                var notes = soundEffects[type];
+                var AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+                if (!notes || !AudioContextConstructor) return;
+                if (!audioContext) audioContext = new AudioContextConstructor();
+
+                function scheduleNotes() {
+                    var now = audioContext.currentTime;
+                    notes.forEach(function (note) {
+                        var startAt = now + (note.offset || 0);
+                        var endAt = startAt + note.duration;
+                        var oscillator = audioContext.createOscillator();
+                        var gain = audioContext.createGain();
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(note.frequency, startAt);
+                        if (note.endFrequency) oscillator.frequency.linearRampToValueAtTime(note.endFrequency, endAt);
+                        gain.gain.setValueAtTime(0.0001, startAt);
+                        gain.gain.linearRampToValueAtTime(note.volume, startAt + 0.015);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
+                        oscillator.connect(gain);
+                        gain.connect(audioContext.destination);
+                        oscillator.start(startAt);
+                        oscillator.stop(endAt);
+                    });
+                }
+
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume().then(scheduleNotes, function (error) {
+                        console.warn('Unable to resume audio for flashcard sound effects.', error);
+                    });
+                } else {
+                    scheduleNotes();
+                }
+            }
+
+            function scheduleReveal(callback, delay, runId) {
+                var timeoutId = window.setTimeout(function () {
+                    revealTimeouts = revealTimeouts.filter(function (id) { return id !== timeoutId; });
+                    if (runId === revealRunId) callback();
+                }, delay);
+                revealTimeouts.push(timeoutId);
+            }
+
+            function cancelResultsReveal() {
+                revealRunId += 1;
+                revealTimeouts.forEach(function (timeoutId) {
+                    window.clearTimeout(timeoutId);
+                });
+                revealTimeouts = [];
+                if (revealAnimationFrame !== null) {
+                    window.cancelAnimationFrame(revealAnimationFrame);
+                    revealAnimationFrame = null;
+                }
+                document.querySelectorAll('#endScreen .stat-card').forEach(function (card) {
+                    card.classList.remove('is-revealed', 'is-landed');
+                });
+                document.querySelectorAll('#endScreen .confetti-burst').forEach(function (burst) {
+                    burst.remove();
+                });
+            }
+
+            function animateCountUp(element, target, formatter, duration, onTick, onComplete, runId) {
+                var startedAt;
+                var previousValue = 0;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    element.textContent = formatter(target);
+                    onComplete();
+                    return;
+                }
+
+                function update(timestamp) {
+                    if (runId !== revealRunId) return;
+                    if (startedAt === undefined) startedAt = timestamp;
+                    var progress = Math.min((timestamp - startedAt) / duration, 1);
+                    var currentValue = progress === 1
+                        ? target
+                        : Math.floor(target * (1 - Math.pow(1 - progress, 3)));
+                    if (currentValue > previousValue) {
+                        onTick(previousValue, currentValue);
+                        previousValue = currentValue;
+                    }
+                    element.textContent = formatter(currentValue);
+                    if (progress < 1) {
+                        revealAnimationFrame = window.requestAnimationFrame(update);
+                    } else {
+                        revealAnimationFrame = null;
+                        onComplete();
+                    }
+                }
+
+                element.textContent = formatter(0);
+                revealAnimationFrame = window.requestAnimationFrame(update);
+            }
+
+            function launchConfetti() {
+                var burst = document.createElement('div');
+                var colors = ['var(--green)', '#facc15', '#60a5fa', '#fb7185', '#a78bfa'];
+                burst.className = 'confetti-burst';
+                burst.setAttribute('aria-hidden', 'true');
+                for (var index = 0; index < 32; index += 1) {
+                    var particle = document.createElement('span');
+                    var angle = Math.random() * Math.PI * 2;
+                    var distance = 90 + Math.random() * 240;
+                    particle.style.setProperty('--travel-x', Math.round(Math.cos(angle) * distance) + 'px');
+                    particle.style.setProperty('--travel-y', Math.round(Math.sin(angle) * distance - 55) + 'px');
+                    particle.style.setProperty('--confetti-rotation', Math.round(Math.random() * 900 - 450) + 'deg');
+                    particle.style.setProperty('--confetti-duration', 850 + Math.random() * 550 + 'ms');
+                    particle.style.setProperty('--confetti-color', colors[index % colors.length]);
+                    particle.addEventListener('animationend', function () {
+                        this.remove();
+                        if (!burst.firstChild) burst.remove();
+                    });
+                    burst.appendChild(particle);
+                }
+                endScreen.appendChild(burst);
+            }
+
+            function shuffle(items) {
+                var result = items.slice();
+                for (var i = result.length - 1; i > 0; i -= 1) {
+                    var randomIndex = Math.floor(Math.random() * (i + 1));
+                    var value = result[i];
+                    result[i] = result[randomIndex];
+                    result[randomIndex] = value;
+                }
+                return result;
+            }
+
+            function itemKey(item) {
+                return item.thai + '|' + item.english;
+            }
+
+            function loadPlayedItems() {
+                var saved = localStorage.getItem(PLAYED_STORAGE_KEY);
+                if (saved === null) return [];
+                try {
+                    var playedItems = JSON.parse(saved);
+                    return Array.isArray(playedItems) ? playedItems.filter(function (key) {
+                        return typeof key === 'string';
+                    }) : [];
+                } catch (error) {
+                    return [];
+                }
+            }
+
+            function savePlayedItems(items) {
+                localStorage.setItem(PLAYED_STORAGE_KEY, JSON.stringify(items));
+            }
+
+            function selectRoundQuestions() {
+                var playedItems = loadPlayedItems();
+                if (questions.every(function (item) { return playedItems.indexOf(itemKey(item)) !== -1; })) {
+                    playedItems = [];
+                    savePlayedItems(playedItems);
+                }
+
+                var unplayed = shuffle(questions.filter(function (item) {
+                    return playedItems.indexOf(itemKey(item)) === -1;
+                }));
+                var selected = unplayed.slice(0, QUESTION_COUNT);
+                if (selected.length < QUESTION_COUNT) {
+                    var previouslyPlayed = shuffle(questions.filter(function (item) {
+                        return playedItems.indexOf(itemKey(item)) !== -1;
+                    }));
+                    selected = selected.concat(previouslyPlayed.slice(0, QUESTION_COUNT - selected.length));
+                }
+
+                roundQuestions = shuffle(selected);
+                roundQuestions.forEach(function (item) {
+                    var key = itemKey(item);
+                    if (playedItems.indexOf(key) === -1) playedItems.push(key);
+                });
+                savePlayedItems(playedItems);
+            }
+
+            function setStatus(message, state) {
+                statusMessage.textContent = message;
+                statusMessage.dataset.state = state || '';
+            }
+
+            function updateProgress() {
+                var completed = questionIndex;
+                var current = Math.min(questionIndex + 1, QUESTION_COUNT);
+                progressFill.style.width = (current * 10) + '%';
+                progressLabel.textContent = current + ' / ' + QUESTION_COUNT;
+                progressTrack.setAttribute('aria-valuenow', String(current));
+                scoreLine.textContent = 'คะแนน ' + score;
+                if (completed === QUESTION_COUNT) {
+                    progressFill.style.width = '100%';
+                    progressLabel.textContent = QUESTION_COUNT + ' / ' + QUESTION_COUNT;
+                    progressTrack.setAttribute('aria-valuenow', String(QUESTION_COUNT));
+                }
+            }
+
+            function renderQuestion() {
+                var item = roundQuestions[questionIndex];
+                flashcard.classList.remove('is-correct', 'is-wrong', 'is-flipped', 'card-advance-in');
+                void flashcard.offsetWidth;
+                flashcard.classList.add('card-advance-in');
+                thaiWord.textContent = item.thai;
+                englishAnswer.textContent = '';
+                englishAnswer.hidden = true;
+                songTitle.textContent = item.songTitle;
+                artist.textContent = item.artist;
+                retryActions.hidden = true;
+                continueButton.hidden = true;
+                typeForm.hidden = true;
+                typeToggle.hidden = false;
+                typeToggle.setAttribute('aria-expanded', 'false');
+                answerInput.value = '';
+                answerInput.disabled = false;
+                micButton.disabled = false;
+                micButton.classList.remove('is-listening');
+                micButton.setAttribute('aria-label', 'กดเพื่อพูดคำตอบ');
+                micCaption.textContent = 'แตะไมค์แล้วพูดคำตอบภาษาอังกฤษ';
+                flipButton.disabled = false;
+                setStatus('', '');
+                updateProgress();
+            }
+
+            flashcard.addEventListener('animationend', function (event) {
+                if (event.animationName === 'cardAdvanceIn') {
+                    flashcard.classList.remove('card-advance-in');
+                }
+            });
+
+            function normalizeAnswer(answer) {
+                return answer.toLowerCase().replace(/[.,!?;:'"()-]/g, ' ').replace(/\s+/g, ' ').trim();
+            }
+
+            function checkAnswer(answer) {
+                if (continueButton.hidden === false) return;
+                var item = roundQuestions[questionIndex];
+                attempts += 1;
+                if (normalizeAnswer(answer) === normalizeAnswer(item.english)) {
+                    correctAttempts += 1;
+                    score += 1;
+                    playSoundEffect('correct');
+                    flashcard.classList.remove('card-advance-in');
+                    flashcard.classList.remove('is-wrong', 'is-flipped');
+                    flashcard.classList.add('is-correct');
+                    englishAnswer.textContent = item.english;
+                    englishAnswer.hidden = false;
+                    retryActions.hidden = true;
+                    continueButton.hidden = false;
+                    typeToggle.hidden = true;
+                    typeForm.hidden = true;
+                    answerInput.disabled = true;
+                    flipButton.disabled = true;
+                    setStatus('ถูกต้อง! เยี่ยมมาก 🎉', 'success');
+                } else {
+                    playSoundEffect('incorrect');
+                    flashcard.classList.remove('card-advance-in');
+                    flashcard.classList.remove('is-correct', 'is-flipped');
+                    flashcard.classList.add('is-wrong');
+                    englishAnswer.textContent = item.english;
+                    englishAnswer.hidden = false;
+                    retryActions.hidden = false;
+                    typeForm.hidden = true;
+                    typeToggle.setAttribute('aria-expanded', 'false');
+                    answerInput.disabled = false;
+                    setStatus('คำตอบที่ถูกคือ ' + item.english, 'error');
+                    speakAnswer(item.english);
+                }
+                updateProgress();
+            }
+
+            function updateAvailableVoices() {
+                if (!('speechSynthesis' in window)) return;
+                var voices = window.speechSynthesis.getVoices();
+                cachedEnglishVoice = voices.find(function (voice) {
+                    return /^en-US$/i.test(voice.lang) && voice.localService === true;
+                }) || voices.find(function (voice) {
+                    return /^en-/i.test(voice.lang) && voice.localService === true;
+                }) || voices.find(function (voice) {
+                    return /^Google (US|UK) English/i.test(voice.name);
+                }) || voices.find(function (voice) {
+                    return /^en-US$/i.test(voice.lang);
+                }) || voices.find(function (voice) {
+                    return /^en-/i.test(voice.lang);
+                }) || null;
+            }
+
+            function speakAnswer(answer) {
+                if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
+                updateAvailableVoices();
+                window.speechSynthesis.cancel();
+                var utterance = new SpeechSynthesisUtterance(answer);
+                utterance.lang = 'en-US';
+                utterance.rate = 1.08;
+                if (cachedEnglishVoice) utterance.voice = cachedEnglishVoice;
+                window.speechSynthesis.speak(utterance);
+            }
+
+            function stopRecognition() {
+                if (!recognition) return;
+                recognition.onresult = null;
+                recognition.onerror = null;
+                recognition.onend = null;
+                try {
+                    recognition.abort();
+                } catch (error) {
+                    // The recognition may already have stopped.
+                }
+                recognition = null;
+                micButton.classList.remove('is-listening');
+            }
+
+            function startListening() {
+                playSoundEffect('select');
+                var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (!Recognition) {
+                    setStatus('เบราว์เซอร์นี้ไม่รองรับการรู้จำเสียงพูด ลองพิมพ์คำตอบแทนได้เลย', 'error');
+                    typeForm.hidden = false;
+                    typeToggle.setAttribute('aria-expanded', 'true');
+                    answerInput.focus();
+                    return;
+                }
+
+                stopRecognition();
+                recognition = new Recognition();
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+                recognition.onstart = function () {
+                    micButton.classList.add('is-listening');
+                    micButton.setAttribute('aria-label', 'กำลังฟังคำตอบ');
+                    micCaption.textContent = 'กำลังฟัง... พูดคำตอบภาษาอังกฤษได้เลย';
+                    setStatus('', '');
+                };
+                recognition.onresult = function (event) {
+                    var spokenAnswer = event.results[0][0].transcript;
+                    micCaption.textContent = 'ได้ยินว่า: ' + spokenAnswer;
+                    checkAnswer(spokenAnswer);
+                };
+                recognition.onerror = function (event) {
+                    if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+                        setStatus('ไม่ได้รับอนุญาตให้ใช้ไมโครโฟน กรุณาอนุญาตหรือพิมพ์คำตอบแทน', 'error');
+                    } else if (event.error === 'no-speech') {
+                        setStatus('ยังไม่ได้ยินเสียง ลองกดไมค์แล้วพูดอีกครั้งนะ', 'error');
+                    } else if (event.error !== 'aborted') {
+                        setStatus('เกิดปัญหาในการฟังเสียง ลองอีกครั้งหรือพิมพ์คำตอบ', 'error');
+                    }
+                };
+                recognition.onend = function () {
+                    recognition = null;
+                    micButton.classList.remove('is-listening');
+                    micButton.setAttribute('aria-label', 'กดเพื่อพูดคำตอบ');
+                    if (micCaption.textContent.indexOf('กำลังฟัง') === 0) {
+                        micCaption.textContent = 'แตะไมค์แล้วพูดคำตอบภาษาอังกฤษ';
+                    }
+                };
+                try {
+                    recognition.start();
+                } catch (error) {
+                    recognition = null;
+                    micButton.classList.remove('is-listening');
+                    setStatus('เริ่มใช้ไมโครโฟนไม่ได้ ลองอีกครั้งหรือพิมพ์คำตอบ', 'error');
+                }
+            }
+
+            function showAnswer() {
+                if (!continueButton.hidden) return;
+                var item = roundQuestions[questionIndex];
+                stopRecognition();
+                playSoundEffect('flip');
+                flashcard.classList.remove('card-advance-in');
+                flashcard.classList.remove('is-correct', 'is-wrong');
+                flashcard.classList.add('is-flipped');
+                englishAnswer.textContent = item.english;
+                englishAnswer.hidden = false;
+                retryActions.hidden = true;
+                typeToggle.hidden = true;
+                typeForm.hidden = true;
+                micButton.disabled = true;
+                flipButton.disabled = true;
+                continueButton.hidden = false;
+                setStatus('คำตอบคือ ' + item.english, '');
+                speakAnswer(item.english);
+            }
+
+            function formatTime(totalSeconds) {
+                var minutes = Math.floor(totalSeconds / 60);
+                var seconds = totalSeconds % 60;
+                return minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+            }
+
+            function finishRound() {
+                stopRecognition();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                cancelResultsReveal();
+                var runId = revealRunId;
+                var accuracy = attempts ? Math.round((correctAttempts / attempts) * 100) : 0;
+                var elapsedSeconds = Math.floor(Math.max(0, Date.now() - startTime) / 1000);
+                var scoreCard = document.querySelector('.stat-card-score');
+                var accuracyCard = document.querySelector('.stat-card-accuracy');
+                var timeCard = document.querySelector('.stat-card-time');
+                var finalScore = document.getElementById('finalScore');
+                var finalAccuracy = document.getElementById('finalAccuracy');
+                var finalTime = document.getElementById('finalTime');
+
+                questionScreen.hidden = true;
+                endScreen.hidden = false;
+                finalScore.textContent = '0 / ' + QUESTION_COUNT;
+                finalAccuracy.textContent = '0%';
+                finalTime.textContent = '0:00';
+                document.getElementById('endHeading').focus();
+                scheduleReveal(function () {
+                    scoreCard.classList.add('is-revealed');
+                    animateCountUp(finalScore, score, function (value) {
+                        return value + ' / ' + QUESTION_COUNT;
+                    }, 700, function (previousValue, currentValue) {
+                        for (var tick = previousValue + 1; tick <= currentValue; tick += 1) {
+                            playSoundEffect('revealTick', revealScaleFrequencies[(tick - 1) % revealScaleFrequencies.length], 0.18, 0.15);
+                        }
+                    }, function () {
+                        scoreCard.classList.add('is-landed');
+                        playSoundEffect('scorePop');
+                        scheduleReveal(function () {
+                            accuracyCard.classList.add('is-revealed');
+                            var nextAccuracyTick = 10;
+                            animateCountUp(finalAccuracy, accuracy, function (value) {
+                                return value + '%';
+                            }, 900, function (previousValue, currentValue) {
+                                while (nextAccuracyTick <= currentValue && nextAccuracyTick <= accuracy) {
+                                    playSoundEffect(
+                                        'revealTick',
+                                        revealScaleFrequencies[(nextAccuracyTick / 10 - 1) % revealScaleFrequencies.length],
+                                        0.18,
+                                        0.12
+                                    );
+                                    nextAccuracyTick += 10;
+                                }
+                            }, function () {
+                                playSoundEffect(accuracy >= 70 ? 'complete' : 'encourage');
+                                if (accuracy >= 70 &&
+                                    !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                                    launchConfetti();
+                                }
+                                scheduleReveal(function () {
+                                    timeCard.classList.add('is-revealed');
+                                    finalTime.textContent = formatTime(elapsedSeconds);
+                                    timeCard.classList.add('is-landed');
+                                    playSoundEffect('timePop');
+                                }, 350, runId);
+                            }, runId);
+                        }, 450, runId);
+                    }, runId);
+                }, 350, runId);
+            }
+
+            function nextQuestion() {
+                stopRecognition();
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                questionIndex += 1;
+                if (questionIndex >= QUESTION_COUNT) {
+                    updateProgress();
+                    finishRound();
+                    return;
+                }
+                renderQuestion();
+            }
+
+            function startRound() {
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                cancelResultsReveal();
+                selectRoundQuestions();
+                questionIndex = 0;
+                score = 0;
+                attempts = 0;
+                correctAttempts = 0;
+                startTime = Date.now();
+                endScreen.hidden = true;
+                questionScreen.hidden = false;
+                renderQuestion();
+            }
+
+            micButton.addEventListener('click', startListening);
+            flipButton.addEventListener('click', showAnswer);
+            skipButton.addEventListener('click', nextQuestion);
+            continueButton.addEventListener('click', nextQuestion);
+            typeToggle.addEventListener('click', function () {
+                var isOpen = !typeForm.hidden;
+                typeForm.hidden = isOpen;
+                typeToggle.setAttribute('aria-expanded', String(!isOpen));
+                if (!isOpen) answerInput.focus();
+            });
+            typeForm.addEventListener('submit', function (event) {
+                event.preventDefault();
+                if (answerInput.value.trim()) checkAnswer(answerInput.value);
+                else {
+                    setStatus('กรุณาพิมพ์คำตอบก่อนกดตรวจ', 'error');
+                    answerInput.focus();
+                }
+            });
+            answerInput.addEventListener('input', function () {
+                if (flashcard.classList.contains('is-wrong')) {
+                    flashcard.classList.remove('is-wrong');
+                    englishAnswer.hidden = true;
+                    retryActions.hidden = true;
+                    setStatus('', '');
+                    typeToggle.hidden = false;
+                }
+            });
+            document.getElementById('playAgainButton').addEventListener('click', startRound);
+            if ('speechSynthesis' in window) {
+                updateAvailableVoices();
+                if (typeof window.speechSynthesis.addEventListener === 'function') {
+                    window.speechSynthesis.addEventListener('voiceschanged', updateAvailableVoices);
+                } else {
+                    window.speechSynthesis.onvoiceschanged = updateAvailableVoices;
+                }
+            }
+
+            startRound();
+        }());
+    </script>
+</body>
+</html>
