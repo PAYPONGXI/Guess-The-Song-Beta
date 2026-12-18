@@ -8,6 +8,7 @@
         document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
     </script>
     <title>ไพ่ทายคำจากเพลง - Guess The Song</title>
+    <link rel="stylesheet" href="css/nav-home-pill.css">
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -69,7 +70,7 @@
             min-height: 76px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
             align-items: center;
             gap: 16px;
             border-bottom: 1px solid var(--line);
@@ -353,7 +354,10 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="round-button" href="modes.html" aria-label="กลับไปหน้าเลือกมินิเกม">←</a>
+        <a class="nav-home-pill" href="modes.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+            <span>โหมดอื่นๆ</span>
+        </a>
         <div class="progress-wrap" aria-label="ความคืบหน้า">
             <div class="progress-track" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1">
                 <div class="progress-fill" id="progressFill"></div>
@@ -767,25 +771,39 @@
                 updateProgress();
             }
 
-            function getPreferredEnglishVoice(voices) {
-                var preferredNames = [
-                    'Google US English',
-                    'Google UK English Female',
-                    'Microsoft Zira',
-                    'Microsoft Jenny',
-                    'Microsoft Aria'
+            function selectPreferredFemaleEnglishVoice(voices) {
+                // Filter to English voices only
+                var englishVoices = voices.filter(function (voice) {
+                    return voice.lang.toLowerCase().startsWith('en');
+                });
+
+                // Prioritized female voice names (iOS/macOS, Android/Chrome, Windows/Edge, and gender-indicative)
+                var femaleVoiceNames = [
+                    'Samantha', 'Ava', 'Allison', 'Susan', 'Victoria', 'Karen', 'Moira', 'Tessa', 'Fiona',
+                    'Google US English', 'Google UK English Female',
+                    'Microsoft Zira', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Sonia'
                 ];
 
-                for (var i = 0; i < preferredNames.length; i++) {
-                    var preferredVoice = voices.find(function (voice) {
-                        return voice.name.toLowerCase().indexOf(preferredNames[i].toLowerCase()) !== -1;
+                // Check for prioritized female voices
+                for (var i = 0; i < femaleVoiceNames.length; i++) {
+                    var preferredVoice = englishVoices.find(function (voice) {
+                        return voice.name.toLowerCase().indexOf(femaleVoiceNames[i].toLowerCase()) !== -1;
                     });
                     if (preferredVoice) return preferredVoice;
                 }
 
-                return voices.find(function (voice) {
-                    return /^en-(US|GB)$/i.test(voice.lang) &&
-                        !/(David|Mark|Guy|Male)/i.test(voice.name);
+                // Check for any English voice whose name contains 'female' or 'woman' (case-insensitive)
+                var femaleOrWomanVoice = englishVoices.find(function (voice) {
+                    return /female|woman/i.test(voice.name);
+                });
+                if (femaleOrWomanVoice) return femaleOrWomanVoice;
+
+                // Fall back to the first English voice that is NOT a known male voice
+                var knownMaleVoices = ['Daniel', 'Aaron', 'Arthur', 'Alex', 'Fred', 'Microsoft David', 'Microsoft Mark', 'Google UK English Male'];
+                return englishVoices.find(function (voice) {
+                    return !knownMaleVoices.some(function (maleName) {
+                        return voice.name.toLowerCase().indexOf(maleName.toLowerCase()) !== -1;
+                    });
                 }) || null;
             }
 
@@ -795,7 +813,7 @@
                 try {
                     var voices = speech.getVoices();
                     if (!Array.isArray(voices)) return;
-                    cachedEnglishVoice = getPreferredEnglishVoice(voices);
+                    cachedEnglishVoice = selectPreferredFemaleEnglishVoice(voices);
                 } catch (error) {
                     cachedEnglishVoice = null;
                     console.warn('Unable to load speech synthesis voices.', error);

@@ -8,6 +8,7 @@
         document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
     </script>
     <title>หูทองคำสปีดรัน - Guess The Song</title>
+    <link rel="stylesheet" href="css/nav-home-pill.css">
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -66,7 +67,7 @@
             min-height: 76px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
             align-items: center;
             gap: 14px;
             border-bottom: 1px solid var(--line);
@@ -220,7 +221,7 @@
             .end-screen.is-revealing .stat-card { animation-delay: 0s !important; }
         }
         @media (max-width: 520px) {
-            .topbar { grid-template-columns: 38px minmax(0, 1fr) 38px; gap: 7px; }
+            .topbar { grid-template-columns: auto minmax(0, 1fr) 38px; gap: 7px; }
             .back-button, .theme-toggle { width: 38px; height: 38px; }
             .hud { gap: 5px; }
             .hud-card { padding: 6px 3px; border-radius: 11px; }
@@ -236,7 +237,10 @@
 </head>
 <body>
     <header class="topbar" aria-label="แถบสถานะเกม">
-        <a class="back-button" href="modes.html" aria-label="กลับไปหน้าเลือกมินิเกม">←</a>
+        <a class="nav-home-pill" href="modes.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+            <span>โหมดอื่นๆ</span>
+        </a>
         <div class="hud">
             <div class="hud-card timer-card" id="timerCard" role="timer" aria-label="เวลาที่เหลือ 60 วินาที">
                 <span class="hud-label">เวลา</span>

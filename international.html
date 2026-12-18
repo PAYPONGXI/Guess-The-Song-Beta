@@ -11,7 +11,12 @@
 </head>
 <body class="artists-page" data-artist-category="international">
     <div class="artists-container">
-        <a href="index.html" class="back-to-home">← กลับสู่หน้าแรก</a>
+        <div class="artists-page-topbar">
+            <a href="index.html" class="nav-home-pill">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                <span>หน้าหลัก</span>
+            </a>
+        </div>
         <!-- Page Header -->
         <header class="page-header">
             <h1 class="page-title">International Artists</h1>
@@ -27,7 +32,7 @@
                 placeholder="Search genres or artists..."
                 autocomplete="off"
             >
-            <button id="backToGenres" class="back-to-genres" type="button" hidden>
+            <button id="backToGenres" class="back-to-genres back-to-menu" type="button" hidden>
                 ← กลับไปเลือกแนวเพลง
             </button>
         </div>

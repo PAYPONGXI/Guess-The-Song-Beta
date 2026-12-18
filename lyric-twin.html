@@ -8,6 +8,7 @@
         document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
     </script>
     <title>คู่หูท่อนร้อง - Guess The Song</title>
+    <link rel="stylesheet" href="css/nav-home-pill.css">
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -68,7 +69,7 @@
             min-height: 76px;
             margin: 0 auto;
             display: grid;
-            grid-template-columns: 44px minmax(0, 1fr) 44px;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
             align-items: center;
             gap: 18px;
             border-bottom: 1px solid var(--line);
@@ -304,7 +305,7 @@
             *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
         }
         @media (max-width: 560px) {
-            .topbar { width: calc(100% - 28px); min-height: 66px; grid-template-columns: 40px minmax(0, 1fr) 40px; gap: 10px; }
+            .topbar { width: calc(100% - 28px); min-height: 66px; grid-template-columns: auto minmax(0, 1fr) 40px; gap: 10px; }
             .back-button, .theme-toggle { width: 38px; height: 38px; font-size: 18px; }
             .progress-wrap { gap: 8px; }
             .progress-label { min-width: 42px; font-size: 12px; }
@@ -324,7 +325,10 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="back-button" href="modes.html" aria-label="กลับไปหน้าเลือกมินิเกม">←</a>
+        <a class="nav-home-pill" href="modes.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+            <span>โหมดอื่นๆ</span>
+        </a>
         <div class="progress-wrap" aria-label="ความคืบหน้าของคำถาม">
             <div class="progress-track" role="progressbar" aria-label="ความคืบหน้า" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1">
                 <div class="progress-fill" id="progressFill"></div>
@@ -386,7 +390,10 @@
             </div>
             <div class="end-actions">
                 <button class="play-again-button" id="playAgainButton" type="button">เล่นอีกครั้ง</button>
-                <a class="return-button" href="modes.html">กลับไปหน้าเลือกมินิเกม</a>
+                <a class="nav-home-pill" href="modes.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                    <span>โหมดอื่นๆ</span>
+                </a>
             </div>
         </section>
     </main>

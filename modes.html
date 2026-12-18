@@ -17,6 +17,145 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://guess-the-song-eight-lac.vercel.app/modes.html">
     <link rel="stylesheet" href="style.css">
+    <style>
+        .mode-grid {
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            max-width: 1080px;
+        }
+
+        .mode-grid .category-card-link {
+            grid-column: span 2;
+        }
+
+        .mode-grid .category-card-link:nth-child(4) { grid-column: 2 / span 2; }
+        .mode-grid .category-card-link:nth-child(5) { grid-column: 4 / span 2; }
+
+        .mode-grid .category-card-link:nth-child(1) { --mode-accent: #5b8cff; --mode-glow: rgba(91, 140, 255, 0.28); }
+        .mode-grid .category-card-link:nth-child(2) { --mode-accent: #bb86fc; --mode-glow: rgba(187, 134, 252, 0.28); }
+        .mode-grid .category-card-link:nth-child(3) { --mode-accent: #f6c453; --mode-glow: rgba(246, 196, 83, 0.3); }
+        .mode-grid .category-card-link:nth-child(4) { --mode-accent: #38c8b0; --mode-glow: rgba(56, 200, 176, 0.28); }
+        .mode-grid .category-card-link:nth-child(5) { --mode-accent: #f472b6; --mode-glow: rgba(244, 114, 182, 0.28); }
+
+        @media (max-width: 900px) {
+            .mode-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mode-grid .category-card-link:nth-child(4) { grid-column: auto; }
+            .mode-grid .category-card-link:nth-child(5) {
+                grid-column: 1 / -1;
+                width: calc((100% - 30px) / 2);
+                justify-self: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mode-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .mode-grid .category-card-link:nth-child(5) {
+                grid-column: auto;
+                width: auto;
+            }
+        }
+
+        .mode-grid .category-card-link .category-card {
+            animation: modeCardEntrance 650ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+            transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1), border-color 350ms ease, box-shadow 350ms ease;
+        }
+
+        .mode-grid .category-card-link:nth-child(2) .category-card { animation-delay: 90ms; }
+        .mode-grid .category-card-link:nth-child(3) .category-card { animation-delay: 180ms; }
+        .mode-grid .category-card-link:nth-child(4) .category-card { animation-delay: 270ms; }
+        .mode-grid .category-card-link:nth-child(5) .category-card { animation-delay: 360ms; }
+
+        .mode-grid .category-card-link:hover .category-card,
+        .mode-grid .category-card-link:focus-visible .category-card {
+            transform: translateY(-8px);
+            border-color: var(--mode-accent);
+            box-shadow: 0 0 0 1px var(--mode-accent), 0 16px 38px var(--mode-glow);
+        }
+
+        .mode-grid .mode-svg-badge {
+            width: 68px;
+            height: 68px;
+            display: grid;
+            place-items: center;
+            margin: 0 auto 18px;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.82), 0 8px 18px rgba(15, 23, 42, 0.10);
+            transition: transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 350ms ease, box-shadow 350ms ease;
+        }
+
+        .mode-grid .mode-svg-badge svg {
+            width: 48px;
+            height: 48px;
+            overflow: visible;
+        }
+
+        .mode-grid .mode-listening-badge {
+            background: linear-gradient(145deg, rgba(183, 224, 255, 0.96), rgba(168, 174, 255, 0.92));
+        }
+
+        .mode-grid .mode-vinyl-badge {
+            background: linear-gradient(145deg, rgba(218, 190, 255, 0.96), rgba(157, 132, 255, 0.92));
+        }
+
+        .mode-grid .mode-duel-badge {
+            background: linear-gradient(145deg, rgba(255, 232, 168, 0.98), rgba(255, 183, 77, 0.92));
+        }
+
+        .mode-grid .mode-flashcard-badge {
+            background: linear-gradient(145deg, rgba(178, 239, 213, 0.96), rgba(98, 210, 174, 0.92));
+        }
+
+        .mode-grid .mode-songless-badge {
+            background: linear-gradient(145deg, rgba(255, 205, 232, 0.96), rgba(239, 112, 177, 0.92));
+        }
+
+        .mode-grid .category-card-link:hover .mode-svg-badge,
+        .mode-grid .category-card-link:focus-visible .mode-svg-badge {
+            transform: scale(1.10) rotate(-4deg);
+            filter: saturate(1.12);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 13px 26px var(--mode-glow);
+        }
+
+        .mode-grid .mode-listening-badge .sound-arc {
+            animation: soundArcPulse 1.8s ease-in-out infinite;
+            transform-origin: 25px 24px;
+        }
+
+        .mode-grid .mode-listening-badge .sound-arc:nth-of-type(2) { animation-delay: 180ms; }
+
+        @keyframes soundArcPulse {
+            0%, 100% { opacity: 0.55; transform: scale(0.92); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+
+        @keyframes modeCardEntrance {
+            from { opacity: 0; transform: translateY(22px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .mode-grid .category-card,
+            .mode-grid .category-card-link,
+            .mode-grid .mode-svg-badge {
+                animation: none !important;
+                transition: none !important;
+            }
+
+            .mode-grid .category-card-link:hover .category-card,
+            .mode-grid .category-card-link:focus-visible .category-card,
+            .mode-grid .category-card-link:active .category-card,
+            .mode-grid .category-card-link:hover .mode-svg-badge,
+            .mode-grid .category-card-link:focus-visible .mode-svg-badge {
+                transform: none !important;
+            }
+        }
+    </style>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -59,35 +198,129 @@
 
     <main class="main-content">
         <div class="container">
+            <a class="nav-home-pill modes-home-link" href="index.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                <span>หน้าหลัก</span>
+            </a>
             <section class="game-categories">
                 <h2>เลือกมินิเกม</h2>
                 <div class="category-grid mode-grid">
                     <a href="listening.html" class="category-card-link">
                         <div class="category-card">
-                            <div class="category-icon">🔊</div>
+                            <div class="category-icon mode-svg-badge mode-listening-badge" aria-hidden="true">
+                                <svg viewBox="0 0 48 48" role="img">
+                                    <defs>
+                                        <linearGradient id="speakerGradient" x1="10" y1="8" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#60A5FA"/>
+                                            <stop offset="1" stop-color="#6366F1"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="8" y="13" width="13" height="22" rx="5" fill="url(#speakerGradient)"/>
+                                    <path d="M21 18.5 28 13v22l-7-5.5z" fill="#4F46E5" opacity=".78"/>
+                                    <circle cx="13.5" cy="24" r="4" fill="#E0F2FE"/>
+                                    <circle cx="13.5" cy="24" r="1.7" fill="#818CF8"/>
+                                    <path class="sound-arc" d="M31.5 17.5c3.2 3.2 3.2 9.8 0 13" fill="none" stroke="#3B82F6" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path class="sound-arc" d="M36 13.5c5.3 5.3 5.3 15.7 0 21" fill="none" stroke="#6366F1" stroke-width="2.8" stroke-linecap="round"/>
+                                </svg>
+                            </div>
                             <h3>เลือกสิ่งที่คุณได้ยิน</h3>
                             <p>ฟังประโยคสั้นๆ จากเพลงสากลแล้วเลือกคำตอบที่ถูกต้อง</p>
                         </div>
                     </a>
                     <a href="lyric-twin.html" class="category-card-link">
                         <div class="category-card">
-                            <div class="category-icon">🎛️</div>
+                            <div class="category-icon mode-svg-badge mode-vinyl-badge" aria-hidden="true">
+                                <svg viewBox="0 0 48 48" role="img">
+                                    <defs>
+                                        <linearGradient id="vinylGradient" x1="5" y1="8" x2="43" y2="40" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#A78BFA"/>
+                                            <stop offset="1" stop-color="#7C3AED"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="5" y="9" width="38" height="30" rx="7" fill="#F3E8FF" opacity=".72"/>
+                                    <circle cx="16" cy="24" r="11" fill="url(#vinylGradient)"/>
+                                    <circle cx="16" cy="24" r="7.2" fill="none" stroke="#C4B5FD" stroke-width="1.2"/>
+                                    <circle cx="16" cy="24" r="3.2" fill="#F5F3FF"/>
+                                    <circle cx="16" cy="24" r="1.2" fill="#8B5CF6"/>
+                                    <circle cx="32" cy="24" r="11" fill="#6D28D9"/>
+                                    <circle cx="32" cy="24" r="7.2" fill="none" stroke="#A78BFA" stroke-width="1.2"/>
+                                    <circle cx="32" cy="24" r="3.2" fill="#F5F3FF"/>
+                                    <circle cx="32" cy="24" r="1.2" fill="#6D28D9"/>
+                                    <path d="M16 13v-3M32 13v-3" stroke="#5B21B6" stroke-width="1.8" stroke-linecap="round"/>
+                                    <circle cx="16" cy="10" r="1.7" fill="#5B21B6"/>
+                                    <circle cx="32" cy="10" r="1.7" fill="#5B21B6"/>
+                                    <path d="M16 24h16" stroke="#DDD6FE" stroke-width="1" stroke-dasharray="2 2"/>
+                                </svg>
+                            </div>
                             <h3>คู่หูท่อนร้อง</h3>
                             <p>ฟังเทียบเสียงแผ่นซ้ายและขวา ว่าร้องเหมือนกันเป๊ะหรือคนละคำ</p>
                         </div>
                     </a>
                     <a href="sound-duel.html" class="category-card-link">
                         <div class="category-card">
-                            <div class="category-icon">⚡</div>
+                            <div class="category-icon mode-svg-badge mode-duel-badge" aria-hidden="true">
+                                <svg viewBox="0 0 48 48" role="img">
+                                    <defs>
+                                        <linearGradient id="boltGradient" x1="20" y1="8" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#FDE047"/>
+                                            <stop offset="1" stop-color="#F59E0B"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <circle cx="22" cy="26" r="16" fill="#FFF7D6" opacity=".92"/>
+                                    <circle cx="22" cy="26" r="16" fill="none" stroke="#D97706" stroke-width="2.5"/>
+                                    <path d="M22 10v4M22 38v2M6 26h4M34 26h4" stroke="#D97706" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M22 16v10l6 3" fill="none" stroke="#92400E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="22" cy="26" r="2.2" fill="#92400E"/>
+                                    <path d="M31 5h7l-4 8h6L29 28l3-10h-7z" fill="url(#boltGradient)" stroke="#D97706" stroke-width=".8" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
                             <h3>หูทองคำสปีดรัน</h3>
                             <p>ฟังแยกคำศัพท์แข่งกับเวลา 60 วินาที สะสมคอมโบทำคะแนนสูงสุด</p>
                         </div>
                     </a>
                     <a href="flashcard-speak.html" class="category-card-link">
                         <div class="category-card">
-                            <div class="category-icon">🎙️</div>
+                            <div class="category-icon mode-svg-badge mode-flashcard-badge" aria-hidden="true">
+                                <svg viewBox="0 0 48 48" role="img">
+                                    <defs>
+                                        <linearGradient id="micGradient" x1="13" y1="7" x2="31" y2="38" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#34D399"/>
+                                            <stop offset="1" stop-color="#059669"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect x="24" y="7" width="18" height="24" rx="4" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5" transform="rotate(7 33 19)"/>
+                                    <path d="M29 14h8M29 19h8M29 24h5" stroke="#6EE7B7" stroke-width="1.6" stroke-linecap="round"/>
+                                    <rect x="15" y="8" width="10" height="20" rx="5" fill="url(#micGradient)"/>
+                                    <path d="M12 22c0 5 3 9 8 9s8-4 8-9" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M20 31v7M14.5 38h11" stroke="#047857" stroke-width="2" stroke-linecap="round"/>
+                                    <path d="M17.5 13v10M22.5 13v10" stroke="#A7F3D0" stroke-width="1.2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
                             <h3>ไพ่ทายคำจากเพลง</h3>
                             <p>แปลคำศัพท์จากเพลงสากลด้วยการพูดใส่ไมค์หรือพิมพ์คำตอบ</p>
+                        </div>
+                    </a>
+                    <a href="songless.html" class="category-card-link">
+                        <div class="category-card">
+                            <div class="category-icon mode-svg-badge mode-songless-badge" aria-hidden="true">
+                                <svg viewBox="0 0 48 48" role="img">
+                                    <defs>
+                                        <linearGradient id="songlessGradient" x1="13" y1="11" x2="35" y2="39" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#FDA4D4"/>
+                                            <stop offset="1" stop-color="#DB2777"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M20 7h8M24 7v5M33.5 14.5l2.5-2.5" fill="none" stroke="#9D174D" stroke-width="2.4" stroke-linecap="round"/>
+                                    <circle cx="24" cy="27" r="15" fill="#FFF1F7" stroke="#9D174D" stroke-width="2.5"/>
+                                    <circle cx="24" cy="27" r="11.5" fill="url(#songlessGradient)" opacity=".34"/>
+                                    <path d="M24 17v3M24 34v3M14 27h3M31 27h3" stroke="#9D174D" stroke-width="1.8" stroke-linecap="round"/>
+                                    <path d="M24 21v6l4 3" fill="none" stroke="#831843" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <circle cx="24" cy="27" r="1.8" fill="#831843"/>
+                                    <path d="M39 21v12M43 24v6" stroke="#DB2777" stroke-width="2.2" stroke-linecap="round"/>
+                                </svg>
+                            </div>
+                            <h3>ทายเพลงเสี้ยววินาที (Songless)</h3>
+                            <p>ฟังอินโทรเริ่ม 0.1 วิ ไต่ระดับเวลาทายชื่อเพลง</p>
                         </div>
                     </a>
                 </div>

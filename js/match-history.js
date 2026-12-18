@@ -53,6 +53,17 @@
             history.unshift(match);
             history.splice(30);
             localStorage.setItem('gts_match_history', JSON.stringify(history));
+
+            try {
+                if (window.GTSAchievements && typeof window.GTSAchievements.evaluateAchievements === 'function') {
+                    window.GTSAchievements.evaluateAchievements({
+                        event: 'matchFinished',
+                        match: match
+                    });
+                }
+            } catch (error) {
+                console.error('Unable to evaluate achievements for finished match:', error);
+            }
         } catch (error) {
             console.error('Unable to save local match history:', error);
         }

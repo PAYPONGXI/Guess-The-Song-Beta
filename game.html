@@ -22,18 +22,20 @@
             opacity: 1;
         }
 
-        .back-to-menu {
-            display: inline-block;
-            margin-bottom: 10px;
-            color: rgba(255,255,255,0.85);
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 500;
+        .game-header-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 12px;
+            margin-bottom: 12px;
         }
 
-        .back-to-menu:hover {
-            color: white;
-            text-decoration: underline;
+        .game-header-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .game-header {
@@ -45,7 +47,8 @@
 
         .daily-challenge-badge {
             display: inline-block;
-            margin: 0 auto 12px;
+            margin: 0;
+            max-width: 100%;
             padding: 6px 14px;
             border: 1px solid rgba(255, 215, 0, 0.7);
             border-radius: 999px;
@@ -193,6 +196,12 @@
             text-align: center;
             border: 1px solid rgba(255,255,255,0.1);
             margin-bottom: 30px;
+        }
+
+        .game-area-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 18px;
         }
 
         .random-artist-roulette {
@@ -385,12 +394,17 @@
         }
 
         .choice-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
             min-height: 64px;
             padding: 12px 18px;
             background: rgba(255,255,255,0.12);
             border: 1px solid rgba(255,255,255,0.2);
             border-bottom: 5px solid rgba(0,0,0,0.28);
             color: white;
+            line-height: 1.35;
+            overflow-wrap: break-word;
             box-shadow: 0 4px 0 rgba(0,0,0,0.16);
             transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.15s ease;
         }
@@ -581,6 +595,167 @@
 
         .lyric-overlay {
             padding: 20px;
+        }
+
+        .songbook-overlay {
+            padding: 20px;
+        }
+
+        #songbook-overlay .songbook-content {
+            width: min(560px, calc(100vw - 32px));
+            max-width: 560px;
+        }
+
+        .songbook-content {
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 28px;
+            text-align: left;
+        }
+
+        .songbook-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 0 48px 20px 0;
+        }
+
+        .songbook-artist-image {
+            width: 72px;
+            height: 72px;
+            flex: 0 0 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+
+        .songbook-heading h2 {
+            margin: 0 0 4px;
+            color: white;
+            font-size: 26px;
+        }
+
+        .songbook-heading p {
+            margin: 0;
+            color: rgba(255,255,255,0.72);
+            font-size: 15px;
+        }
+
+        .songbook-close {
+            position: absolute;
+            top: 14px;
+            right: 16px;
+            width: 42px;
+            height: 42px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font: inherit;
+            font-size: 30px;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .songbook-close:hover,
+        .songbook-close:focus-visible {
+            background: rgba(255,255,255,0.22);
+        }
+
+        .songbook-close:focus-visible,
+        .songbook-actions a:focus-visible,
+        .songbook-actions button:focus-visible {
+            outline: 2px solid white;
+            outline-offset: 3px;
+        }
+
+        .songbook-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .songbook-track {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 14px;
+            padding: 22px 20px;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            background: rgba(255,255,255,0.06);
+        }
+
+        .songbook-track-artwork {
+            width: 108px;
+            height: 108px;
+            border-radius: 14px;
+            object-fit: cover;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .songbook-track-name {
+            width: 100%;
+            min-width: 0;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1.4;
+            word-break: normal;
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+
+        .songbook-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding-left: 0;
+            width: 100%;
+        }
+
+        .songbook-actions button,
+        .songbook-actions a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            padding: 7px 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .songbook-actions button:hover,
+        .songbook-actions a:hover {
+            background: rgba(255,255,255,0.22);
+        }
+
+        .songbook-actions button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .songbook-empty {
+            margin: 18px 0 0;
+            color: rgba(255,255,255,0.75);
+        }
+
+        .songbook-trigger {
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .songbook-trigger[hidden] {
+            display: none;
         }
 
         .lyric-content {
@@ -937,14 +1112,27 @@
             
         }
 
+        @media (max-width: 560px) {
+            .songbook-content {
+                padding: 22px 16px;
+            }
+        }
+
     </style>
 </head>
 <body class="game-container">
     <!-- Game Header -->
     <header class="game-header">
         <div class="container">
-            <a id="back-to-menu" href="international.html" class="back-to-menu">← กลับสู่เมนูหลัก</a>
-            <p id="daily-challenge-badge" class="daily-challenge-badge" hidden>📅 DAILY CHALLENGE • ประจำวันนี้</p>
+            <div class="game-header-topbar">
+                <div class="game-header-actions">
+                    <a id="back-to-menu" href="international.html" class="nav-home-pill back-to-menu">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                        <span>หน้าหลัก</span>
+                    </a>
+                </div>
+                <p id="daily-challenge-badge" class="daily-challenge-badge" hidden>📅 DAILY CHALLENGE • ประจำวันนี้</p>
+            </div>
             <div class="artist-info">
                 <img id="header-artist-image" alt="" class="artist-image" style="display: none;">
                 <h1 class="artist-name" id="header-artist-name">XXXTENTACION</h1>
@@ -979,13 +1167,18 @@
 
         <!-- Game Area -->
         <section id="game-area" class="game-area">
+            <div class="game-area-toolbar">
+                <button id="open-songbook-btn" class="nav-home-pill songbook-trigger" type="button" aria-haspopup="dialog" disabled hidden>🎧 เพลงต้นฉบับ</button>
+            </div>
             <div id="random-artist-prompt" class="random-artist-prompt" hidden>
                 <h2>🎲 พร้อมสุ่มศิลปินหรือยัง?</h2>
-                <div class="random-artist-scope-filter" role="group" aria-label="ขอบเขตการสุ่มศิลปิน">
+                <div id="randomFilterPills" class="random-artist-scope-filter" role="group" aria-label="ขอบเขตการสุ่มศิลปิน">
                     <button class="random-artist-scope-btn" type="button" data-random-scope="all" aria-pressed="true">🌐 สุ่มทั้งหมด</button>
                     <button class="random-artist-scope-btn" type="button" data-random-scope="thai" aria-pressed="false">🇹🇭 เพลงไทย</button>
                     <button class="random-artist-scope-btn" type="button" data-random-scope="international" aria-pressed="false">🌍 เพลงสากล</button>
+                    <button class="random-artist-scope-btn" type="button" data-filter="favorites" aria-pressed="false">❤️ ศิลปินโปรด</button>
                 </div>
+                <div id="random-favorites-empty" hidden style="margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.7); text-align: center;">ยังไม่มีศิลปินโปรด กดหัวใจที่การ์ดศิลปินเพื่อเพิ่มรายการโปรดก่อนนะ</div>
                 <button id="spinRandomBtn" class="submit-btn random-artist-spin-btn" type="button">🎲 สุ่มศิลปิน</button>
             </div>
             <div id="random-artist-roulette" class="random-artist-roulette" hidden aria-live="polite" aria-atomic="true">
@@ -994,6 +1187,7 @@
             </div>
             <div id="start-prompt">
                 <p id="game-status" role="status" aria-live="polite">กำลังค้นหาเพลงจาก iTunes...</p>
+                 <div id="challenge-banner" class="challenge-banner" style="display: none; margin: 16px 0; padding: 12px; background: rgba(239, 83, 80, 0.18); border: 1px solid rgba(239, 83, 80, 0.4); border-radius: 12px; text-align: center; color: #ff6b6b; font-weight: 600; font-size: 15px; min-height: 24px; align-items: center; justify-content: center;"></div>
                 <div id="api-error" class="feedback incorrect" style="display: none;" role="alert">
                     <p id="api-error-message"></p>
                     <button id="retry-api-btn" class="submit-btn" type="button">ลองโหลดอีกครั้ง</button>
@@ -1042,6 +1236,21 @@
         </section>
     </main>
 
+    <div id="songbook-overlay" class="overlay songbook-overlay" role="dialog" aria-modal="true" aria-labelledby="songbook-title" aria-describedby="songbook-count">
+        <section class="overlay-content songbook-content">
+            <button id="close-songbook-btn" class="songbook-close" type="button" aria-label="ปิดคลังเพลง">×</button>
+            <div class="songbook-header">
+                <img id="songbook-artist-image" class="songbook-artist-image" alt="">
+                <div class="songbook-heading">
+                    <h2 id="songbook-title"></h2>
+                    <p id="songbook-count"></p>
+                </div>
+            </div>
+            <div id="songbook-list" class="songbook-list"></div>
+            <p id="songbook-empty" class="songbook-empty" hidden>ไม่พบเพลงที่โหลดไว้</p>
+        </section>
+    </div>
+
     <div id="lyric-overlay" class="overlay lyric-overlay" role="dialog" aria-modal="true" aria-labelledby="lyric-title">
         <section class="overlay-content lyric-content">
             <h2 id="lyric-title">🎓 แปลท่อนฮุก</h2>
@@ -1086,8 +1295,11 @@
                 <p class="daily-summary-countdown"></p>
             </div>
             <p id="new-high-score-badge" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
+            <p id="challenge-result" class="challenge-result" style="display: none; margin: 12px 0; padding: 8px 12px; background: rgba(255,255,255,0.1); border-radius: 8px; font-size: 14px; text-align: center; min-height: 20px;"></p>
             <div class="end-game-actions">
+                <button id="share-challenge-btn" class="reset-btn" type="button">⚔️ ท้าเพื่อนทำลายสถิติ</button>
                 <button id="reset-btn" class="reset-btn">เล่นใหม่</button>
+                <p id="share-challenge-feedback" class="challenge-result" style="margin-left: 12px; font-size: 13px; color: #4caf50; min-height: 20px; display: none;"></p>
                 <button id="next-random-artist-btn" class="reset-btn random-artist-next-btn" type="button" hidden>🎲 สุ่มศิลปินคนต่อไป</button>
                 <a class="end-game-link" href="leaderboard.html">🏆 ดู Leaderboard</a>
                 <a class="end-game-link" href="index.html">🏠 กลับหน้าหลัก</a>
@@ -1110,8 +1322,11 @@
                 <p class="daily-summary-countdown"></p>
             </div>
             <p id="new-high-score-badge-2" class="new-high-score-badge" style="display:none;">🏆 สถิติสูงสุดใหม่!</p>
+            <p id="challenge-result-2" class="challenge-result" style="display: none; margin: 12px 0; padding: 8px 12px; background: rgba(255,255,255,0.1); border-radius: 8px; font-size: 14px; text-align: center; min-height: 20px;"></p>
             <div class="end-game-actions">
+                <button id="share-challenge-btn-2" class="reset-btn" type="button">⚔️ ท้าเพื่อนทำลายสถิติ</button>
                 <button id="reset-btn-2" class="reset-btn">เล่นใหม่</button>
+                <p id="share-challenge-feedback-2" class="challenge-result" style="margin-left: 12px; font-size: 13px; color: #4caf50; min-height: 20px; display: none;"></p>
                 <button id="next-random-artist-btn-2" class="reset-btn random-artist-next-btn" type="button" hidden>🎲 สุ่มศิลปินคนต่อไป</button>
                 <a class="end-game-link" href="leaderboard.html">🏆 ดู Leaderboard</a>
                 <a class="end-game-link" href="index.html">🏠 กลับหน้าหลัก</a>
@@ -1124,6 +1339,7 @@
     <script src="js/lyrics-data.js"></script>
     <script src="js/songs-data.js"></script>
     <script src="js/match-history.js"></script>
+    <script src="js/achievements.js"></script>
     <script type="module" src="js/firebase-config.js"></script>
     <script>
         // Fade in on load
@@ -1139,6 +1355,13 @@
             ? randomArtist.id
             : urlParams.get('artist') || 'xxxtentacion';
         const isDailyChallenge = urlParams.get('mode') === 'daily';
+        const challengeScore = urlParams.get('challengeScore');
+        const challenger = urlParams.get('challenger') || 'เพื่อนของคุณ';
+        if (challengeScore) {
+            const challengeBanner = document.getElementById('challenge-banner');
+            challengeBanner.textContent = `⚔️ คำท้าดวลจาก ${challenger}: ทำคะแนนให้เกิน ${challengeScore} คะแนน!`;
+            challengeBanner.style.display = 'flex';
+        }
         function getLocalDateKey(date = new Date()) {
             return [
                 date.getFullYear(),
@@ -1152,6 +1375,15 @@
             yesterday.setDate(yesterday.getDate() - 1);
             if (lastDate !== getLocalDateKey() && lastDate !== getLocalDateKey(yesterday)) return 0;
             return Number(localStorage.getItem('gts_daily_streak')) || 0;
+        }
+        function getFavoriteArtists() {
+            try {
+                const favorites = JSON.parse(localStorage.getItem('gts_favorite_artists_v1') || '[]');
+                return Array.isArray(favorites) ? favorites : [];
+            } catch (error) {
+                console.error('Unable to read favorite artists:', error);
+                return [];
+            }
         }
         document.getElementById('daily-challenge-badge').hidden = !isDailyChallenge;
         document.body.classList.add(`artist-${artistId}`);
@@ -1191,7 +1423,10 @@
             document.body.innerHTML = `
                 <div class="game-container">
                     <div class="game-main">
-                        <a href="${backToMenuHref}" class="back-to-menu">← กลับสู่เมนูหลัก</a>
+                        <a href="${backToMenuHref}" class="nav-home-pill back-to-menu">
+                            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                            <span>กลับสู่เมนูหลัก</span>
+                        </a>
                         <div class="game-area">
                             <h2 style="color: #ff6b6b; margin-bottom: 20px;">🚫 Artist Not Found</h2>
                             <p style="color: white; margin-bottom: 30px;">We couldn't find that artist.</p>
@@ -1231,11 +1466,21 @@
             document.getElementById('all-songs-played-artist').textContent = artistInfo.name;
 
             let audioContext;
+            let soundEffectCompressor;
 
             function playSoundEffect(type, frequency, volume, duration) {
                 const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextConstructor) return;
                 if (!audioContext) audioContext = new AudioContextConstructor();
+                if (!soundEffectCompressor) {
+                    soundEffectCompressor = audioContext.createDynamicsCompressor();
+                    soundEffectCompressor.threshold.setValueAtTime(-18, audioContext.currentTime);
+                    soundEffectCompressor.knee.setValueAtTime(12, audioContext.currentTime);
+                    soundEffectCompressor.ratio.setValueAtTime(4, audioContext.currentTime);
+                    soundEffectCompressor.attack.setValueAtTime(0.003, audioContext.currentTime);
+                    soundEffectCompressor.release.setValueAtTime(0.15, audioContext.currentTime);
+                    soundEffectCompressor.connect(audioContext.destination);
+                }
                 if (audioContext.state === 'suspended') {
                     const resumePromise = audioContext.resume();
                     if (resumePromise && typeof resumePromise.catch === 'function') {
@@ -1250,14 +1495,17 @@
                     880, 987.77, 1046.5, 1174.66, 1318.51
                 ];
                 const soundEffects = {
-                    select: [{ frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.21 }],
+                    select: [
+                        { frequency: 740, endFrequency: 560, duration: 0.085, volume: 0.42, waveform: 'sine' },
+                        { frequency: 1480, endFrequency: 1120, duration: 0.065, volume: 0.12, waveform: 'triangle' }
+                    ],
                     correct: [
-                        { frequency: 523.25, duration: 0.16, volume: 0.24 },
-                        { frequency: 783.99, offset: 0.11, duration: 0.2, volume: 0.24 }
+                        { frequency: 523.25, duration: 0.16, volume: 0.42 },
+                        { frequency: 783.99, offset: 0.11, duration: 0.2, volume: 0.42 }
                     ],
                     incorrect: [
-                        { frequency: 329.63, duration: 0.18, volume: 0.22 },
-                        { frequency: 261.63, offset: 0.12, duration: 0.2, volume: 0.22 }
+                        { frequency: 329.63, duration: 0.18, volume: 0.42 },
+                        { frequency: 261.63, offset: 0.12, duration: 0.2, volume: 0.42 }
                     ],
                     tick: [{
                         frequency: frequency || 520,
@@ -1271,14 +1519,14 @@
                         volume: volume === undefined ? 0.18 : volume
                     }],
                     scorePop: [
-                        { frequency: 783.99, duration: 0.12, volume: 0.24 },
-                        { frequency: 1046.5, offset: 0.08, duration: 0.19, volume: 0.24 }
+                        { frequency: 783.99, duration: 0.12, volume: 0.42 },
+                        { frequency: 1046.5, offset: 0.08, duration: 0.19, volume: 0.42 }
                     ],
                     complete: [
-                        { frequency: 523.25, duration: 0.16, volume: 0.23 },
-                        { frequency: 659.25, offset: 0.1, duration: 0.16, volume: 0.23 },
-                        { frequency: 783.99, offset: 0.2, duration: 0.16, volume: 0.23 },
-                        { frequency: 1046.5, offset: 0.3, duration: 0.24, volume: 0.23 }
+                        { frequency: 523.25, duration: 0.16, volume: 0.42 },
+                        { frequency: 659.25, offset: 0.1, duration: 0.16, volume: 0.42 },
+                        { frequency: 783.99, offset: 0.2, duration: 0.16, volume: 0.42 },
+                        { frequency: 1046.5, offset: 0.3, duration: 0.24, volume: 0.42 }
                     ]
                 };
                 const notes = soundEffects[type];
@@ -1290,7 +1538,7 @@
                     const endTime = startTime + note.duration;
                     const oscillator = audioContext.createOscillator();
                     const gain = audioContext.createGain();
-                    oscillator.type = 'triangle';
+                    oscillator.type = note.waveform || 'triangle';
                     oscillator.frequency.setValueAtTime(note.frequency, startTime);
                     if (note.endFrequency) {
                         oscillator.frequency.linearRampToValueAtTime(note.endFrequency, endTime);
@@ -1299,7 +1547,7 @@
                     gain.gain.linearRampToValueAtTime(note.volume, startTime + 0.015);
                     gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
                     oscillator.connect(gain);
-                    gain.connect(audioContext.destination);
+                    gain.connect(soundEffectCompressor);
                     oscillator.start(startTime);
                     oscillator.stop(endTime + 0.02);
                 });
@@ -1322,6 +1570,12 @@
                 this.timer = null;
                 this.timeLeft = 15;
                 this.isPlaying = false;
+                this.isRoundAudioManuallyPaused = false;
+                this.roundStartTime = 0;
+                this.questionsAnswered = 0;
+                this.wrongAnswers = 0;
+                this.songbookRoundWasActive = false;
+                this.songbookRoundWasManuallyPaused = false;
                 this.feedbackTimeout = null;
                 this.correctAnswerTimeout = null;
                 this.lyricAdvanceTimeout = null;
@@ -1331,6 +1585,14 @@
                 
                 // DOM elements
                 this.elements = {
+                    openSongbookBtn: document.getElementById('open-songbook-btn'),
+                    songbookOverlay: document.getElementById('songbook-overlay'),
+                    closeSongbookBtn: document.getElementById('close-songbook-btn'),
+                    songbookArtistImage: document.getElementById('songbook-artist-image'),
+                    songbookTitle: document.getElementById('songbook-title'),
+                    songbookCount: document.getElementById('songbook-count'),
+                    songbookList: document.getElementById('songbook-list'),
+                    songbookEmpty: document.getElementById('songbook-empty'),
                     scoreDisplay: document.getElementById('score'),
                     levelDisplay: document.getElementById('level'),
                     currentRoundDisplay: document.getElementById('current-round'),
@@ -1393,6 +1655,7 @@
 
                 this.artistId = artistId;
                 this.randomArtistScope = 'all';
+                this.elements.openSongbookBtn.hidden = true;
                 this.highScoreKey = `gts_highscore_${artistId}`;
                 this.highScore = 0;
                 this.isLoadingSongs = false;
@@ -1402,6 +1665,22 @@
                 this.songAudio = new Audio();
                 this.songAudio.addEventListener('error', () => {
                     console.error(`Could not load iTunes preview: ${this.currentSong && this.currentSong.previewUrl}`, this.songAudio.error);
+                });
+
+                this.songbookAudio = new Audio();
+                this.activeSongbookButton = null;
+                this.songbookAudio.addEventListener('ended', () => {
+                    if (this.activeSongbookButton) {
+                        this.activeSongbookButton.textContent = '▶ ฟังตัวอย่าง';
+                    }
+                    this.activeSongbookButton = null;
+                });
+                this.songbookAudio.addEventListener('error', () => {
+                    console.error('Could not load original-song preview:', this.songbookAudio.error);
+                    if (this.activeSongbookButton) {
+                        this.activeSongbookButton.textContent = '▶ ฟังตัวอย่าง';
+                    }
+                    this.activeSongbookButton = null;
                 });
 
                 this.init();
@@ -1414,14 +1693,27 @@
             }
 
             revealRandomArtist() {
+                this.elements.openSongbookBtn.hidden = true;
+                this.elements.openSongbookBtn.disabled = true;
                 const roulette = this.elements.randomArtistRoulette;
                 const rouletteName = this.elements.randomArtistRouletteName;
                 const rouletteTitle = this.elements.randomArtistRouletteTitle;
-                const scopedArtists = mockArtists.filter(artist => {
-                    if (this.randomArtistScope === 'thai') return artist.category === 'thai-pop';
-                    if (this.randomArtistScope === 'international') return artist.category !== 'thai-pop';
-                    return true;
-                });
+                let scopedArtists;
+                if (this.randomArtistScope === 'favorites') {
+                    const favorites = getFavoriteArtists();
+                    scopedArtists = mockArtists.filter(artist => favorites.includes(artist.id));
+                    if (scopedArtists.length === 0) {
+                        this.elements.randomArtistSpinBtn.disabled = true;
+                        document.getElementById('random-favorites-empty').hidden = false;
+                        return;
+                    }
+                } else {
+                    scopedArtists = mockArtists.filter(artist => {
+                        if (this.randomArtistScope === 'thai') return artist.category === 'thai-pop';
+                        if (this.randomArtistScope === 'international') return artist.category !== 'thai-pop';
+                        return true;
+                    });
+                }
                 const alternateArtists = scopedArtists.filter(artist => artist.id !== artistInfo.id);
                 const artistPool = alternateArtists.length ? alternateArtists : scopedArtists;
                 const winningArtist = artistPool[Math.floor(Math.random() * artistPool.length)];
@@ -1438,7 +1730,7 @@
                 const spinInterval = setInterval(() => {
                     const previewArtist = scopedArtists[Math.floor(Math.random() * scopedArtists.length)];
                     rouletteName.textContent = previewArtist.name;
-                    playSoundEffect('tick', 440 + (tickCount % 5) * 45, 0.1);
+                    playSoundEffect('tick', 520 + (tickCount % 5) * 75, 0.38);
                     tickCount++;
                 }, 75);
 
@@ -1484,25 +1776,57 @@
                 if (isRandomArtistMode) {
                     this.elements.randomArtistScopeButtons.forEach(button => {
                         button.addEventListener('click', () => {
-                            this.randomArtistScope = button.dataset.randomScope;
+                            if (button.dataset.filter === 'favorites') {
+                                this.randomArtistScope = 'favorites';
+                            } else {
+                                this.randomArtistScope = button.dataset.randomScope;
+                            }
                             this.elements.randomArtistScopeButtons.forEach(scopeButton => {
                                 scopeButton.setAttribute(
                                     'aria-pressed',
                                     String(scopeButton === button)
                                 );
                             });
+                            const spinBtn = this.elements.randomArtistSpinBtn;
+                            const emptyMsg = document.getElementById('random-favorites-empty');
+                            if (this.randomArtistScope === 'favorites') {
+                                const favorites = getFavoriteArtists();
+                                const hasFavorites = favorites.some(id =>
+                                    mockArtists.some(artist => artist.id === id)
+                                );
+                                if (!hasFavorites) {
+                                    spinBtn.disabled = true;
+                                    emptyMsg.hidden = false;
+                                } else {
+                                    spinBtn.disabled = false;
+                                    emptyMsg.hidden = true;
+                                }
+                            } else {
+                                spinBtn.disabled = false;
+                                emptyMsg.hidden = true;
+                            }
                         });
                     });
                     this.elements.randomArtistSpinBtn.addEventListener('click', () => {
                         this.elements.randomArtistSpinBtn.disabled = true;
+                        playSoundEffect('select');
                         this.revealRandomArtist();
                     });
                     this.elements.randomArtistRerollBtn.addEventListener('click', () => {
+                        playSoundEffect('select');
                         this.revealRandomArtist();
                     });
                     this.elements.nextRandomArtistBtn.hidden = false;
                     this.elements.nextRandomArtistBtn2.hidden = false;
                 }
+                this.elements.openSongbookBtn.addEventListener('click', () => this.openSongbook());
+                this.elements.closeSongbookBtn.addEventListener('click', () => this.closeSongbook());
+                this.elements.songbookOverlay.addEventListener('click', event => {
+                    if (event.target === this.elements.songbookOverlay) this.closeSongbook();
+                });
+                this.elements.songbookOverlay.addEventListener('keydown', event => {
+                    this.handleSongbookKeydown(event);
+                });
                 this.elements.stopAudioBtn.addEventListener('click', () => this.toggleAudioPlayback());
                 this.elements.choiceButtons.forEach(button => {
                     button.addEventListener('click', () => {
@@ -1539,6 +1863,66 @@
                 this.elements.resetBtn2.addEventListener('click', () => this.resetGame());
                 this.elements.nextRandomArtistBtn.addEventListener('click', () => this.resetGame(true));
                 this.elements.nextRandomArtistBtn2.addEventListener('click', () => this.resetGame(true));
+                document.getElementById('share-challenge-btn').addEventListener('click', () => {
+                    const url = new URL(window.location);
+                    url.searchParams.set('challengeScore', this.score);
+                    url.searchParams.set('challenger', localStorage.getItem('gts_player_name') || 'เพื่อนของคุณ');
+                    const fallbackText = `${window.location.origin}${window.location.pathname}?${url.searchParams.toString()}`;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(fallbackText).then(() => {
+                            const feedback = document.getElementById('share-challenge-feedback');
+                            if (feedback) {
+                                feedback.textContent = '✅ คัดลอกลิงก์ท้าดวลแล้ว! ส่งให้เพื่อนได้เลย';
+                                feedback.style.display = 'block';
+                                setTimeout(() => {
+                                    feedback.style.display = 'none';
+                                }, 2000);
+                            }
+                        }).catch(() => {
+                            // Fallback: use prompt
+                            const text = prompt('คัดลอกลิงก์ท้าดวล:', fallbackText);
+                            if (text) {
+                                alert('✅ ลิงก์ถูกคัดลอกแล้ว - ส่งให้เพื่อนได้เลย');
+                            }
+                        });
+                    } else {
+                        // Fallback for older browsers
+                        const text = prompt('คัดลอกลิงก์ท้าดวล:', fallbackText);
+                        if (text) {
+                            alert('✅ ลิงก์ถูกคัดลอกแล้ว - ส่งให้เพื่อนได้เลย');
+                        }
+                    }
+                });
+                document.getElementById('share-challenge-btn-2').addEventListener('click', () => {
+                    const url = new URL(window.location);
+                    url.searchParams.set('challengeScore', this.score);
+                    url.searchParams.set('challenger', localStorage.getItem('gts_player_name') || 'เพื่อนของคุณ');
+                    const fallbackText = `${window.location.origin}${window.location.pathname}?${url.searchParams.toString()}`;
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(fallbackText).then(() => {
+                            const feedback = document.getElementById('share-challenge-feedback-2');
+                            if (feedback) {
+                                feedback.textContent = '✅ คัดลอกลิงก์ท้าดวลแล้ว! ส่งให้เพื่อนได้เลย';
+                                feedback.style.display = 'block';
+                                setTimeout(() => {
+                                    feedback.style.display = 'none';
+                                }, 2000);
+                            }
+                        }).catch(() => {
+                            // Fallback: use prompt
+                            const text = prompt('คัดลอกลิงก์ท้าดวล:', fallbackText);
+                            if (text) {
+                                alert('✅ ลิงก์ถูกคัดลอกแล้ว - ส่งให้เพื่อนได้เลย');
+                            }
+                        });
+                    } else {
+                        // Fallback for older browsers
+                        const text = prompt('คัดลอกลิงก์ท้าดวล:', fallbackText);
+                        if (text) {
+                            alert('✅ ลิงก์ถูกคัดลอกแล้ว - ส่งให้เพื่อนได้เลย');
+                        }
+                    }
+                });
 
                 this.loadHighScore();
             }
@@ -1555,14 +1939,32 @@
                 try {
                     const songs = await fetchArtistSongs(requestedArtist.name, {
                         category: requestedArtist.category,
-                        country: requestedArtist.country
+                        country: requestedArtist.country,
+                        artistId: this.artistId
                     });
                     if (requestId !== this.songLoadRequestId) return;
                     this.allSongs = songs;
                     this.availableSongs = [...this.allSongs];
+                    this.elements.openSongbookBtn.disabled = false;
 
                     this.elements.gameStatus.textContent = '';
                     this.elements.startBtn.disabled = false;
+
+                    // Album artwork fallback for the artist avatar: underground,
+                    // indie and external artists often have no usable artist image,
+                    // so display the first loaded song's cover art instead, and swap
+                    // to it if the header image fails to load.
+                    const fallbackArtwork = this.allSongs[0] && this.allSongs[0].artworkUrl;
+                    if (fallbackArtwork && !this.artistImage.getAttribute('src')) {
+                        this.artistImage.src = fallbackArtwork;
+                        this.artistImage.style.display = 'block';
+                    }
+                    this.artistImage.onerror = () => {
+                        if (fallbackArtwork && this.artistImage.src !== fallbackArtwork) {
+                            this.artistImage.src = fallbackArtwork;
+                            this.artistImage.style.display = 'block';
+                        }
+                    };
                 } catch (error) {
                     if (requestId !== this.songLoadRequestId) return;
                     console.error(`Unable to load iTunes songs for ${requestedArtist.name}:`, error);
@@ -1576,6 +1978,175 @@
                         this.elements.retryApiBtn.disabled = false;
                     }
                 }
+            }
+
+            openSongbook() {
+                if (this.elements.openSongbookBtn.disabled || this.elements.openSongbookBtn.hidden) return;
+
+                this.renderSongbook();
+                this.songbookRoundWasActive = this.isPlaying;
+                this.songbookRoundWasManuallyPaused = this.isRoundAudioManuallyPaused;
+                if (this.songbookRoundWasActive) {
+                    this.stopTimer();
+                    this.songAudio.pause();
+                }
+
+                this.elements.songbookOverlay.classList.remove('is-opening');
+                this.elements.songbookOverlay.style.display = 'flex';
+                void this.elements.songbookOverlay.offsetWidth;
+                this.elements.songbookOverlay.classList.add('is-opening');
+                this.elements.closeSongbookBtn.focus();
+            }
+
+            async closeSongbook() {
+                if (this.elements.songbookOverlay.style.display !== 'flex') return;
+
+                this.elements.songbookOverlay.style.display = 'none';
+                this.elements.songbookOverlay.classList.remove('is-opening');
+                this.stopSongbookPreview();
+
+                if (this.songbookRoundWasActive && this.isPlaying && !this.songbookRoundWasManuallyPaused) {
+                    this.startTimer();
+                    try {
+                        await this.songAudio.play();
+                        this.elements.stopAudioBtn.textContent = 'หยุดเพลง';
+                    } catch (error) {
+                        console.error(`Round audio resume failed for "${this.currentSong && this.currentSong.previewUrl}":`, error);
+                        this.elements.playbackError.style.display = 'block';
+                    }
+                }
+
+                this.songbookRoundWasActive = false;
+                this.songbookRoundWasManuallyPaused = false;
+                this.elements.openSongbookBtn.focus();
+            }
+
+            handleSongbookKeydown(event) {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    this.closeSongbook();
+                    return;
+                }
+                if (event.key !== 'Tab') return;
+
+                const focusableElements = Array.from(
+                    this.elements.songbookOverlay.querySelectorAll(
+                        'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'
+                    )
+                ).filter(element => !element.hidden);
+                if (!focusableElements.length) return;
+
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+                if (event.shiftKey && document.activeElement === firstElement) {
+                    event.preventDefault();
+                    lastElement.focus();
+                } else if (!event.shiftKey && document.activeElement === lastElement) {
+                    event.preventDefault();
+                    firstElement.focus();
+                }
+            }
+
+            renderSongbook() {
+                this.elements.songbookTitle.textContent = artistInfo.name;
+                this.elements.songbookCount.textContent = 'เพลงต้นฉบับ (1 เพลง)';
+                this.elements.songbookList.textContent = '';
+                const song = this.currentSong || this.availableSongs[0];
+                const songsToShow = song ? [song] : [];
+                this.elements.songbookEmpty.hidden = songsToShow.length > 0;
+
+                this.elements.songbookArtistImage.removeAttribute('src');
+                this.elements.songbookArtistImage.alt = artistInfo.name;
+                this.elements.songbookArtistImage.hidden = true;
+                if (artistInfo.image) {
+                    try {
+                        const imageUrl = new URL(artistInfo.image, window.location.href);
+                        const isLocalImage = imageUrl.origin === window.location.origin;
+                        const isTrustedRemoteImage = imageUrl.protocol === 'https:' &&
+                            (imageUrl.hostname.endsWith('.dzcdn.net') || imageUrl.hostname.endsWith('.deezer.com'));
+                        if (isLocalImage || isTrustedRemoteImage) {
+                            this.elements.songbookArtistImage.src = imageUrl.href;
+                            this.elements.songbookArtistImage.hidden = false;
+                        }
+                    } catch (error) {
+                        console.error(`Invalid artist image URL for "${artistInfo.name}":`, error);
+                    }
+                }
+
+                songsToShow.forEach(song => {
+                    const track = document.createElement('article');
+                    track.className = 'songbook-track';
+
+                    const artwork = document.createElement('img');
+                    artwork.className = 'songbook-track-artwork';
+                    artwork.alt = '';
+                    artwork.loading = 'lazy';
+                    if (song.artworkUrl) {
+                        try {
+                            const artworkUrl = new URL(song.artworkUrl);
+                            if (artworkUrl.protocol === 'https:') artwork.src = artworkUrl.href;
+                        } catch (error) {
+                            console.error(`Invalid artwork URL for "${song.name}":`, error);
+                        }
+                    }
+
+                    const name = document.createElement('span');
+                    name.className = 'songbook-track-name';
+                    name.textContent = formatSongDisplayName(song.name);
+
+                    const actions = document.createElement('div');
+                    actions.className = 'songbook-actions';
+
+                    const previewButton = document.createElement('button');
+                    previewButton.type = 'button';
+                    previewButton.textContent = '▶ ฟังตัวอย่าง';
+                    previewButton.disabled = !song.previewUrl;
+                    previewButton.setAttribute('aria-label', `ฟังตัวอย่าง ${song.name}`);
+                    previewButton.addEventListener('click', () => this.toggleSongbookPreview(song, previewButton));
+
+                    const fullSongLink = document.createElement('a');
+                    const artistName = artistInfo.name;
+                    const songTitle = formatSongDisplayName(song.name);
+                    const ytMusicDirectUrl = `https://google.com/search?btnI=I&q=${encodeURIComponent(`site:https://youtube.com "${artistName}" "${songTitle}"`)}`;
+                    fullSongLink.href = ytMusicDirectUrl;
+                    fullSongLink.target = '_blank';
+                    fullSongLink.rel = 'noopener noreferrer';
+                    fullSongLink.textContent = 'ฟังเพลงเต็ม ↗';
+
+                    actions.append(previewButton, fullSongLink);
+                    track.append(artwork, name, actions);
+                    this.elements.songbookList.appendChild(track);
+                });
+            }
+
+            async toggleSongbookPreview(song, button) {
+                if (this.activeSongbookButton === button && !this.songbookAudio.paused) {
+                    this.stopSongbookPreview();
+                    return;
+                }
+
+                this.stopSongbookPreview();
+                this.songbookAudio.src = song.previewUrl;
+                this.activeSongbookButton = button;
+                button.textContent = '⏸ หยุด';
+                try {
+                    await this.songbookAudio.play();
+                } catch (error) {
+                    console.error(`Songbook preview failed for "${song.previewUrl}":`, error);
+                    if (this.activeSongbookButton === button) {
+                        button.textContent = '▶ ฟังตัวอย่าง';
+                        this.activeSongbookButton = null;
+                    }
+                }
+            }
+
+            stopSongbookPreview() {
+                this.songbookAudio.pause();
+                this.songbookAudio.currentTime = 0;
+                if (this.activeSongbookButton) {
+                    this.activeSongbookButton.textContent = '▶ ฟังตัวอย่าง';
+                }
+                this.activeSongbookButton = null;
             }
 
             // High score / leaderboard (localStorage)
@@ -1638,9 +2209,12 @@
             
             // Start the actual round
             async startRound() {
+                this.roundStartTime = performance.now();
                 // Select random song
                 const randomIndex = Math.floor(Math.random() * this.availableSongs.length);
                 this.currentSong = this.availableSongs[randomIndex];
+                this.elements.openSongbookBtn.hidden = false;
+                this.elements.openSongbookBtn.style.display = 'inline-flex';
                 this.availableSongs.splice(randomIndex, 1);
                 this.updateCurrentArtwork();
                 this.renderChoices();
@@ -1725,7 +2299,7 @@
                 this.currentChoices = this.shuffleSongs(choices);
 
                 this.elements.choiceButtons.forEach((button, index) => {
-                    button.textContent = this.currentChoices[index].name;
+                    button.textContent = formatSongDisplayName(this.currentChoices[index].name);
                     button.classList.remove('is-correct', 'is-incorrect', 'choice-pop-in');
                     void button.offsetWidth;
                     button.classList.add('choice-pop-in');
@@ -1762,6 +2336,7 @@
                 this.songAudio.pause();
                 this.songAudio.currentTime = 0;
                 this.songAudio.src = this.currentSong.previewUrl;
+                this.isRoundAudioManuallyPaused = false;
 
                 try {
                     await this.songAudio.play();
@@ -1780,6 +2355,7 @@
                 this.stopTimer();
                 this.songAudio.pause();
                 this.songAudio.currentTime = 0;
+                this.isRoundAudioManuallyPaused = false;
                 this.elements.stopAudioBtn.textContent = 'หยุดเพลง';
                 this.elements.stopAudioBtn.disabled = true;
             }
@@ -1790,6 +2366,7 @@
                 if (this.songAudio.paused) {
                     try {
                         await this.songAudio.play();
+                        this.isRoundAudioManuallyPaused = false;
                         this.elements.stopAudioBtn.textContent = 'หยุดเพลง';
                         this.startTimer();
                     } catch (err) {
@@ -1801,6 +2378,7 @@
 
                 this.songAudio.pause();
                 this.stopTimer();
+                this.isRoundAudioManuallyPaused = true;
                 this.elements.stopAudioBtn.textContent = 'เล่นต่อ';
             }
 
@@ -1860,7 +2438,7 @@
                 this.markChoiceResults(-1);
 
                 this.updateScore(-2);
-                this.showFeedback(false, `Time's up! The answer was: ${this.currentSong.name}`);
+                this.showFeedback(false, `Time's up! The answer was: ${formatSongDisplayName(this.currentSong.name)}`);
 
                 setTimeout(() => {
                     this.currentRound++;
@@ -1880,16 +2458,25 @@
                 this.setChoicesDisabled(true);
 
                 const correct = selectedSong === this.currentSong;
+                this.questionsAnswered += 1;
+                if (!correct) this.wrongAnswers += 1;
                 playSoundEffect(correct ? 'correct' : 'incorrect');
                 this.markChoiceResults(choiceIndex);
                 this.updateScore(correct ? 5 : -2);
                 this.showFeedback(
                     correct,
-                    correct ? 'ถูกต้อง! 🎉' : `ไม่ถูกต้อง! คำตอบคือ: ${this.currentSong.name}`,
+                    correct ? 'ถูกต้อง! 🎉' : `ไม่ถูกต้อง! คำตอบคือ: ${formatSongDisplayName(this.currentSong.name)}`,
                     correct
                 );
 
                 if (correct) {
+                    const responseTimeMs = Math.max(0, performance.now() - this.roundStartTime);
+                    if (typeof window.GTSAchievements !== 'undefined') {
+                        window.GTSAchievements.evaluateAchievements({
+                            event: 'quickAnswer',
+                            responseTimeMs: responseTimeMs
+                        });
+                    }
                     const supportsLyricChallenge = ['international', 'pop', 'rock'].includes(artistInfo.category);
                     this.elements.openLyricBtn.style.display = supportsLyricChallenge ? 'inline-block' : 'none';
                     this.elements.correctAnswerActions.style.display = 'flex';
@@ -1994,6 +2581,9 @@
                 if (answer === expected) {
                     playSoundEffect('correct');
                     this.updateScore(5);
+                    if (typeof window.GTSAchievements !== 'undefined') {
+                        window.GTSAchievements.evaluateAchievements({ event: 'lyricSolved' });
+                    }
                     this.elements.lyricResult.textContent = 'ยอดเยี่ยม! แปลถูกต้อง รับโบนัส +5 คะแนน 🎉';
                     this.elements.lyricResult.className = 'lyric-result correct';
                     this.elements.nextLyricBtn.style.display = 'inline-block';
@@ -2099,6 +2689,10 @@
                 const xpEarned = (this.score > 0 ? Math.max(5, Math.round(this.score * 0.2)) : 0) +
                     (firstDailyClear ? 15 : 0);
                 this.elements.xpEarnedSummary.textContent = `⚡ ได้รับ +${xpEarned} XP เข้าโปรไฟล์`;
+                if (this.questionsAnswered > 0 && this.wrongAnswers === 0 &&
+                    typeof window.GTSAchievements !== 'undefined') {
+                    window.GTSAchievements.evaluateAchievements({ event: 'perfectGame', perfect: true });
+                }
                 window.recordMatchHistory({
                     modeTitle: isDailyChallenge
                         ? 'Daily Challenge'
@@ -2113,6 +2707,24 @@
                 });
                 this.showResultOverlay(this.elements.gameOver);
                 this.elements.gameArea.style.display = 'none';
+                // Show challenge result if challenge was active
+                if (challengeScore) {
+                    const challengeResult = document.getElementById('challenge-result');
+                    const scoreDiff = this.score - Number(challengeScore);
+                    if (this.score > Number(challengeScore)) {
+                        challengeResult.textContent = `ชนะคำท้าดวล! (+${scoreDiff} คะแนน)`;
+                        challengeResult.className = 'challenge-result correct';
+                    } else {
+                        challengeResult.textContent = `แพ้คำท้าดวล (-${Math.abs(scoreDiff)} คะแนน)`;
+                        challengeResult.className = 'challenge-result incorrect';
+                    }
+                    challengeResult.style.display = 'block';
+                }
+                // Show share challenge button only when score > 0
+                const shareBtn = document.getElementById('share-challenge-btn');
+                if (shareBtn) {
+                    shareBtn.hidden = this.score <= 0;
+                }
                 this.updateFinalStats();
                 this.elements.newHighScoreBadge.style.display = beaten ? 'block' : 'none';
                 this.animateFinalScore();
@@ -2126,6 +2738,10 @@
                 const xpEarned = (this.score > 0 ? Math.max(5, Math.round(this.score * 0.2)) : 0) +
                     (firstDailyClear ? 15 : 0);
                 this.elements.xpEarnedSummary2.textContent = `⚡ ได้รับ +${xpEarned} XP เข้าโปรไฟล์`;
+                if (this.questionsAnswered > 0 && this.wrongAnswers === 0 &&
+                    typeof window.GTSAchievements !== 'undefined') {
+                    window.GTSAchievements.evaluateAchievements({ event: 'perfectGame', perfect: true });
+                }
                 window.recordMatchHistory({
                     modeTitle: isDailyChallenge
                         ? 'Daily Challenge'
@@ -2140,6 +2756,24 @@
                 });
                 this.showResultOverlay(this.elements.allSongsPlayed);
                 this.elements.gameArea.style.display = 'none';
+                // Show challenge result if challenge was active
+                if (challengeScore) {
+                    const challengeResult2 = document.getElementById('challenge-result-2');
+                    const scoreDiff = this.score - Number(challengeScore);
+                    if (this.score > Number(challengeScore)) {
+                        challengeResult2.textContent = `ชนะคำท้าดวล! (+${scoreDiff} คะแนน)`;
+                        challengeResult2.className = 'challenge-result correct';
+                    } else {
+                        challengeResult2.textContent = `แพ้คำท้าดวล (-${Math.abs(scoreDiff)} คะแนน)`;
+                        challengeResult2.className = 'challenge-result incorrect';
+                    }
+                    challengeResult2.style.display = 'block';
+                }
+                // Show share challenge button only when score > 0
+                const shareBtn2 = document.getElementById('share-challenge-btn-2');
+                if (shareBtn2) {
+                    shareBtn2.hidden = this.score <= 0;
+                }
                 this.updateFinalStats();
                 this.elements.newHighScoreBadge2.style.display = beaten ? 'block' : 'none';
                 this.animateFinalScore();
@@ -2324,6 +2958,9 @@
                 this.totalRounds = this.songsPerLevel[this.level];
                 this.isPlaying = false;
                 this.timeLeft = 15;
+                this.roundStartTime = 0;
+                this.questionsAnswered = 0;
+                this.wrongAnswers = 0;
                 
                 this.elements.scoreDisplay.textContent = '0';
                 this.elements.timerText.textContent = '15';

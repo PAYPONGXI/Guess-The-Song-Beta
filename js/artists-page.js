@@ -12,13 +12,13 @@ const CATEGORY_GENRES = {
             { id: 'grunge', name: 'Grunge' }
         ],
         details: {
-            'hip-hop': { emoji: '🎤', description: 'Beats, bars, and bold stories.' },
-            'emo-rap': { emoji: '🖤', description: 'Raw feelings over melodic beats.' },
-            'pop': { emoji: '✨', description: 'Big hooks and unforgettable hits.' },
-            'r-b': { emoji: '🌙', description: 'Smooth vocals and soulful grooves.' },
-            'rock': { emoji: '🎸', description: 'Anthems powered by electric guitars.' },
-            'metal': { emoji: '🤘', description: 'Heavy riffs and thunderous energy.' },
-            'grunge': { emoji: '🌧️', description: 'Raw sounds with a rebellious edge.' }
+            'hip-hop': { description: 'Beats, bars, and bold stories.' },
+            'emo-rap': { description: 'Raw feelings over melodic beats.' },
+            'pop': { description: 'Big hooks and unforgettable hits.' },
+            'r-b': { description: 'Smooth vocals and soulful grooves.' },
+            'rock': { description: 'Anthems powered by electric guitars.' },
+            'metal': { description: 'Heavy riffs and thunderous energy.' },
+            'grunge': { description: 'Raw sounds with a rebellious edge.' }
         }
     },
     'thai-pop': {
@@ -30,15 +30,183 @@ const CATEGORY_GENRES = {
             { id: 'thai-indie', name: 'Thai Indie' }
         ],
         details: {
-            'thai-pop': { emoji: '✨', description: 'Thai hits, fresh hooks, and bright melodies.' },
-            'thai-rock': { emoji: '🎸', description: 'Thai anthems powered by electric guitars.' },
-            'thai-hip-hop': { emoji: '🎤', description: 'Thai beats, bars, and bold stories.' },
-            'thai-r-b': { emoji: '🌙', description: 'Thai vocals and smooth, soulful grooves.' },
-            'thai-indie': { emoji: '🌺', description: 'Distinct sounds from Thailand’s indie scene.' }
+            'thai-pop': { description: 'Thai hits, fresh hooks, and bright melodies.' },
+            'thai-rock': { description: 'Thai anthems powered by electric guitars.' },
+            'thai-hip-hop': { description: 'Thai beats, bars, and bold stories.' },
+            'thai-r-b': { description: 'Thai vocals and smooth, soulful grooves.' },
+            'thai-indie': { description: 'Distinct sounds from Thailand’s indie scene.' }
         }
     }
 };
+
+function getGenreSvgIcon(genreId) {
+    const icons = {
+        'hip-hop': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="hipMetal" x1="35" y1="18" x2="61" y2="69" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#F6F8FF"/><stop offset=".48" stop-color="#A8B1C8"/><stop offset="1" stop-color="#656B82"/>
+                    </linearGradient>
+                    <linearGradient id="hipGold" x1="42" y1="68" x2="54" y2="87" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FFF2A8"/><stop offset=".5" stop-color="#DDAE48"/><stop offset="1" stop-color="#9A6823"/>
+                    </linearGradient>
+                    <filter id="hipGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <path d="M20 34c-7 8-7 20 0 28M76 34c7 8 7 20 0 28" stroke="#A98AF4" stroke-width="4" stroke-linecap="round" filter="url(#hipGlow)"/>
+                <path d="M27 40c-4 5-4 11 0 16M69 40c4 5 4 11 0 16" stroke="#D1C0FF" stroke-width="3" stroke-linecap="round"/>
+                <rect x="38" y="14" width="20" height="48" rx="10" fill="url(#hipMetal)" stroke="#F2F4FF" stroke-width="2"/>
+                <rect x="43" y="20" width="10" height="36" rx="5" fill="#5D6278" fill-opacity=".58"/>
+                <path d="M38 31h20M38 38h20M38 45h20M38 52h20" stroke="#E5E8F4" stroke-width="1.5" stroke-opacity=".72"/>
+                <path d="M34 55c0 12 6 20 14 20s14-8 14-20" stroke="url(#hipGold)" stroke-width="5" stroke-linecap="round"/>
+                <path d="M48 75v9M36 84h24" stroke="url(#hipGold)" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="48" cy="84" r="3" fill="#FFF2A8"/>
+            </svg>`,
+        'emo-rap': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="emoLeft" x1="18" y1="18" x2="48" y2="78" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FF6E9D"/><stop offset="1" stop-color="#A90C39"/>
+                    </linearGradient>
+                    <linearGradient id="emoRight" x1="78" y1="22" x2="48" y2="78" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FF9CB8"/><stop offset="1" stop-color="#D72A58"/>
+                    </linearGradient>
+                    <filter id="emoGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <path d="M48 78C41 72 17 56 15 38C13 24 23 16 34 18C40 19 45 23 48 29V78Z" fill="url(#emoLeft)" stroke="#FFB1C7" stroke-width="2"/>
+                <path d="M48 78C55 72 79 56 81 38C83 24 73 16 62 18C56 19 51 23 48 29V78Z" fill="url(#emoRight)" stroke="#FFB1C7" stroke-width="2"/>
+                <path d="M48 29 54 42 48 48 54 57 48 67" stroke="#CBB0FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#emoGlow)"/>
+                <path d="M23 27c4-5 9-6 14-3" stroke="#FFD9E5" stroke-width="3" stroke-linecap="round" opacity=".82"/>
+                <path d="M70 72v12c-1-1-4-1-5 1-2 2 0 5 3 5 3 0 5-2 5-5V77l7-2v-5l-10 2Z" fill="#E4D5FF" stroke="#FFF" stroke-opacity=".45"/>
+            </svg>`,
+        'pop': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <radialGradient id="popVinyl" cx="0" cy="0" r="1" gradientTransform="translate(38 32) rotate(52) scale(62)">
+                        <stop stop-color="#4D5C5C"/><stop offset=".52" stop-color="#171D23"/><stop offset="1" stop-color="#07080D"/>
+                    </radialGradient>
+                    <linearGradient id="popLabel" x1="32" y1="34" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FF79B9"/><stop offset=".55" stop-color="#E43D91"/><stop offset="1" stop-color="#8D1957"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="48" cy="50" r="35" fill="url(#popVinyl)" stroke="#809494" stroke-width="2"/>
+                <circle cx="48" cy="50" r="28" stroke="#AFC9C2" stroke-opacity=".28" stroke-width="2"/>
+                <circle cx="48" cy="50" r="21" stroke="#AFC9C2" stroke-opacity=".18" stroke-width="1.5"/>
+                <circle cx="48" cy="50" r="14" fill="url(#popLabel)" stroke="#FFB8DA" stroke-width="1.5"/>
+                <circle cx="48" cy="50" r="4" fill="#1B1F23" stroke="#F9D5E7" stroke-width="1"/>
+                <path d="M23 70 62 18" stroke="#FFF" stroke-opacity=".72" stroke-width="6" stroke-linecap="round"/>
+                <path d="m75 17 2.4 7.6L85 27l-7.6 2.4L75 37l-2.4-7.6L65 27l7.6-2.4L75 17Z" fill="#FFF1A6"/>
+                <path d="m18 15 1.6 5.4L25 22l-5.4 1.6L18 29l-1.6-5.4L11 22l5.4-1.6L18 15Z" fill="#BCEFCB"/>
+            </svg>`,
+        'r-b': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="rbMoon" x1="24" y1="12" x2="67" y2="66" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#EFFFFF"/><stop offset=".5" stop-color="#92D9E5"/><stop offset="1" stop-color="#4B99AD"/>
+                    </linearGradient>
+                    <linearGradient id="rbWave" x1="14" y1="68" x2="82" y2="68" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#62C7DC"/><stop offset=".5" stop-color="#C8F4FF"/><stop offset="1" stop-color="#62AFC7"/>
+                    </linearGradient>
+                    <filter id="rbGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <path d="M67 16c-22 3-36 20-32 40 3 15 17 25 32 23-14 13-36 12-49-2C3 61 8 39 24 26 36 16 52 12 67 16Z" fill="url(#rbMoon)" stroke="#DFFFFF" stroke-width="1.5" filter="url(#rbGlow)"/>
+                <path d="M12 68c9-8 18-8 27 0 9 8 18 8 27 0 6-5 12-6 18-3M12 78c9-8 18-8 27 0 9 8 18 8 27 0 6-5 12-6 18-3" stroke="url(#rbWave)" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="69" cy="24" r="2.5" fill="#EFFFFF"/>
+            </svg>`,
+        'rock': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="rockBody" x1="14" y1="62" x2="53" y2="42" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FF8A66"/><stop offset=".55" stop-color="#D95B45"/><stop offset="1" stop-color="#8E2F35"/>
+                    </linearGradient>
+                    <linearGradient id="rockBoard" x1="45" y1="48" x2="81" y2="16" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#E7C08B"/><stop offset="1" stop-color="#8B5D45"/>
+                    </linearGradient>
+                </defs>
+                <path d="M39 49c-9-8-20-6-27 2-8 10-4 25 8 31 11 6 24 1 29-10l-10-23Z" fill="url(#rockBody)" stroke="#FFB38E" stroke-width="2"/>
+                <circle cx="27" cy="67" r="10" fill="#351F28" stroke="#FFB38E" stroke-width="2"/>
+                <circle cx="27" cy="67" r="4" fill="#FFCC92"/>
+                <path d="M41 48 71 18l10 10-31 34Z" fill="url(#rockBoard)" stroke="#F3D29E" stroke-width="2" stroke-linejoin="round"/>
+                <path d="m70 19 8-10 11 10-8 11Z" fill="#A9A39A" stroke="#EEE3C9" stroke-width="1.5"/>
+                <path d="m46 43 23-23M51 48l24-24M56 53l23-23" stroke="#72533F" stroke-width="1.5"/>
+                <circle cx="58" cy="41" r="2" fill="#FFF1C3"/><circle cx="65" cy="34" r="2" fill="#FFF1C3"/><circle cx="72" cy="27" r="2" fill="#FFF1C3"/>
+                <path d="M38 54l-9 9" stroke="#8A3D3A" stroke-width="4" stroke-linecap="round"/>
+            </svg>`,
+        'metal': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="metalOuter" x1="18" y1="82" x2="78" y2="18" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#A20D1F"/><stop offset=".55" stop-color="#EE3D27"/><stop offset="1" stop-color="#FF9A45"/>
+                    </linearGradient>
+                    <linearGradient id="metalInner" x1="48" y1="78" x2="48" y2="28" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#FFB85C"/><stop offset=".55" stop-color="#FF6A32"/><stop offset="1" stop-color="#FFD46A"/>
+                    </linearGradient>
+                    <filter id="metalGlow" x="-30%" y="-30%" width="160%" height="160%">
+                        <feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                    </filter>
+                </defs>
+                <path d="M48 82c-19 0-30-11-28-27 1-11 8-16 14-23-1 11 5 16 8 18-2-18 7-29 14-38 1 17 11 24 8 39 7-5 10-11 10-18 9 9 10 18 5 28-5 11-17 21-31 21Z" fill="url(#metalOuter)" stroke="#FF8C50" stroke-width="2" filter="url(#metalGlow)"/>
+                <path d="M48 75c-9-6-11-13-7-22 3-6 7-9 8-15 5 8 11 14 9 23-1 5-4 10-10 14Z" fill="url(#metalInner)" opacity=".95"/>
+                <path d="M18 77c-5-7-8-14-7-21 5 6 10 9 16 10M78 77c5-7 8-14 7-21-5 6-10 9-16 10" stroke="#C69A7A" stroke-width="5" stroke-linecap="round"/>
+            </svg>`,
+        'grunge': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="tapeShell" x1="16" y1="20" x2="78" y2="78" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#C5B47A"/><stop offset=".5" stop-color="#8D7C53"/><stop offset="1" stop-color="#514E3E"/>
+                    </linearGradient>
+                </defs>
+                <rect x="11" y="20" width="74" height="58" rx="6" fill="url(#tapeShell)" stroke="#D8C995" stroke-width="2"/>
+                <rect x="18" y="27" width="60" height="37" rx="4" fill="#252A27" stroke="#E2CD96" stroke-width="1.5"/>
+                <circle cx="33" cy="45" r="11" fill="#AFA98B" stroke="#F3DDA2" stroke-width="2"/>
+                <circle cx="63" cy="45" r="11" fill="#AFA98B" stroke="#F3DDA2" stroke-width="2"/>
+                <circle cx="33" cy="45" r="5" fill="#343A35"/><circle cx="63" cy="45" r="5" fill="#343A35"/>
+                <path d="M33 45h30" stroke="#D1B56D" stroke-width="6"/>
+                <path d="M24 70h48l-6 8H30l-6-8Z" fill="#68634F" stroke="#E0CB91" stroke-width="1.5"/>
+                <rect x="39" y="69" width="18" height="7" rx="2" fill="#BEB18A"/>
+                <circle cx="43" cy="72.5" r="1.5" fill="#343A35"/><circle cx="53" cy="72.5" r="1.5" fill="#343A35"/>
+                <path d="M18 32h8M70 32h8M18 58h8M70 58h8" stroke="#F2DEAA" stroke-width="2" stroke-linecap="round" opacity=".65"/>
+            </svg>`,
+        'indie': `
+            <svg viewBox="0 0 96 96" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                <defs>
+                    <linearGradient id="indieWood" x1="18" y1="76" x2="58" y2="32" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#9A6138"/><stop offset=".5" stop-color="#D4A469"/><stop offset="1" stop-color="#F0C98A"/>
+                    </linearGradient>
+                    <linearGradient id="indieBoard" x1="50" y1="42" x2="77" y2="15" gradientUnits="userSpaceOnUse">
+                        <stop stop-color="#B6B28A"/><stop offset="1" stop-color="#6E704F"/>
+                    </linearGradient>
+                </defs>
+                <path d="M43 40c-12-5-24 3-28 16-5 17 7 31 24 30 13-1 22-11 22-24 0-7-3-13-9-18l-9-4Z" fill="url(#indieWood)" stroke="#F2D69E" stroke-width="2"/>
+                <circle cx="41" cy="62" r="10" fill="#3C3228" stroke="#F1C88B" stroke-width="2"/>
+                <circle cx="41" cy="62" r="5" fill="#171A18"/>
+                <path d="m50 43 26-27 9 8-28 29Z" fill="url(#indieBoard)" stroke="#E1D2A2" stroke-width="2" stroke-linejoin="round"/>
+                <path d="m76 17 8-8 8 8-7 8Z" fill="#8A8C62" stroke="#DCD79A" stroke-width="1.5"/>
+                <path d="M48 46 72 22M52 51l25-25M56 55l25-25M60 59l23-23" stroke="#E7DDBA" stroke-width="1" opacity=".85"/>
+                <path d="M80 61c7-2 10-8 9-14-7 1-12 5-13 12 4 0 7-2 10-5M76 68c-4-3-9-3-13 0 3 6 8 8 14 7 0-3-1-5-3-7" fill="#AFCB7A" stroke="#DDF2A5" stroke-width="1"/>
+                <path d="m16 21 2.2 6.8L25 30l-6.8 2.2L16 39l-2.2-6.8L7 30l6.8-2.2L16 21Z" fill="#F3DF9A"/>
+            </svg>`,
+        'thai-hip-hop': null,
+        'thai-pop': null,
+        'thai-r-b': null,
+        'thai-rock': null,
+        'thai-indie': null
+    };
+
+    if (genreId === 'thai-hip-hop') return icons['hip-hop'];
+    if (genreId === 'thai-pop') return icons.pop;
+    if (genreId === 'thai-r-b') return icons['r-b'];
+    if (genreId === 'thai-rock') return icons.rock;
+    if (genreId === 'thai-indie') return icons.indie;
+    return icons[genreId] || icons.pop;
+}
 const FAVORITE_GENRES_STORAGE_KEY = 'gts_favorite_genres';
+const FAVORITE_ARTISTS_STORAGE_KEY = 'gts_favorite_artists_v1';
 const NON_MUSIC_SEARCH_CATEGORIES = new Set([
     'podcast',
     'spoken word',
@@ -145,6 +313,7 @@ function renderCategorySelection() {
     artistResultsTitle.style.display = 'none';
     emptySearchState.style.display = 'none';
     backButton.hidden = !selectedGenre;
+    backButton.style.display = selectedGenre ? 'inline-flex' : 'none';
 
     if (query) {
         const normalizedQuery = query.toLocaleLowerCase();
@@ -287,9 +456,9 @@ function renderGenres(genres) {
         return `
             <article class="genre-card genre-card--${genre.id}" data-genre="${genre.name}" data-genre-id="${genre.id}">
                 <button class="genre-card-main" type="button" aria-label="Browse ${genre.name} artists">
-                    <span class="genre-card-emoji" aria-hidden="true">${details.emoji}</span>
+                    <span class="genre-card-emoji" aria-hidden="true">${getGenreSvgIcon(genre.id)}</span>
                     <span class="genre-card-info">
-                        <span class="genre-card-name">${genre.name} ${details.emoji}</span>
+                        <span class="genre-card-name">${genre.name}</span>
                         <span class="genre-card-description">${details.description}</span>
                     </span>
                 </button>
@@ -614,12 +783,15 @@ async function searchArtists(query, requestId) {
     const emptySearchState = document.getElementById('emptySearchState');
     const genreGrid = document.getElementById('genreGrid');
     const genreResultsTitle = document.getElementById('genreResultsTitle');
+    const backButton = document.getElementById('backToGenres');
 
     const matchingGenres = !selectedGenre && selectionGenres
         ? selectionGenres.genres.filter(genre =>
             isArtistSearchMatch(query, [genre.name])
         )
         : [];
+    backButton.hidden = !selectedGenre;
+    backButton.style.display = selectedGenre ? 'inline-flex' : 'none';
     if (matchingGenres.length) {
         genreGrid.style.display = 'grid';
         genreResultsTitle.textContent = 'Matching sub-genres';
@@ -672,10 +844,53 @@ function saveFavoriteGenres(favorites) {
     }
 }
 
+function getFavoriteArtists() {
+    try {
+        const favorites = JSON.parse(localStorage.getItem(FAVORITE_ARTISTS_STORAGE_KEY) || '[]');
+        return Array.isArray(favorites) ? favorites : [];
+    } catch (error) {
+        console.error('Unable to read favorite artists:', error);
+        return [];
+    }
+}
+
+function saveFavoriteArtists(favorites) {
+    try {
+        localStorage.setItem(FAVORITE_ARTISTS_STORAGE_KEY, JSON.stringify(favorites));
+    } catch (error) {
+        console.error('Unable to save favorite artists:', error);
+    }
+}
+
 function renderArtists(artists) {
     const artistsGrid = document.getElementById('artistsGrid');
+    const category = document.body.dataset.artistCategory || 'international';
+    const favoriteArtists = getFavoriteArtists();
+    const favoritedInCategory = favoriteArtists.filter(id =>
+        artists.some(artist => artist.id === id && artist.category === category)
+    );
 
-    artistsGrid.innerHTML = artists.map(artist => `
+    let shelfHtml = '';
+    if (favoritedInCategory.length) {
+        const favoriteArtistObjs = artists.filter(artist => favoritedInCategory.includes(artist.id));
+        shelfHtml = `
+            <section class="favorites-shelf">
+                <h2 class="favorites-shelf-title">❤️ ศิลปินโปรดของฉัน (My Favorites)</h2>
+                <div class="favorites-shelf-grid">
+                    ${favoriteArtistObjs.map(artist => `
+                        <a href="${getArtistGameUrl(artist)}" class="favorites-shelf-card">
+                            <div class="favorites-shelf-image">
+                                ${artist.image ? `<img src="${escapeHtml(artist.image)}" alt="${escapeHtml(artist.name)}">` : `<div class="artist-fallback">${escapeHtml(artist.name.charAt(0))}</div>`}
+                            </div>
+                            <h3 class="favorites-shelf-name">${escapeHtml(artist.name)}</h3>
+                        </a>
+                    `).join('')}
+                </div>
+            </section>
+        `;
+    }
+
+    artistsGrid.innerHTML = shelfHtml + artists.map(artist => `
         <a href="${getArtistGameUrl(artist)}" class="artist-card">
             <div class="artist-image-container">
                 <img
@@ -688,6 +903,7 @@ function renderArtists(artists) {
                     ${escapeHtml(artist.name.charAt(0))}
                 </div>
             </div>
+            <button class="artist-card-heart${favoritedInCategory.includes(artist.id) ? ' is-favorite' : ''}" type="button" aria-label="${favoritedInCategory.includes(artist.id) ? 'Remove from favorites' : 'Add to favorites'} ${escapeHtml(artist.name)}" aria-pressed="${favoritedInCategory.includes(artist.id)}">❤️</button>
             <h3 class="artist-name">
                 ${escapeHtml(artist.name)}
                 ${!artist.isExternal || artist.isVerified ? '<span class="artist-verified" aria-label="Verified artist">✓</span>' : ''}
@@ -698,15 +914,37 @@ function renderArtists(artists) {
     artistsGrid.querySelectorAll('.artist-card').forEach((card, index) => {
         const image = card.querySelector('.artist-image');
         const fallback = card.querySelector('.artist-fallback');
+        const heartButton = card.querySelector('.artist-card-heart');
+        const artist = artists[index];
 
         const showFallback = () => {
             image.style.display = 'none';
             fallback.style.display = 'flex';
-            loadArtistFallbackImage(image, fallback, artists[index]);
+            loadArtistFallbackImage(image, fallback, artist);
         };
 
         image.addEventListener('error', showFallback, { once: true });
         if (!artists[index].image) showFallback();
+
+        heartButton.addEventListener('click', event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const isCurrentlyFavorite = favoritedInCategory.includes(artist.id);
+            let favorites = getFavoriteArtists();
+            if (isCurrentlyFavorite) {
+                favorites = favorites.filter(id => id !== artist.id);
+            } else {
+                favorites = [...favorites, artist.id];
+            }
+            saveFavoriteArtists(favorites);
+            renderArtists(artists);
+            heartButton.classList.toggle('is-favorite', !isCurrentlyFavorite);
+            heartButton.setAttribute('aria-pressed', String(!isCurrentlyFavorite));
+            heartButton.setAttribute(
+                'aria-label',
+                `${!isCurrentlyFavorite ? 'Remove' : 'Add'} to favorites ${escapeHtml(artist.name)}`
+            );
+        });
 
         card.addEventListener('click', event => {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

@@ -19,6 +19,10 @@
     let nextDeezerRequestAt = 0;
     let autoplayTimeout;
     let isHovered = false;
+    let activePointerId = null;
+    let swipeStartX = 0;
+    let suppressClick = false;
+    let suppressClickTimeout;
 
     function shuffle(items) {
         for (let index = items.length - 1; index > 0; index -= 1) {
@@ -32,6 +36,13 @@
 
     function getWrappedIndex(index) {
         return (index + artists.length) % artists.length;
+    }
+
+    function setCenter(index) {
+        centerIndex = index;
+        shownArtistIds.add(artists[centerIndex].id);
+        renderDeck();
+        scheduleAutoplay();
     }
 
     function preloadImage(source) {
@@ -237,15 +248,12 @@
             const selectedIndex = artists.findIndex(item => item.id === card.dataset.artistId);
             if (selectedIndex === centerIndex) return;
 
-            if (selectedIndex === getWrappedIndex(centerIndex - 1)) {
-                centerIndex = selectedIndex;
-            } else if (selectedIndex === getWrappedIndex(centerIndex + 1)) {
-                centerIndex = selectedIndex;
+            if (
+                selectedIndex === getWrappedIndex(centerIndex - 1) ||
+                selectedIndex === getWrappedIndex(centerIndex + 1)
+            ) {
+                setCenter(selectedIndex);
             }
-
-            shownArtistIds.add(artists[centerIndex].id);
-            renderDeck();
-            scheduleAutoplay();
         });
 
         card.style.backgroundImage = fallbackGradient;
@@ -348,6 +356,42 @@
             });
         }, 3500);
     }
+
+    deck.addEventListener('pointerdown', function (event) {
+        if (!event.isPrimary || event.button !== 0) return;
+
+        activePointerId = event.pointerId;
+        swipeStartX = event.clientX;
+        window.clearTimeout(suppressClickTimeout);
+        suppressClick = false;
+    });
+
+    window.addEventListener('pointerup', function (event) {
+        if (event.pointerId !== activePointerId) return;
+
+        const deltaX = event.clientX - swipeStartX;
+        activePointerId = null;
+        if (Math.abs(deltaX) <= 35) return;
+
+        suppressClick = true;
+        suppressClickTimeout = window.setTimeout(function () {
+            suppressClick = false;
+        }, 0);
+        setCenter(getWrappedIndex(centerIndex + (deltaX < 0 ? 1 : -1)));
+    });
+
+    window.addEventListener('pointercancel', function () {
+        activePointerId = null;
+    });
+
+    deck.addEventListener('click', function (event) {
+        if (!suppressClick) return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+        window.clearTimeout(suppressClickTimeout);
+    }, true);
 
     deck.addEventListener('mouseenter', function () {
         isHovered = true;

@@ -1,0 +1,54 @@
+.nav-home-pill,
+.back-to-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-home-pill svg,
+.back-to-menu svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+}
+
+.nav-home-pill:hover,
+.nav-home-pill:focus-visible,
+.back-to-menu:hover,
+.back-to-menu:focus-visible {
+    transform: translateY(-1px);
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.36);
+}
+
+.nav-home-pill:focus-visible,
+.back-to-menu:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+:root[data-theme="light"] .nav-home-pill,
+:root[data-theme="light"] .back-to-menu {
+    border-color: rgba(23, 25, 28, 0.14);
+    background: rgba(23, 25, 28, 0.06);
+    color: #17191c;
+}
+
+:root[data-theme="light"] .nav-home-pill:hover,
+:root[data-theme="light"] .nav-home-pill:focus-visible,
+:root[data-theme="light"] .back-to-menu:hover,
+:root[data-theme="light"] .back-to-menu:focus-visible {
+    border-color: rgba(23, 25, 28, 0.24);
+    background: rgba(23, 25, 28, 0.1);
+}

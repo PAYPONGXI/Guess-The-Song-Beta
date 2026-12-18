@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+    <script>
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('gts_theme') === 'light' ? 'light' : 'dark');
+    </script>
+    <title>Songless - Guess The Song</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/nav-home-pill.css">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --page-bg: #121212;
+            --surface: #181818;
+            --surface-raised: #242424;
+            --surface-hover: #282828;
+            --text: #fff;
+            --muted: #b3b3b3;
+            --line: rgba(255,255,255,.1);
+            --green: #1db954;
+            --green-bright: #10b981;
+            --danger: #ef4444;
+            --shadow: 0 18px 48px rgba(0,0,0,.2);
+        }
+
+        :root[data-theme="light"] {
+            color-scheme: light;
+            --page-bg: #f0f2f5;
+            --surface: #fff;
+            --surface-raised: #e9ecef;
+            --surface-hover: #e8ebee;
+            --text: #17191c;
+            --muted: #686e76;
+            --line: #d5dbe1;
+            --green: #16a34a;
+            --green-bright: #0a9b70;
+            --danger: #dc3545;
+            --shadow: 0 18px 48px rgba(30,40,55,.08);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: var(--page-bg);
+            color: var(--text);
+            font-family: 'Kanit', sans-serif;
+            transition: background-color .3s ease, color .3s ease;
+        }
+        body::before {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(ellipse at 50% -18%, rgba(30,215,96,.12), transparent 48%);
+            content: "";
+            pointer-events: none;
+        }
+        button, input, select { font: inherit; }
+        button { color: inherit; }
+        body:not(.artists-page) header.topbar {
+            display: grid;
+            width: min(940px, calc(100% - 32px));
+            min-height: 76px;
+            grid-template-columns: auto minmax(0, 1fr) 44px;
+            align-items: center;
+            gap: 16px;
+            margin: 0 auto;
+            padding: 0;
+            border-bottom: 1px solid var(--line);
+            background: var(--page-bg);
+            color: var(--text);
+        }
+        .theme-toggle {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: 50%;
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 20px;
+            transition: background-color .2s ease, transform .2s ease;
+        }
+        .theme-toggle:hover { transform: translateY(-1px); background: var(--surface-hover); }
+        .hud { display: flex; justify-content: center; gap: 10px; }
+        .hud-card {
+            min-width: 90px;
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface);
+            text-align: center;
+        }
+        .hud-label { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; }
+        .hud-value { display: block; font-size: 19px; font-weight: 800; line-height: 1.35; }
+        main { width: min(760px, calc(100% - 32px)); margin: 0 auto; padding: 34px 0 72px; }
+        .screen[hidden], [hidden] { display: none !important; }
+        .setup-screen, .game-screen, .end-screen { text-align: center; }
+        .eyebrow { margin: 0 0 5px; color: var(--green-bright); font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+        h1 { margin: 0; font-size: clamp(30px, 7vw, 46px); font-weight: 800; line-height: 1.2; }
+        .intro, .listen-hint { color: var(--muted); font-size: 15px; }
+        .intro { max-width: 560px; margin: 10px auto 26px; }
+        .setup-card {
+            padding: clamp(20px, 5vw, 30px);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            text-align: left;
+        }
+        .field-group + .field-group { margin-top: 24px; }
+        .field-title { display: block; margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+        .choice-list { display: grid; gap: 10px; }
+        .choice {
+            display: flex;
+            min-height: 58px;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface-raised);
+            cursor: pointer;
+            transition: border-color .2s ease, background-color .2s ease, transform .2s ease;
+        }
+        .choice:hover { transform: translateY(-1px); border-color: var(--green); }
+        .choice:has(input:checked) { border-color: var(--green); background: color-mix(in srgb, var(--green) 12%, var(--surface)); }
+        .choice input { width: 18px; height: 18px; accent-color: var(--green); }
+        .choice-copy { display: grid; gap: 1px; }
+        .choice-copy strong { font-size: 15px; }
+        .choice-copy small { color: var(--muted); font-size: 13px; }
+        .pool-select {
+            width: 100%;
+            min-height: 52px;
+            padding: 10px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--surface-raised);
+            color: var(--text);
+        }
+        .primary-button, .secondary-button, .hint-button {
+            min-height: 48px;
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 13px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: filter .2s ease, transform .2s ease, background-color .2s ease;
+        }
+        .primary-button { background: var(--green); color: #07180d; }
+        .primary-button:hover:not(:disabled), .secondary-button:hover:not(:disabled), .hint-button:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+        .primary-button:disabled, .secondary-button:disabled, .hint-button:disabled { cursor: not-allowed; opacity: .58; }
+        .start-button { width: 100%; margin-top: 24px; font-size: 17px; }
+        .status-message { min-height: 24px; margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+        .status-message[data-kind="error"] { color: var(--danger); }
+        .status-message[data-kind="success"] { color: var(--green-bright); }
+        .game-screen { animation: screenIn .35s ease both; }
+        @keyframes screenIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .round-label { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+        .game-title { margin-bottom: 5px; }
+        .listen-hint { margin: 0 0 20px; }
+        .snippet-steps {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 7px;
+            margin: 0 auto 18px;
+        }
+        .snippet-step {
+            min-width: 0;
+            padding: 9px 3px 7px;
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            background: var(--surface);
+            color: var(--muted);
+            opacity: .58;
+            transition: opacity .2s ease, border-color .2s ease, background-color .2s ease, transform .2s ease;
+        }
+        .snippet-step.is-unlocked { opacity: 1; }
+        .snippet-step.is-current { transform: translateY(-2px); border-color: var(--green); background: color-mix(in srgb, var(--green) 13%, var(--surface)); color: var(--text); }
+        .snippet-step strong, .snippet-step span { display: block; }
+        .snippet-step strong { font-size: 13px; }
+        .snippet-step span { margin-top: 2px; font-size: 11px; }
+        .play-button {
+            display: grid;
+            width: min(210px, 70vw);
+            aspect-ratio: 1;
+            place-content: center;
+            gap: 4px;
+            margin: 0 auto 12px;
+            border: 0;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #1ed760, #13a94a);
+            box-shadow: 0 8px 0 #087b35, 0 14px 34px rgba(29,185,84,.24);
+            color: #07180d;
+            cursor: pointer;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        .play-button:hover { transform: translateY(-3px); box-shadow: 0 11px 0 #087b35, 0 18px 38px rgba(29,185,84,.3); }
+        .play-button:active { transform: translateY(5px); box-shadow: 0 3px 0 #087b35; }
+        .play-button.is-playing { animation: playPulse 1s ease-in-out infinite; }
+        @keyframes playPulse { 50% { box-shadow: 0 8px 0 #087b35, 0 0 0 12px rgba(29,185,84,.1), 0 17px 38px rgba(29,185,84,.38); } }
+        .play-icon { font-size: 48px; line-height: 1; }
+        .play-label { font-size: 15px; font-weight: 800; }
+        .audio-progress {
+            width: min(300px, 86%);
+            height: 7px;
+            overflow: hidden;
+            margin: 0 auto 24px;
+            border-radius: 999px;
+            background: var(--surface-raised);
+        }
+        .audio-progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--green); }
+        .guess-form { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 9px; text-align: left; }
+        .autocomplete-wrap { position: relative; min-width: 0; }
+        .guess-input {
+            width: 100%;
+            min-height: 52px;
+            padding: 11px 14px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            outline: none;
+            background: var(--surface);
+            color: var(--text);
+        }
+        .guess-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent); }
+        .guess-input::placeholder { color: var(--muted); }
+        .suggestions {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            z-index: 4;
+            max-height: 260px;
+            overflow: auto;
+            padding: 5px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+        .suggestion {
+            display: block;
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text);
+            cursor: pointer;
+            text-align: left;
+        }
+        .suggestion:hover, .suggestion:focus-visible { background: var(--surface-hover); outline: none; }
+        .suggestion strong, .suggestion span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .suggestion span { color: var(--muted); font-size: 12px; }
+        .submit-button { min-width: 112px; }
+        .round-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 20px; }
+        .secondary-button { border: 1px solid var(--line); background: var(--surface-raised); }
+        .hint-button { border: 1px solid color-mix(in srgb, #f6c453 50%, var(--line)); background: color-mix(in srgb, #f6c453 12%, var(--surface)); color: var(--text); }
+        .hint-message { min-height: 23px; margin: -10px 0 10px; color: #f6c453; font-size: 14px; }
+        .guess-history { margin-top: 22px; text-align: left; }
+        .history-heading { margin: 0 0 9px; font-size: 15px; }
+        .history-list { display: grid; gap: 6px; padding: 0; margin: 0; list-style: none; }
+        .history-row {
+            display: flex;
+            min-height: 36px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 10px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--muted);
+            font-size: 13px;
+        }
+        .history-row.is-wrong { border-color: color-mix(in srgb, var(--danger) 38%, var(--line)); color: var(--danger); }
+        .history-row.is-correct { border-color: color-mix(in srgb, var(--green) 48%, var(--line)); color: var(--green-bright); }
+        .history-row.is-skip { color: var(--muted); }
+        .history-row .attempt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .history-row .attempt-result { flex: 0 0 auto; font-size: 12px; }
+        .reveal-card {
+            display: grid;
+            grid-template-columns: 90px minmax(0, 1fr);
+            align-items: center;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            text-align: left;
+            animation: screenIn .35s ease both;
+        }
+        .reveal-art {
+            width: 90px;
+            aspect-ratio: 1;
+            border-radius: 10px;
+            background: var(--surface-raised);
+            object-fit: cover;
+        }
+        .reveal-art-fallback { display: grid; place-items: center; color: var(--muted); font-size: 28px; }
+        .reveal-card h2 { margin: 0 0 3px; font-size: 19px; line-height: 1.3; }
+        .reveal-card p { margin: 0; color: var(--muted); font-size: 14px; }
+        .reveal-result { margin-top: 5px !important; color: var(--green-bright) !important; font-weight: 700; }
+        .continue-button { width: 100%; margin-top: 13px; }
+        .end-screen { padding: 32px 0; }
+        .end-icon { margin: 0 0 5px; font-size: 52px; }
+        .end-summary { margin: 8px 0 24px; color: var(--muted); }
+        .end-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+        .end-stat { padding: 16px 8px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+        .end-stat span { display: block; color: var(--muted); font-size: 13px; }
+        .end-stat strong { display: block; margin-top: 3px; font-size: clamp(20px, 5vw, 28px); }
+        .end-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+        .end-actions .nav-home-pill { justify-content: center; min-height: 48px; }
+        :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+        @media (max-width: 560px) {
+            .topbar { width: calc(100% - 24px); min-height: 66px; grid-template-columns: auto minmax(0, 1fr) 38px; gap: 8px; }
+            .topbar .nav-home-pill { gap: 5px; padding: 7px 10px; font-size: 12px; }
+            .topbar .nav-home-pill svg { width: 16px; height: 16px; flex-basis: 16px; }
+            .theme-toggle { width: 36px; height: 36px; font-size: 18px; }
+            .hud { gap: 5px; }
+            .hud-card { min-width: 64px; padding: 5px 6px; border-radius: 11px; }
+            .hud-label { font-size: 10px; }
+            .hud-value { font-size: 16px; }
+            main { padding-top: 25px; }
+            .snippet-steps { gap: 4px; }
+            .snippet-step { padding: 7px 1px 5px; border-radius: 8px; }
+            .snippet-step strong { font-size: 11px; }
+            .snippet-step span { font-size: 10px; }
+            .guess-form { grid-template-columns: minmax(0, 1fr); }
+            .submit-button { width: 100%; }
+            .reveal-card { grid-template-columns: 72px minmax(0, 1fr); gap: 11px; padding: 11px; }
+            .reveal-art { width: 72px; }
+            .end-actions { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar" aria-label="แถบสถานะเกม">
+        <a class="nav-home-pill" href="modes.html">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+            <span>โหมดอื่นๆ</span>
+        </a>
+        <div class="hud" aria-label="สถานะเกม">
+            <div class="hud-card"><span class="hud-label">รอบ</span><span class="hud-value" id="roundValue">0 / 5</span></div>
+            <div class="hud-card"><span class="hud-label">คะแนน</span><span class="hud-value" id="scoreValue">0</span></div>
+        </div>
+        <button class="theme-toggle" id="themeToggleBtn" type="button" aria-label="สลับธีมสี">🌙</button>
+    </header>
+
+    <main>
+        <section class="setup-screen screen" id="setupScreen" aria-labelledby="pageTitle">
+            <p class="eyebrow">Songless</p>
+            <h1 id="pageTitle">ทายเพลงจากเสี้ยวเสียง</h1>
+            <p class="intro">ฟังคลิปสั้นที่สุดก่อน แล้วค่อยปลดล็อกเสียงที่ยาวขึ้น ทุกครั้งที่ตอบผิดหรือข้าม</p>
+            <div class="setup-card">
+                <div class="field-group">
+                    <span class="field-title" id="difficultyLabel">เลือกระดับความยาก</span>
+                    <div class="choice-list" role="radiogroup" aria-labelledby="difficultyLabel">
+                        <label class="choice">
+                            <input type="radio" name="difficulty" value="standard" checked>
+                            <span class="choice-copy"><strong>โหมดมาตรฐาน (เริ่ม 1 วิ)</strong><small>1 → 2 → 4 → 7 → 11 → 16 วินาที</small></span>
+                        </label>
+                        <label class="choice">
+                            <input type="radio" name="difficulty" value="instant">
+                            <span class="choice-copy"><strong>โหมดเสี้ยววินาที (เริ่ม 0.1 วิ)</strong><small>0.1 → 0.3 → 0.7 → 1.5 → 3 → 6 วินาที • คะแนน ×1.5</small></span>
+                        </label>
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label class="field-title" for="poolSelect">เลือกคลังเพลง</label>
+                    <select class="pool-select" id="poolSelect">
+                        <option value="all">ทั้งหมด (ไทย + สากล)</option>
+                        <option value="thai">เพลงไทย</option>
+                        <option value="international">เพลงสากล</option>
+                    </select>
+                </div>
+                <button class="primary-button start-button" id="startButton" type="button">เริ่มเกม 5 รอบ</button>
+                <p class="status-message" id="setupStatus" role="status" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <section class="game-screen screen" id="gameScreen" aria-labelledby="gameTitle" hidden>
+            <p class="round-label" id="roundLabel">รอบ 1 จาก 5</p>
+            <h1 class="game-title" id="gameTitle">เพลงนี้คือเพลงอะไร?</h1>
+            <p class="listen-hint" id="snippetLabel">ฟังได้สูงสุด 1 วินาที • ลองเดาชื่อเพลงหรือศิลปิน</p>
+            <div class="snippet-steps" id="snippetSteps" aria-label="ระดับเสียงที่ปลดล็อก"></div>
+            <button class="play-button" id="playButton" type="button" aria-label="เล่นคลิปเพลง">
+                <span class="play-icon" id="playIcon" aria-hidden="true">▶</span>
+                <span class="play-label" id="playLabel">เล่นคลิป</span>
+            </button>
+            <div class="audio-progress" role="progressbar" aria-label="ความคืบหน้าคลิปเสียง" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="audio-progress-fill" id="audioProgressFill"></div>
+            </div>
+            <form class="guess-form" id="guessForm" autocomplete="off">
+                <div class="autocomplete-wrap">
+                    <input class="guess-input" id="guessInput" type="text" placeholder="พิมพ์ชื่อเพลงหรือชื่อศิลปินเพื่อส่งคำตอบ..." autocomplete="off" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false">
+                    <div class="suggestions" id="suggestions" role="listbox" hidden></div>
+                </div>
+                <button class="primary-button submit-button" id="submitButton" type="submit">ส่งคำตอบ</button>
+            </form>
+            <div class="round-actions">
+                <button class="secondary-button" id="skipButton" type="button">ข้าม (+เพิ่มเวลา)</button>
+                <button class="hint-button" id="hintButton" type="button">💡 คำใบ้ศิลปิน (-15 คะแนน)</button>
+            </div>
+            <p class="hint-message" id="hintMessage" aria-live="polite"></p>
+            <p class="status-message" id="gameStatus" role="status" aria-live="polite"></p>
+            <div class="guess-history">
+                <h2 class="history-heading">ประวัติการเดา</h2>
+                <ol class="history-list" id="guessHistory" aria-label="ประวัติการเดา 6 ครั้ง"></ol>
+            </div>
+            <section class="reveal-card" id="revealCard" aria-live="polite" hidden>
+                <div id="artworkSlot"></div>
+                <div>
+                    <h2 id="revealTitle"></h2>
+                    <p id="revealArtist"></p>
+                    <p class="reveal-result" id="revealResult"></p>
+                </div>
+            </section>
+            <button class="primary-button continue-button" id="continueButton" type="button" hidden>เพลงถัดไป</button>
+        </section>
+
+        <section class="end-screen screen" id="endScreen" aria-labelledby="endTitle" hidden>
+            <p class="end-icon" aria-hidden="true">🎧</p>
+            <h1 id="endTitle">จบเกมแล้ว!</h1>
+            <p class="end-summary" id="endSummary">บันทึกคะแนนและ XP เรียบร้อย</p>
+            <div class="end-stats">
+                <div class="end-stat"><span>คะแนนรวม</span><strong id="finalScore">0</strong></div>
+                <div class="end-stat"><span>ตอบถูก</span><strong id="finalCorrect">0 / 5</strong></div>
+                <div class="end-stat"><span>XP ที่ได้รับ</span><strong id="finalXp">0</strong></div>
+            </div>
+            <div class="end-actions">
+                <button class="primary-button" id="playAgainButton" type="button">เล่นอีกครั้ง</button>
+                <a class="nav-home-pill" href="modes.html">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/></svg>
+                    <span>โหมดอื่นๆ</span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <audio id="songAudio" preload="none"></audio>
+    <script src="js/artists-data.js"></script>
+    <script src="js/songs-data.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/match-history.js"></script>
+    <script src="js/achievements.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
+    <script>
+        (function () {
+            'use strict';
+
+            var ROUND_COUNT = 5;
+            var STANDARD_STEPS = [1, 2, 4, 7, 11, 16];
+            var INSTANT_STEPS = [0.1, 0.3, 0.7, 1.5, 3, 6];
+            var STEP_POINTS = [100, 85, 70, 55, 40, 25];
+            var setupScreen = document.getElementById('setupScreen');
+            var gameScreen = document.getElementById('gameScreen');
+            var endScreen = document.getElementById('endScreen');
+            var setupStatus = document.getElementById('setupStatus');
+            var gameStatus = document.getElementById('gameStatus');
+            var startButton = document.getElementById('startButton');
+            var poolSelect = document.getElementById('poolSelect');
+            var songAudio = document.getElementById('songAudio');
+            var guessInput = document.getElementById('guessInput');
+            var suggestions = document.getElementById('suggestions');
+            var guessHistory = document.getElementById('guessHistory');
+            var audioProgressFill = document.getElementById('audioProgressFill');
+            var progressTrack = document.querySelector('.audio-progress');
+            var score = 0;
+            var correctCount = 0;
+            var roundIndex = 0;
+            var stepIndex = 0;
+            var currentSong = null;
+            var sessionSongs = [];
+            var sessionPool = [];
+            var steps = STANDARD_STEPS;
+            var multiplier = 1;
+            var selectedGuess = null;
+            var hintUsed = false;
+            var roundLocked = false;
+            var previewTimeout = 0;
+            var progressFrame = 0;
+            var previewStartedAt = 0;
+            var previewDuration = 0;
+            var selectionIndex = -1;
+
+            function setStatus(element, message, kind) {
+                element.textContent = message || '';
+                element.dataset.kind = kind || '';
+            }
+
+            function shuffle(items) {
+                var shuffled = items.slice();
+                for (var index = shuffled.length - 1; index > 0; index -= 1) {
+                    var swapIndex = Math.floor(Math.random() * (index + 1));
+                    var temporary = shuffled[index];
+                    shuffled[index] = shuffled[swapIndex];
+                    shuffled[swapIndex] = temporary;
+                }
+                return shuffled;
+            }
+
+            function normalize(value) {
+                return String(value || '').normalize('NFKC').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+            }
+
+            function getEligibleArtists() {
+                var pool = poolSelect.value;
+                return mockArtists.filter(function (artist) {
+                    if (pool === 'thai') return artist.category === 'thai-pop' || artist.country === 'TH';
+                    if (pool === 'international') return artist.category === 'international';
+                    return artist.category === 'thai-pop' || artist.category === 'international' || artist.country === 'TH';
+                });
+            }
+
+            async function loadSessionPool() {
+                if (!Array.isArray(window.mockArtists) && typeof mockArtists === 'undefined') {
+                    throw new Error('ไม่พบข้อมูลศิลปิน (js/artists-data.js)');
+                }
+                if (typeof fetchArtistSongs !== 'function') {
+                    throw new Error('ไม่พบตัวโหลดเพลง (js/songs-data.js)');
+                }
+
+                var artists = shuffle(getEligibleArtists());
+                if (artists.length < ROUND_COUNT) throw new Error('คลังเพลงนี้มีศิลปินไม่เพียงพอ');
+                var collected = [];
+                var seen = new Set();
+                var batchSize = 5;
+
+                for (var offset = 0; offset < artists.length && collected.length < ROUND_COUNT; offset += batchSize) {
+                    var batch = artists.slice(offset, offset + batchSize);
+                    var responses = await Promise.allSettled(batch.map(function (artist) {
+                        return fetchArtistSongs(artist.name, {
+                            category: artist.category,
+                            country: artist.country
+                        }).then(function (songs) {
+                            return { artist: artist, songs: songs };
+                        });
+                    }));
+
+                    responses.forEach(function (response) {
+                        if (response.status !== 'fulfilled') {
+                            console.warn('Unable to load Songless songs for an artist:', response.reason);
+                            return;
+                        }
+                        response.value.songs.forEach(function (song) {
+                            if (!song || typeof song.name !== 'string' || !song.name.trim() ||
+                                typeof song.previewUrl !== 'string' || !song.previewUrl.trim()) return;
+                            var key = response.value.artist.id + ':' + normalize(song.name);
+                            if (seen.has(key)) return;
+                            seen.add(key);
+                            collected.push({
+                                id: String(song.id || key),
+                                name: song.name.trim(),
+                                artistId: response.value.artist.id,
+                                artistName: response.value.artist.name,
+                                artistImage: response.value.artist.image || '',
+                                previewUrl: song.previewUrl.trim(),
+                                artworkUrl: typeof song.artworkUrl === 'string' ? song.artworkUrl : ''
+                            });
+                        });
+                    });
+                    setStatus(setupStatus, 'พบเพลงที่เล่นได้ ' + collected.length + ' เพลง กำลังเตรียมรอบเกม…');
+                }
+
+                if (collected.length < ROUND_COUNT) {
+                    throw new Error('พบเพลงที่มีคลิปเสียงเพียง ' + collected.length + ' เพลง ต้องมีอย่างน้อย 5 เพลง ลองเลือกคลังอื่นอีกครั้ง');
+                }
+                return shuffle(collected).slice(0, ROUND_COUNT);
+            }
+
+            function getSelectedDifficulty() {
+                var selected = document.querySelector('input[name="difficulty"]:checked');
+                return selected && selected.value === 'instant'
+                    ? { steps: INSTANT_STEPS, multiplier: 1.5 }
+                    : { steps: STANDARD_STEPS, multiplier: 1 };
+            }
+
+            async function startGame() {
+                startButton.disabled = true;
+                setStatus(setupStatus, 'กำลังโหลดเพลงที่มีคลิปตัวอย่าง โปรดรอสักครู่…');
+                try {
+                    sessionSongs = await loadSessionPool();
+                } catch (error) {
+                    console.error('Unable to prepare the Songless music pool:', error);
+                    setStatus(setupStatus, error.message || 'โหลดคลังเพลงไม่สำเร็จ กรุณาลองอีกครั้ง', 'error');
+                    startButton.disabled = false;
+                    return;
+                }
+                var difficulty = getSelectedDifficulty();
+                steps = difficulty.steps;
+                multiplier = difficulty.multiplier;
+                sessionPool = sessionSongs.slice();
+                score = 0;
+                correctCount = 0;
+                roundIndex = 0;
+                setupScreen.hidden = true;
+                endScreen.hidden = true;
+                gameScreen.hidden = false;
+                updateHud();
+                beginRound();
+            }
+
+            function formatSeconds(seconds) {
+                return (Number.isInteger(seconds) ? String(seconds) : String(seconds)) + 's';
+            }
+
+            function renderSteps() {
+                var container = document.getElementById('snippetSteps');
+                container.replaceChildren();
+                steps.forEach(function (seconds, index) {
+                    var step = document.createElement('div');
+                    step.className = 'snippet-step';
+                    if (index <= stepIndex) step.classList.add('is-unlocked');
+                    if (index === stepIndex) step.classList.add('is-current');
+                    step.setAttribute('aria-label', 'ครั้งที่ ' + (index + 1) + ': ' + formatSeconds(seconds));
+                    var number = document.createElement('strong');
+                    number.textContent = formatSeconds(seconds);
+                    var label = document.createElement('span');
+                    label.textContent = 'ครั้งที่ ' + (index + 1);
+                    step.append(number, label);
+                    container.appendChild(step);
+                });
+                document.getElementById('snippetLabel').textContent =
+                    'ฟังได้สูงสุด ' + formatSeconds(steps[stepIndex]) + ' • ลองเดาชื่อเพลงหรือศิลปิน';
+            }
+
+            function renderHistory() {
+                guessHistory.replaceChildren();
+                for (var index = 0; index < 6; index += 1) {
+                    var row = document.createElement('li');
+                    row.className = 'history-row';
+                    var attempt = document.createElement('span');
+                    attempt.className = 'attempt';
+                    var result = document.createElement('span');
+                    result.className = 'attempt-result';
+                    if (index < (currentSong.attempts || []).length) {
+                        var entry = currentSong.attempts[index];
+                        row.classList.add('is-' + entry.kind);
+                        attempt.textContent = (index + 1) + '. ' + entry.text;
+                        result.textContent = entry.result;
+                    } else {
+                        attempt.textContent = (index + 1) + '. ยังไม่ได้ลอง';
+                        result.textContent = '—';
+                    }
+                    row.append(attempt, result);
+                    guessHistory.appendChild(row);
+                }
+            }
+
+            function beginRound() {
+                stopPreview();
+                currentSong = sessionSongs[roundIndex];
+                currentSong.attempts = [];
+                stepIndex = 0;
+                hintUsed = false;
+                roundLocked = false;
+                selectedGuess = null;
+                guessInput.value = '';
+                guessInput.disabled = false;
+                document.getElementById('roundLabel').textContent = 'รอบ ' + (roundIndex + 1) + ' จาก ' + ROUND_COUNT;
+                document.getElementById('hintMessage').textContent = '';
+                document.getElementById('hintButton').disabled = false;
+                document.getElementById('skipButton').disabled = false;
+                document.getElementById('submitButton').disabled = false;
+                document.getElementById('playButton').disabled = false;
+                document.getElementById('revealCard').hidden = true;
+                document.getElementById('continueButton').hidden = true;
+                document.getElementById('playIcon').textContent = '▶';
+                document.getElementById('playLabel').textContent = 'เล่นคลิป';
+                hideSuggestions();
+                resetProgress();
+                renderSteps();
+                renderHistory();
+                setStatus(gameStatus, '');
+                updateHud();
+            }
+
+            function updateHud() {
+                document.getElementById('roundValue').textContent = Math.min(roundIndex + 1, ROUND_COUNT) + ' / ' + ROUND_COUNT;
+                document.getElementById('scoreValue').textContent = score.toLocaleString();
+            }
+
+            function resetProgress() {
+                audioProgressFill.style.width = '0%';
+                progressTrack.setAttribute('aria-valuenow', '0');
+            }
+
+            function stopPreview() {
+                window.clearTimeout(previewTimeout);
+                window.cancelAnimationFrame(progressFrame);
+                previewTimeout = 0;
+                progressFrame = 0;
+                songAudio.pause();
+                if (songAudio.readyState > 0) songAudio.currentTime = 0;
+                document.getElementById('playButton').classList.remove('is-playing');
+                document.getElementById('playIcon').textContent = '▶';
+                document.getElementById('playLabel').textContent = 'เล่นซ้ำ';
+            }
+
+            function animateProgress() {
+                var elapsed = Math.max(0, performance.now() - previewStartedAt);
+                var progress = Math.min(100, (elapsed / previewDuration) * 100);
+                audioProgressFill.style.width = progress + '%';
+                progressTrack.setAttribute('aria-valuenow', String(Math.round(progress)));
+                if (progress < 100 && !songAudio.paused) progressFrame = window.requestAnimationFrame(animateProgress);
+            }
+
+            function playSnippet() {
+                if (roundLocked || !currentSong) return;
+                stopPreview();
+                resetProgress();
+                previewDuration = steps[stepIndex] * 1000;
+                var playRequest;
+                try {
+                    songAudio.src = currentSong.previewUrl;
+                    songAudio.load();
+                    songAudio.currentTime = 0;
+                    playRequest = songAudio.play();
+                } catch (error) {
+                    stopPreview();
+                    setStatus(gameStatus, 'เล่นคลิปเสียงไม่ได้ กรุณาลองอีกครั้ง', 'error');
+                    console.error('Songless audio playback failed:', error);
+                    return;
+                }
+                if (playRequest && typeof playRequest.catch === 'function') {
+                    playRequest.catch(function (error) {
+                        stopPreview();
+                        setStatus(gameStatus, 'เล่นคลิปเสียงไม่ได้ กรุณาลองอีกครั้ง', 'error');
+                        console.error('Songless audio playback failed:', error);
+                    });
+                }
+                previewStartedAt = performance.now();
+                document.getElementById('playButton').classList.add('is-playing');
+                document.getElementById('playIcon').textContent = '❚❚';
+                document.getElementById('playLabel').textContent = 'กำลังเล่น';
+                progressFrame = window.requestAnimationFrame(animateProgress);
+                previewTimeout = window.setTimeout(function () {
+                    stopPreview();
+                    audioProgressFill.style.width = '100%';
+                    progressTrack.setAttribute('aria-valuenow', '100');
+                }, previewDuration);
+                setStatus(gameStatus, '');
+            }
+
+            function hideSuggestions() {
+                suggestions.hidden = true;
+                suggestions.replaceChildren();
+                guessInput.setAttribute('aria-expanded', 'false');
+                selectionIndex = -1;
+            }
+
+            function getSuggestions(query) {
+                var normalizedQuery = normalize(query);
+                if (!normalizedQuery) return [];
+                return sessionPool.filter(function (song) {
+                    return normalize(song.name).includes(normalizedQuery) ||
+                        normalize(song.artistName).includes(normalizedQuery);
+                }).slice(0, 8);
+            }
+
+            function renderSuggestions(query) {
+                selectedGuess = null;
+                suggestions.replaceChildren();
+                if (!query.trim() || roundLocked) {
+                    hideSuggestions();
+                    return;
+                }
+                var matches = getSuggestions(query);
+                if (!matches.length) {
+                    hideSuggestions();
+                    return;
+                }
+                matches.forEach(function (song, index) {
+                    var option = document.createElement('button');
+                    option.className = 'suggestion';
+                    option.type = 'button';
+                    option.setAttribute('role', 'option');
+                    option.dataset.index = String(index);
+                    var title = document.createElement('strong');
+                    title.textContent = song.name;
+                    var artist = document.createElement('span');
+                    artist.textContent = song.artistName;
+                    option.append(title, artist);
+                    option.addEventListener('click', function () {
+                        selectedGuess = song;
+                        guessInput.value = song.name + ' — ' + song.artistName;
+                        hideSuggestions();
+                        guessInput.focus();
+                    });
+                    suggestions.appendChild(option);
+                });
+                suggestions.hidden = false;
+                guessInput.setAttribute('aria-expanded', 'true');
+            }
+
+            function resolveTypedGuess() {
+                if (selectedGuess) return selectedGuess;
+                var typed = normalize(guessInput.value);
+                if (!typed) return null;
+                return sessionPool.find(function (song) {
+                    return typed === normalize(song.name) ||
+                        typed === normalize(song.name + ' ' + song.artistName) ||
+                        typed === normalize(song.name + ' — ' + song.artistName);
+                }) || null;
+            }
+
+            function logAttempt(text, kind, result) {
+                currentSong.attempts.push({ text: text, kind: kind, result: result });
+                renderHistory();
+            }
+
+            function submitGuess(event) {
+                event.preventDefault();
+                if (roundLocked || !currentSong) return;
+                var guess = resolveTypedGuess();
+                if (!guess) {
+                    setStatus(gameStatus, guessInput.value.trim()
+                        ? 'เลือกเพลงจากรายการคำแนะนำ หรือพิมพ์ชื่อเพลงให้ตรงก่อนส่งคำตอบ'
+                        : 'พิมพ์ชื่อเพลงหรือศิลปินเพื่อเลือกคำตอบ', 'error');
+                    guessInput.focus();
+                    return;
+                }
+                stopPreview();
+                if (guess.id === currentSong.id && guess.artistId === currentSong.artistId) {
+                    var earned = Math.round(STEP_POINTS[stepIndex] * multiplier);
+                    score += earned;
+                    correctCount += 1;
+                    logAttempt(guess.name + ' — ' + guess.artistName, 'correct', '+' + earned + ' คะแนน');
+                    updateHud();
+                    revealRound(true, earned);
+                    if (stepIndex === 0 && steps[0] === 0.1 &&
+                        typeof window.GTSAchievements !== 'undefined' &&
+                        typeof window.GTSAchievements.evaluateAchievements === 'function') {
+                        window.GTSAchievements.evaluateAchievements({ event: 'songlessBlitz' });
+                    }
+                    return;
+                }
+                logAttempt(guess.name + ' — ' + guess.artistName, 'wrong', 'ผิด');
+                selectedGuess = null;
+                guessInput.value = '';
+                if (stepIndex === steps.length - 1) {
+                    revealRound(false, 0);
+                    return;
+                }
+                stepIndex += 1;
+                renderSteps();
+                setStatus(gameStatus, 'ยังไม่ใช่เพลงนี้ ปลดล็อกเสียง ' + formatSeconds(steps[stepIndex]) + ' แล้ว');
+                guessInput.focus();
+            }
+
+            function skipRound() {
+                if (roundLocked || !currentSong) return;
+                stopPreview();
+                logAttempt('ข้าม', 'skip', 'ปลดล็อกเสียงถัดไป');
+                selectedGuess = null;
+                guessInput.value = '';
+                if (stepIndex === steps.length - 1) {
+                    revealRound(false, 0);
+                    return;
+                }
+                stepIndex += 1;
+                renderSteps();
+                setStatus(gameStatus, 'ข้ามแล้ว • ปลดล็อกเสียง ' + formatSeconds(steps[stepIndex]));
+            }
+
+            function useHint() {
+                if (roundLocked || hintUsed) return;
+                hintUsed = true;
+                score = Math.max(0, score - 15);
+                document.getElementById('hintButton').disabled = true;
+                document.getElementById('hintMessage').textContent = 'ศิลปิน: ' + currentSong.artistName + ' • −15 คะแนน';
+                updateHud();
+            }
+
+            function revealRound(solved, earned) {
+                roundLocked = true;
+                stopPreview();
+                guessInput.disabled = true;
+                document.getElementById('submitButton').disabled = true;
+                document.getElementById('skipButton').disabled = true;
+                document.getElementById('hintButton').disabled = true;
+                document.getElementById('playButton').disabled = true;
+                hideSuggestions();
+                var artworkSlot = document.getElementById('artworkSlot');
+                artworkSlot.replaceChildren();
+                if (currentSong.artworkUrl) {
+                    var artwork = document.createElement('img');
+                    artwork.className = 'reveal-art';
+                    artwork.alt = 'ปกอัลบั้ม ' + currentSong.name;
+                    artwork.referrerPolicy = 'no-referrer';
+                    artwork.src = currentSong.artworkUrl;
+                    artwork.addEventListener('error', function () {
+                        var fallback = document.createElement('div');
+                        fallback.className = 'reveal-art reveal-art-fallback';
+                        fallback.setAttribute('aria-label', 'ไม่มีภาพปกอัลบั้ม');
+                        fallback.textContent = '🎵';
+                        artwork.replaceWith(fallback);
+                    }, { once: true });
+                    artworkSlot.appendChild(artwork);
+                } else {
+                    var noArtwork = document.createElement('div');
+                    noArtwork.className = 'reveal-art reveal-art-fallback';
+                    noArtwork.setAttribute('aria-label', 'ไม่มีภาพปกอัลบั้ม');
+                    noArtwork.textContent = '🎵';
+                    artworkSlot.appendChild(noArtwork);
+                }
+                document.getElementById('revealTitle').textContent = currentSong.name;
+                document.getElementById('revealArtist').textContent = currentSong.artistName;
+                document.getElementById('revealResult').textContent = solved
+                    ? 'ตอบถูก! ได้รับ +' + earned + ' คะแนน'
+                    : 'เฉลยเพลงประจำรอบนี้';
+                document.getElementById('continueButton').textContent =
+                    roundIndex === ROUND_COUNT - 1 ? 'ดูสรุปผล' : 'เพลงถัดไป';
+                document.getElementById('revealCard').hidden = false;
+                document.getElementById('continueButton').hidden = false;
+                setStatus(gameStatus, solved ? 'เก่งมาก! คุณทายถูกแล้ว' : 'หมด 6 ครั้งสำหรับเพลงนี้');
+            }
+
+            function continueGame() {
+                roundIndex += 1;
+                if (roundIndex >= ROUND_COUNT) {
+                    finishGame();
+                    return;
+                }
+                beginRound();
+            }
+
+            function recordMatch() {
+                var match = {
+                    modeTitle: 'Songless',
+                    artistId: '',
+                    artistName: '',
+                    score: score,
+                    xpEarned: Math.max(0, score),
+                    level: ROUND_COUNT,
+                    detail: 'ตอบถูก ' + correctCount + ' จาก ' + ROUND_COUNT + ' เพลง'
+                };
+                var history = window.GTSMatchHistory;
+                if (typeof history === 'function') {
+                    history(match);
+                } else if (history && typeof history.recordMatchHistory === 'function') {
+                    history.recordMatchHistory(match);
+                } else if (typeof window.recordMatchHistory === 'function') {
+                    window.recordMatchHistory(match);
+                } else {
+                    throw new Error('ไม่พบระบบบันทึกประวัติการแข่งขัน');
+                }
+            }
+
+            function finishGame() {
+                stopPreview();
+                gameScreen.hidden = true;
+                endScreen.hidden = false;
+                document.getElementById('finalScore').textContent = score.toLocaleString();
+                document.getElementById('finalCorrect').textContent = correctCount + ' / ' + ROUND_COUNT;
+                document.getElementById('finalXp').textContent = Math.max(0, score).toLocaleString();
+                try {
+                    recordMatch();
+                    document.getElementById('endSummary').textContent = 'บันทึกคะแนนและ XP ในประวัติการแข่งขันแล้ว';
+                } catch (error) {
+                    console.error('Unable to record the Songless match:', error);
+                    document.getElementById('endSummary').textContent = 'จบเกมแล้ว แต่บันทึกประวัติไม่สำเร็จ';
+                }
+                var firebase = window.GTSFirebase;
+                if (firebase && typeof firebase.submitOnlineScore === 'function' && score > 0) {
+                    firebase.submitOnlineScore({
+                        score: score,
+                        artistId: 'songless',
+                        artistName: 'Songless',
+                        level: ROUND_COUNT
+                    }).catch(function (error) {
+                        console.error('Unable to submit the Songless online score:', error);
+                        document.getElementById('endSummary').textContent += ' (ส่งคะแนนออนไลน์ไม่สำเร็จ)';
+                    });
+                }
+                updateHud();
+            }
+
+            function resetGame() {
+                stopPreview();
+                setupScreen.hidden = false;
+                gameScreen.hidden = true;
+                endScreen.hidden = true;
+                startButton.disabled = false;
+                setStatus(setupStatus, '');
+            }
+
+            startButton.addEventListener('click', startGame);
+            document.getElementById('playButton').addEventListener('click', playSnippet);
+            document.getElementById('guessForm').addEventListener('submit', submitGuess);
+            document.getElementById('skipButton').addEventListener('click', skipRound);
+            document.getElementById('hintButton').addEventListener('click', useHint);
+            document.getElementById('continueButton').addEventListener('click', continueGame);
+            document.getElementById('playAgainButton').addEventListener('click', resetGame);
+            guessInput.addEventListener('input', function () {
+                setStatus(gameStatus, '');
+                renderSuggestions(guessInput.value);
+            });
+            guessInput.addEventListener('keydown', function (event) {
+                var options = suggestions.querySelectorAll('.suggestion');
+                if (event.key === 'ArrowDown' && !suggestions.hidden) {
+                    event.preventDefault();
+                    selectionIndex = Math.min(selectionIndex + 1, options.length - 1);
+                    options.forEach(function (option, index) {
+                        if (index === selectionIndex) option.focus();
+                    });
+                } else if (event.key === 'Escape') {
+                    hideSuggestions();
+                }
+            });
+            suggestions.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') {
+                    hideSuggestions();
+                    guessInput.focus();
+                }
+            });
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('.autocomplete-wrap')) hideSuggestions();
+            });
+            songAudio.addEventListener('error', function () {
+                if (!roundLocked) setStatus(gameStatus, 'โหลดคลิปเสียงไม่สำเร็จ ลองกดเล่นอีกครั้ง', 'error');
+            });
+        }());
+    </script>
+</body>
+</html>
